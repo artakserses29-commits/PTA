@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load humanize l10n %}
+{% block title %}Suivi trimestriel — PTA {{ exercice.annee }}{% endblock %}
+{% block fil %}Suivi{% endblock %}
+{% block titre_page %}Suivi trimestriel {{ exercice.annee }}{% endblock %}
+{% block content %}
+<div class="entete-page">
+  <div>
+    <h2>Suivi {{ service.code }} — T{{ trimestre }} {{ exercice.annee }}</h2>
+    <p class="sous-titre">
+      {{ service.direction.code }} · {{ service.nom }} ·
+      {% if exercice.est_cloture %}exercice clôturé, lecture seule{% elif peut_saisir %}saisie et correction des réalisations{% else %}consultation{% endif %}
+    </p>
+  </div>
+  <div class="actions-page">
+    <a href="{% url 'plan' %}?exercice={{ exercice.pk }}&service={{ service.pk }}" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg>
+      Voir le plan
+    </a>
+    <a href="{% url 'dashboard' %}?exercice={{ exercice.pk }}&trimestre={{ trimestre }}&service={{ service.pk }}" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-retour"/></svg>
+      Tableau de bord
+    </a>
+  </div>
+</div>
+
+<form method="get" class="filtres" aria-label="Filtres du suivi">
+  <div class="champ-filtre">
+    <label for="exercice">Exercice</label>
+    <select name="exercice" id="exercice" class="form-select form-select-sm">
+      {% for ex in exercices %}
+        <option value="{{ ex.pk }}" {% if ex.pk == exercice.pk %}selected{% endif %}>{{ ex.annee }}{% if ex.est_cloture %} (clôturé){% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="trimestre">Trimestre</label>
+    <select name="trimestre" id="trimestre" class="form-select form-select-sm">
+      {% for t in trimestres %}<option value="{{ t }}" {% if t == trimestre %}selected{% endif %}>T{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if not est_chef %}
+  <div class="champ-filtre champ-filtre--large">
+    <label for="service">Service</label>
+    <select name="service" id="service" class="form-select form-select-sm">
+      {% for s in services %}<option value="{{ s.pk }}" {% if s.pk == service.pk %}selected{% endif %}>{{ s.code }} — {{ s.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="champ-filtre actions-filtre">
+    <button class="btn btn-primary btn-sm" type="submit">Afficher le suivi</button>
+    <a href="{% url 'suivi' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
+    {% if activite_filtree %}
+      <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&trimestre={{ trimestre }}&service={{ service.pk }}" class="btn btn-outline-secondary btn-sm">Toutes les activités</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if lignes %}
+<p class="note-registre">
+  Les cibles T1 à T4 sont des incréments trimestriels. Lorsque les quatre colonnes
+  restent vides, la cible annuelle est répartie à 25 % par trimestre. Les valeurs
+  peuvent être corrigées jusqu'à la clôture de l'exercice.
+</p>
+{% if peut_saisir %}
+<form method="post" action="{% url 'suivi_enregistrer' %}" id="form-suivi" data-confirm="Enregistrer les réalisations du T{{ trimestre }} ?">
+  {% csrf_token %}
+  <input type="hidden" name="exercice" value="{{ exercice.pk }}">
+  <input type="hidden" name="trimestre" value="{{ trimestre }}">
+  {% if activite_filtree %}<input type="hidden" name="activite" value="{{ activite_filtree }}">{% endif %}
+{% endif %}
+{% endif %}
+
+{% for ligne in lignes %}
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        {{ ligne.activite.objectif_specifique.objectif_global.code }} · {{ ligne.activite.objectif_specifique.code }}
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">{{ ligne.activite.code }}</span> {{ ligne.activite.libelle }}
+      </h3>
+    </div>
+    <div class="etiquettes">
+      {% include "includes/statut.html" with statut=ligne.activite.statut libelle=ligne.activite.get_statut_display %}
+      {% if ligne.mesure.en_retard %}
+        <span class="statut statut--retard">En retard de {{ ligne.mesure.ecart|floatformat:0 }} pts</span>
+      {% endif %}
+      <a href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T{{ trimestre }}</th>
+          <th class="texte-end">Cumul avant T{{ trimestre }}</th>
+          <th class="texte-end saisie">Saisie T{{ trimestre }}</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T{{ trimestre }}</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in ligne.indicateurs %}
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>{{ item.indicateur.libelle }}</strong>
+            <span class="meta">
+              {{ item.indicateur.code }}{% if item.indicateur.unite_mesure %} · {{ item.indicateur.unite_mesure }}{% endif %}
+              {% if item.indicateur.baseline %} · référence initiale {{ item.indicateur.baseline }}{% endif %}
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">{{ item.indicateur.cible_annuelle|floatformat:2 }}</td>
+          <td class="texte-end num" data-label="Cible T{{ trimestre }}">{{ item.courant.cible|floatformat:2 }}</td>
+          <td class="texte-end num" data-label="Cumul avant T{{ trimestre }}">{{ item.precedent|floatformat:2 }}</td>
+          <td class="texte-end saisie" data-label="Saisie T{{ trimestre }}">
+            {% if peut_saisir %}
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_{{ item.indicateur.pk }}"
+                     value="{{ item.courant.valeur|default_if_none:''|unlocalize }}"
+                     aria-label="Réalisé T{{ trimestre }} pour {{ item.indicateur.libelle }}">
+            {% else %}
+              {% if item.courant.valeur is not None %}{{ item.courant.valeur|floatformat:2 }}{% else %}<span class="texte-doux">—</span>{% endif %}
+            {% endif %}
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            {% if peut_saisir %}
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_{{ item.indicateur.pk }}"
+                     value="{{ item.courant.commentaire }}"
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour {{ item.indicateur.libelle }}">
+            {% else %}
+              {{ item.courant.commentaire|default:"—" }}
+            {% endif %}
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T{{ trimestre }}">{{ item.cumul|floatformat:2 }}</td>
+          <td class="texte-end num" data-label="Taux">
+            {% if item.taux is not None %}<strong>{{ item.taux|floatformat:0 }} %</strong>{% else %}<span class="texte-doux petit">non mesurable</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
+            Aucun indicateur : cette activité est non mesurable.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+{% empty %}
+<div class="etat-vide">
+  <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg></div>
+  <h2>Aucune activité pour ce service</h2>
+  <p>Créez d'abord le plan du service, ou choisissez un autre exercice ou un autre service.</p>
+  {% if peut_saisir %}
+    <a href="{% url 'plan' %}" class="btn btn-primary">Créer le plan</a>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% if lignes %}
+{% if peut_saisir %}
+  <div class="espace-barre" aria-hidden="true"></div>
+  <div class="barre-enregistrer" id="barre-enregistrer">
+    <p class="barre-note">
+      <span class="point-modif" aria-hidden="true"></span>
+      <span id="etat-saisie" role="status" aria-live="polite">Les valeurs déjà saisies peuvent être corrigées jusqu'à la clôture annuelle.</span>
+    </p>
+    <div class="barre-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+        Enregistrer le T{{ trimestre }}
+      </button>
+    </div>
+  </div>
+</form>
+{% endif %}
+{% endif %}
+
+<script>
+  (function () {
+    var formulaire = document.getElementById("form-suivi");
+    var barre = document.getElementById("barre-enregistrer");
+    var etat = document.getElementById("etat-saisie");
+    if (!formulaire || !barre || !etat) return;
+
+    var modifie = false;
+    function avertir(e) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+    function marquer() {
+      if (modifie) return;
+      modifie = true;
+      barre.classList.add("modifie");
+      etat.textContent = "Modifications non enregistrées — enregistrez avant de quitter cette page.";
+      window.addEventListener("beforeunload", avertir);
+    }
+    formulaire.addEventListener("input", marquer);
+    formulaire.addEventListener("change", marquer);
+    formulaire.addEventListener("submit", function () {
+      modifie = false;
+      window.removeEventListener("beforeunload", avertir);
+    });
+  })();
+</script>
+{% endblock %}

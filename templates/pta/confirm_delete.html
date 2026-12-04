@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — PTA Météo Madagascar{% endblock %}
+{% block fil %}Plan{% endblock %}
+{% block titre_page %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'plan' %}">Plan</a></li>
+    <li aria-current="page">Suppression</li>
+  </ol>
+
+  <div class="fiche-danger">
+    <div class="rangee mb-2">
+      <span class="icone-rond teinte-rouge"><svg class="icone" aria-hidden="true"><use href="#i-alerte"/></svg></span>
+      <h1 class="mb-0">{{ titre }}</h1>
+    </div>
+    <p class="mb-2">Confirmez la suppression de :</p>
+    <p class="fw-semibold">{{ objet }}</p>
+    {% if avertissement %}<div class="alert alert-warning small">{{ avertissement }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="actions-formulaire">
+        <button type="submit" class="btn btn-danger">
+          <svg class="icone" aria-hidden="true"><use href="#i-poubelle"/></svg>
+          Supprimer définitivement
+        </button>
+        <a href="{% url retour %}" class="btn btn-outline-secondary">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

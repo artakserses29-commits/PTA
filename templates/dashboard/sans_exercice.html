@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Aucun exercice — PTA Météo Madagascar{% endblock %}
+{% block fil %}Pilotage{% endblock %}
+{% block titre_page %}Aucun exercice disponible{% endblock %}
+{% block content %}
+<div class="etat-vide" style="margin-top: 2rem;">
+  <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-calendrier"/></svg></div>
+  <h2>Aucun exercice PTA n'est disponible</h2>
+  <p>La plateforme a besoin d'un exercice annuel pour afficher les plans et les tableaux de bord.</p>
+  {% if user.est_admin %}
+    <a href="{% url 'admin:pta_exercice_add' %}" class="btn btn-primary">Créer un exercice</a>
+  {% else %}
+    <p class="mb-0">Contactez l'administrateur pour créer l'exercice de l'année.</p>
+  {% endif %}
+</div>
+{% endblock %}

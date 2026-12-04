@@ -1,0 +1,53 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}{{ titre }} — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}{{ titre }}{% endblock %}
+{% block contenu_admin %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'administration:index' %}">Administration</a></li>
+    <li><a href="{% url 'administration:structure' %}">Structure</a></li>
+    <li aria-current="page">{{ titre }}</li>
+  </ol>
+
+  <div class="entete-page">
+    <div>
+      <h2>{{ titre }}</h2>
+      {% if sous_titre %}<p class="sous-titre">{{ sous_titre }}</p>{% endif %}
+    </div>
+  </div>
+
+  <form method="post" novalidate data-confirm="Enregistrer cette structure ?">
+    {% csrf_token %}
+    <div class="carte-formulaire">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <section class="section-formulaire">
+        <h2>{% if type_objet == "direction" %}Identification{% else %}Rattachement et identification{% endif %}</h2>
+        {% for field in form %}
+          {% include "includes/champ.html" with field=field %}
+        {% endfor %}
+      </section>
+
+      <div class="alert alert-info mb-0">
+        La désactivation est préférée à la suppression : elle conserve les comptes, les plans et l'historique.
+      </div>
+    </div>
+
+    <div class="barre-enregistrer">
+      <p class="barre-note">Les champs marqués d'un astérisque sont obligatoires.</p>
+      <div class="barre-actions">
+        <a href="{{ retour_url }}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="espace-barre" aria-hidden="true"></div>
+</div>
+{% endblock %}

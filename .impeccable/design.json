@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-19T19:36:07.225284+00:00",
+  "title": "Design System: PTA Météo Madagascar",
+  "extensions": {
+    "colorMeta": {
+      "institutionnel-bleu": {
+        "role": "primary",
+        "displayName": "Bleu institutionnel DGM",
+        "canonical": "#1f4e79",
+        "tonalRamp": [
+          "#153551",
+          "#183c5d",
+          "#1b4368",
+          "#1e4a73",
+          "#345f86",
+          "#5f819f",
+          "#8aa3b9",
+          "#b5c4d3"
+        ]
+      },
+      "institutionnel-bleu-fonce": {
+        "role": "primary",
+        "displayName": "Bleu DGM foncé",
+        "canonical": "#163b5c",
+        "tonalRamp": [
+          "#0f283e",
+          "#112d47",
+          "#13334f",
+          "#153858",
+          "#2c4e6c",
+          "#59738b",
+          "#8599aa",
+          "#b2bec9"
+        ]
+      },
+      "institutionnel-bleu-moyen": {
+        "role": "secondary",
+        "displayName": "Bleu moyen accessible",
+        "canonical": "#2a6a9e",
+        "tonalRamp": [
+          "#1c476a",
+          "#205179",
+          "#245b88",
+          "#286597",
+          "#3e78a7",
+          "#6795ba",
+          "#90b1cc",
+          "#b8cedf"
+        ]
+      },
+      "bleu-pale": {
+        "role": "secondary",
+        "displayName": "Bleu pâle",
+        "canonical": "#eaf1f8",
+        "tonalRamp": [
+          "#9ea2a7",
+          "#b3b9be",
+          "#c9cfd5",
+          "#dfe6ec",
+          "#ecf2f9",
+          "#f0f5fa",
+          "#f4f8fb",
+          "#f8fafd"
+        ]
+      },
+      "operationnel-vert": {
+        "role": "tertiary",
+        "displayName": "Vert opérationnel",
+        "canonical": "#18794e",
+        "tonalRamp": [
+          "#105135",
+          "#125d3c",
+          "#156843",
+          "#17734a",
+          "#2e865f",
+          "#5a9f81",
+          "#86b9a3",
+          "#b3d3c4"
+        ]
+      },
+      "vert-pale": {
+        "role": "tertiary",
+        "displayName": "Vert pâle",
+        "canonical": "#e8f6ee",
+        "tonalRamp": [
+          "#9ca6a0",
+          "#b2bdb6",
+          "#c8d4cd",
+          "#ddebe3",
+          "#eaf7f0",
+          "#eff9f3",
+          "#f3faf6",
+          "#f7fcf9"
+        ]
+      },
+      "alerte-rouge": {
+        "role": "tertiary",
+        "displayName": "Rouge d'alerte",
+        "canonical": "#b02a37",
+        "tonalRamp": [
+          "#771c25",
+          "#87202a",
+          "#97242f",
+          "#a82834",
+          "#b83e4a",
+          "#c76770",
+          "#d69097",
+          "#e5b8bd"
+        ]
+      },
+      "rouge-pale": {
+        "role": "tertiary",
+        "displayName": "Rouge pâle",
+        "canonical": "#fbeaea",
+        "tonalRamp": [
+          "#a99e9e",
+          "#c0b3b3",
+          "#d8c9c9",
+          "#efdfdf",
+          "#fbecec",
+          "#fcf0f0",
+          "#fdf4f4",
+          "#fef8f8"
+        ]
+      },
+      "attention-orange": {
+        "role": "tertiary",
+        "displayName": "Orange d'attention",
+        "canonical": "#b54708",
+        "tonalRamp": [
+          "#7a3005",
+          "#8b3606",
+          "#9c3d07",
+          "#ad4408",
+          "#bc5920",
+          "#ca7c4f",
+          "#d89f7e",
+          "#e6c2ad"
+        ]
+      },
+      "orange-pale": {
+        "role": "tertiary",
+        "displayName": "Orange pâle",
+        "canonical": "#fef3e7",
+        "tonalRamp": [
+          "#aba49c",
+          "#c3bab1",
+          "#dad1c7",
+          "#f2e8dc",
+          "#fef4e9",
+          "#fef6ee",
+          "#fef9f2",
+          "#fffbf7"
+        ]
+      },
+      "jaune-notation": {
+        "role": "tertiary",
+        "displayName": "Jaune de notation",
+        "canonical": "#f0c000",
+        "tonalRamp": [
+          "#a28100",
+          "#b89300",
+          "#cea500",
+          "#e5b700",
+          "#f1c618",
+          "#f4d249",
+          "#f7de7a",
+          "#faeaab"
+        ]
+      },
+      "fond": {
+        "role": "neutral",
+        "displayName": "Fond",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "#a5a6a8",
+          "#bcbdc0",
+          "#d3d4d7",
+          "#eaebee",
+          "#f6f8fa",
+          "#f8f9fb",
+          "#fafbfc",
+          "#fcfcfd"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#acacac",
+          "#c3c3c3",
+          "#dbdbdb",
+          "#f3f3f3",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Surface secondaire",
+        "canonical": "#f8fafc",
+        "tonalRamp": [
+          "#a7a8aa",
+          "#bec0c1",
+          "#d5d7d9",
+          "#eceef0",
+          "#f9fafc",
+          "#fafbfd",
+          "#fbfcfd",
+          "#fdfdfe"
+        ]
+      },
+      "texte": {
+        "role": "neutral",
+        "displayName": "Texte",
+        "canonical": "#1f2937",
+        "tonalRamp": [
+          "#151c25",
+          "#181f2a",
+          "#1b232f",
+          "#1e2734",
+          "#343d4a",
+          "#5f6670",
+          "#8a8f97",
+          "#b5b8bd"
+        ]
+      },
+      "texte-doux": {
+        "role": "neutral",
+        "displayName": "Texte doux",
+        "canonical": "#475467",
+        "tonalRamp": [
+          "#303945",
+          "#36404f",
+          "#3d4859",
+          "#445062",
+          "#596476",
+          "#7c8593",
+          "#9fa6b0",
+          "#c2c6cd"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#667085",
+        "tonalRamp": [
+          "#454b5a",
+          "#4e5666",
+          "#586072",
+          "#616b7f",
+          "#757e91",
+          "#9299a8",
+          "#afb4bf",
+          "#ccd0d7"
+        ]
+      },
+      "bordure": {
+        "role": "neutral",
+        "displayName": "Bordure",
+        "canonical": "#e4e7ec",
+        "tonalRamp": [
+          "#9a9c9f",
+          "#afb1b5",
+          "#c4c7cb",
+          "#d9dce1",
+          "#e7e9ee",
+          "#eceef1",
+          "#f1f2f5",
+          "#f6f7f9"
+        ]
+      },
+      "bordure-forte": {
+        "role": "neutral",
+        "displayName": "Bordure forte",
+        "canonical": "#d0d5dd",
+        "tonalRamp": [
+          "#8c8f95",
+          "#9fa3a9",
+          "#b3b7be",
+          "#c6cbd3",
+          "#d4d9e0",
+          "#dde1e7",
+          "#e6e9ed",
+          "#eff1f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Valeur des indicateurs KPI."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titres de cartes et de sections."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texte courant et tableaux."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Libellés de champs et métadonnées."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ombre",
+        "value": "0 1px 2px rgba(16,24,40,0.04)",
+        "purpose": "Cartes, KPI et tableaux au repos."
+      },
+      {
+        "name": "ombre-haute",
+        "value": "0 10px 30px rgba(16,24,40,0.10)",
+        "purpose": "Menus ouverts et panneaux détachés."
+      }
+    ],
+    "motion": [
+      {
+        "name": "transition-etat",
+        "value": "120ms ease",
+        "purpose": "Retour d'état court, conservé avec prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xl",
+        "value": "1199.98px"
+      },
+      {
+        "name": "lg",
+        "value": "991.98px"
+      },
+      {
+        "name": "md",
+        "value": "767.98px"
+      },
+      {
+        "name": "sm",
+        "value": "479.98px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton primaire",
+      "kind": "button",
+      "description": "Action principale d'une vue : enregistrer, valider, appliquer.",
+      "html": "<button class=\"ds-btn-primary\">Enregistrer</button>",
+      "css": ".ds-btn-primary{font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.875rem;font-weight:600;border:1px solid transparent;border-radius:var(--rayon-sm,9px);padding:0.5rem 0.85rem;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;cursor:pointer;transition:background 120ms ease,color 120ms ease;background:var(--bleu,#1f4e79);color:#fff;border-color:var(--bleu,#1f4e79);}.ds-btn-primary:hover,.ds-btn-primary:active{background:var(--bleu-fonce,#163b5c);border-color:var(--bleu-fonce,#163b5c);}.ds-btn-primary:focus-visible{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Bouton secondaire",
+      "kind": "button",
+      "description": "Action de contexte ou annulation, sans emphase.",
+      "html": "<button class=\"ds-btn-secondary\">Annuler</button>",
+      "css": ".ds-btn-secondary{font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.875rem;font-weight:600;border:1px solid transparent;border-radius:var(--rayon-sm,9px);padding:0.5rem 0.85rem;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;cursor:pointer;transition:background 120ms ease,color 120ms ease;background:transparent;color:var(--bleu,#1f4e79);border-color:var(--bordure-forte,#d0d5dd);}.ds-btn-secondary:hover{background:var(--surface-2,#f8fafc);color:var(--bleu-fonce,#163b5c);}.ds-btn-secondary:focus-visible{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;}"
+    },
+    {
+      "name": "Bouton fantôme",
+      "kind": "button",
+      "description": "Ajout léger dans un tableau ou une carte.",
+      "html": "<button class=\"ds-btn-ghost\">Ajouter un indicateur</button>",
+      "css": ".ds-btn-ghost{font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.875rem;font-weight:600;border:1px solid transparent;border-radius:var(--rayon-sm,9px);padding:0.5rem 0.85rem;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;cursor:pointer;transition:background 120ms ease,color 120ms ease;background:transparent;color:var(--bleu,#1f4e79);border-color:transparent;font-size:0.78rem;}.ds-btn-ghost:hover{background:var(--bleu-clair,#eaf1f8);}.ds-btn-ghost:focus-visible{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;}"
+    },
+    {
+      "name": "Lien de navigation",
+      "kind": "nav",
+      "description": "Rubriques de la barre latérale.",
+      "html": "<a href=\"#\" class=\"ds-nav-link\">Plan de travail</a>",
+      "css": ".ds-nav-link{display:flex;align-items:center;gap:0.65rem;padding:0.55rem 0.65rem;border-radius:var(--rayon-sm,9px);font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.875rem;font-weight:500;color:var(--texte-doux,#475467);text-decoration:none;}.ds-nav-link:hover{background:var(--surface-2,#f8fafc);color:var(--bleu,#1f4e79);}.ds-nav-link:focus-visible{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;}"
+    },
+    {
+      "name": "Lien de navigation actif",
+      "kind": "nav",
+      "description": "Rubrique courante, avec aria-current=\"page\".",
+      "html": "<a href=\"#\" class=\"ds-nav-link ds-nav-link-active\" aria-current=\"page\">Suivi</a>",
+      "css": ".ds-nav-link-active{background:var(--bleu-clair,#eaf1f8);color:var(--bleu,#1f4e79);font-weight:700;box-shadow:inset 0 0 0 1px #cfe0ef;}.ds-nav-link-active:focus-visible{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;}",
+      "refersTo": "nav-link-active"
+    },
+    {
+      "name": "Carte",
+      "kind": "card",
+      "description": "Conteneur de contenu ou de tableau.",
+      "html": "<section class=\"ds-card\"><h3>Titre de la section</h3><p>Contenu.</p></section>",
+      "css": ".ds-card{padding:1.1rem;background:var(--surface,#fff);border:1px solid var(--bordure,#e4e7ec);border-radius:var(--rayon,14px);box-shadow:0 1px 2px rgba(16,24,40,0.04);font-family:var(--police,'Segoe UI',system-ui,sans-serif);color:var(--texte,#1f2937);}.ds-card h3{margin:0 0 0.8rem;font-size:0.93rem;font-weight:700;}",
+      "refersTo": "card"
+    },
+    {
+      "name": "Indicateur KPI",
+      "kind": "custom",
+      "description": "Une mesure par carte, chiffres alignés.",
+      "html": "<div class=\"ds-kpi\"><span class=\"ds-kpi-label\">Taux de réalisation</span><strong class=\"ds-kpi-valeur\">82 %</strong></div>",
+      "css": ".ds-kpi{padding:1rem 1.05rem;background:var(--surface,#fff);border:1px solid var(--bordure,#e4e7ec);border-radius:var(--rayon,14px);box-shadow:0 1px 2px rgba(16,24,40,0.04);font-family:var(--police,'Segoe UI',system-ui,sans-serif);}.ds-kpi-label{display:block;color:var(--mute,#667085);font-size:0.76rem;font-weight:600;letter-spacing:0.01em;}.ds-kpi-valeur{display:block;margin-top:0.2rem;font-size:1.9rem;font-weight:700;line-height:1.05;letter-spacing:-0.035em;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Pastille de statut",
+      "kind": "chip",
+      "description": "État métier : terminé, en retard, en cours.",
+      "html": "<span class=\"ds-chip ds-chip-ok\">Terminé</span>",
+      "css": ".ds-chip{display:inline-block;padding:0.15rem 0.6rem;border-radius:999px;font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.75rem;font-weight:600;}.ds-chip-ok{background:var(--vert-clair,#e8f6ee);color:var(--vert,#18794e);}.ds-chip-late{background:var(--rouge-clair,#fbeaea);color:var(--rouge,#b02a37);}"
+    },
+    {
+      "name": "Champ de saisie",
+      "kind": "input",
+      "description": "Champ de formulaire et de tableau.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Facultatif\">",
+      "css": ".ds-input{width:100%;padding:0.5rem 0.75rem;font-family:var(--police,'Segoe UI',system-ui,sans-serif);font-size:0.875rem;color:var(--texte,#1f2937);background:#fff;border:1px solid var(--bordure-forte,#d0d5dd);border-radius:var(--rayon-sm,9px);}.ds-input::placeholder{color:var(--mute,#667085);}.ds-input:focus{outline:3px solid var(--bleu-moyen,#2a6a9e);outline-offset:2px;border-color:var(--bleu,#1f4e79);}.ds-input:disabled{background:var(--surface-2,#f8fafc);color:var(--statut-pas_commence,#98a2b3);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le Tableau de bord institutionnel",
+    "overview": "Ce système est un outil de pilotage, pas une vitrine. Il emprunte au tableau de bord institutionnel sa retenue, sa précision et son autorité calme : chaque écran sert une décision — saisir une réalisation, vérifier un écart, appliquer un import, consulter une synthèse. L'ambition visuelle est la clarté, jamais l'expression. Le bleu de la DGM et la structuration en cartes et indicateurs donnent le cadre ; les états et les statuts portent l'information.\n\nL'interface est dense mais respirable (fond clair, surfaces blanches, filets de bordure discrets). Les couleurs sont claires et fonctionnelles : elles qualifient un état ou une action, elles ne décorent pas. Les composants sont précis et retenus : coins modérément arrondis, ombres presque imperceptibles au repos, transitions courtes, focus franc. Aucun effet de verre dépoli, aucun dégradé décoratif, aucune barre d'accent purement ornementale.",
+    "keyCharacteristics": [
+      "bleu institutionnel et aplats clairs, jamais de dégradé décoratif ;",
+      "cartes à bordure fine et ombre ambiante quasiment invisible ;",
+      "statuts portés par des pastilles de couleur sémantique ;",
+      "focus visible à 3 px sur tous les éléments interactifs ;",
+      "typographie Segoe UI, hiérarchie serrée, chiffres en tabular-nums."
+    ],
+    "rules": [
+      {
+        "name": "La règle du statut, pas de la décor",
+        "body": "Une couleur saturée n'apparaît que pour qualifier un état ou une action ; jamais comme simple accent visuel.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle du contraste minimal",
+        "body": "Les textes secondaires utilisent au minimum --muted (#667085) ; aucune couleur plus pale ne porte du texte.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle du plancher à douze",
+        "body": "Aucun texte d'interface ne descend sous 0.75rem (12 px) ; les tailles inférieures ne sont tolérées que pour les traits d'icônes et les filets.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle plat au repos",
+        "body": "Aucune ombre sur un élément inerte ; l'ombre n'apparaît qu'avec un état (survol, ouverture) ou un détachement réel.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do utiliser --muted (#667085) comme couleur la plus pale portant du texte.",
+      "Do placer le focus à 3 px --bleu-moyen avec 2 px d'offset sur tout élément interactif, y compris les composants Bootstrap.",
+      "Do qualifier chaque couleur forte par un état ou une action réels.",
+      "Do conserver des surfaces opaques sur les barres collantes.",
+      "Do respecter prefers-reduced-motion : supprimer les déplacements, garder un retour d'état bref (120 ms).",
+      "Do replier les filtres secondaires derrière « Plus de filtres » pour ne laisser que trois décisions visibles au premier écran."
+    ],
+    "donts": [
+      "Don't utiliser de dégradé ni de halos radiaux décoratifs sur la connexion ou les en-têtes.",
+      "Don't poser une barre d'accent latérale sur un élément de navigation, une alerte ou une fiche d'action.",
+      "Don't descendre sous 12 px pour du texte, ni laisser Bootstrap remettre l'outline à zéro.",
+      "Don't étirer les cartes d'une grille pour combler la ligne la plus haute.",
+      "Don't fabriquer de logo ou de nouvel élément d'identité : utiliser les ressources DGM existantes.",
+      "Don't poser de tuile d'icône colorée au-dessus d'un libellé ou d'un KPI : l'icône est nue ou absente, sauf si sa couleur porte un état réel.",
+      "Don't transformer les en-têtes de carte en pastilles : utiliser du texte secondaire (--muted, 0,78 rem)."
+    ]
+  }
+}

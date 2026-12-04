@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — PTA Météo Madagascar{% endblock %}
+{% block fil %}Plan{% endblock %}
+{% block titre_page %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'plan' %}">Plan</a></li>
+    <li aria-current="page">{{ titre }}</li>
+  </ol>
+
+  <div class="entete-page">
+    <div>
+      <h2>{{ titre }}</h2>
+      {% if sous_titre %}<p class="sous-titre">{{ sous_titre }}</p>{% endif %}
+    </div>
+  </div>
+
+  {% if note %}<div class="alert alert-info mb-3">{{ note }}</div>{% endif %}
+
+  <form method="post" novalidate id="form-principal" data-confirm="Enregistrer ces informations ?">
+    {% csrf_token %}
+    {% if champs_caches %}
+      {% for nom, valeur in champs_caches.items %}
+        <input type="hidden" name="{{ nom }}" value="{{ valeur }}">
+      {% endfor %}
+    {% endif %}
+
+    <div class="carte-formulaire">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if form.montant_estime %}
+        <section class="section-formulaire">
+          <h2>Budget prévisionnel</h2>
+          {% include "includes/champ.html" with field=form.montant_estime %}
+          {% include "includes/champ.html" with field=form.devise %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Financements annoncés</h2>
+          <div class="alert alert-info mb-3">
+            Les financements État, PTF et Autres sont exprimés en Ariary. Le montant estimatif, lui, conserve sa devise.
+          </div>
+          {% include "includes/champ.html" with field=form.financement_etat %}
+          {% include "includes/champ.html" with field=form.financement_ptf %}
+          {% include "includes/champ.html" with field=form.financement_autres %}
+        </section>
+
+      {% elif form.cible_annuelle %}
+        <section class="section-formulaire">
+          <h2>Identification</h2>
+          {% include "includes/champ.html" with field=form.code %}
+          {% include "includes/champ.html" with field=form.libelle %}
+          {% include "includes/champ.html" with field=form.unite_mesure %}
+          {% include "includes/champ.html" with field=form.baseline %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Cibles</h2>
+          <div class="alert alert-info mb-3">
+            Les cibles T1 à T4 sont des incréments trimestriels. Si les quatre sont vides, la cible annuelle est répartie à 25 % par trimestre ; si au moins une est remplie, les trimestres vides valent zéro.
+          </div>
+          {% include "includes/champ.html" with field=form.cible_annuelle %}
+          {% include "includes/champ.html" with field=form.cible_t1 %}
+          {% include "includes/champ.html" with field=form.cible_t2 %}
+          {% include "includes/champ.html" with field=form.cible_t3 %}
+          {% include "includes/champ.html" with field=form.cible_t4 %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Classement</h2>
+          {% include "includes/champ.html" with field=form.ordre %}
+        </section>
+
+      {% elif form.objectif_specifique %}
+        <section class="section-formulaire">
+          <h2>Rattachement</h2>
+          {% include "includes/champ.html" with field=form.objectif_specifique %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Identification</h2>
+          {% include "includes/champ.html" with field=form.code %}
+          {% include "includes/champ.html" with field=form.libelle %}
+          {% include "includes/champ.html" with field=form.description %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Pilotage</h2>
+          {% include "includes/champ.html" with field=form.entites_impliquees %}
+          {% include "includes/champ.html" with field=form.impact_socio_economique %}
+          {% include "includes/champ.html" with field=form.statut %}
+          {% include "includes/champ.html" with field=form.ordre %}
+        </section>
+
+      {% elif form.code and form.libelle and not form.cible_annuelle %}
+        <section class="section-formulaire">
+          <h2>Identification</h2>
+          {% include "includes/champ.html" with field=form.code %}
+          {% include "includes/champ.html" with field=form.libelle %}
+        </section>
+        {% if form.ordre %}
+        <section class="section-formulaire">
+          <h2>Classement</h2>
+          {% include "includes/champ.html" with field=form.ordre %}
+        </section>
+        {% endif %}
+
+      {% else %}
+        <section class="section-formulaire">
+          <h2>Identification</h2>
+          {% for field in form %}
+            {% include "includes/champ.html" with field=field %}
+          {% endfor %}
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="barre-enregistrer">
+      <p class="barre-note">
+        Les champs marqués d'un astérisque sont obligatoires.
+      </p>
+      <div class="barre-actions">
+        <a href="{% url 'plan' %}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="espace-barre" aria-hidden="true"></div>
+</div>
+{% endblock %}

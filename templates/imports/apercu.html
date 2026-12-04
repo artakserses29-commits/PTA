@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Aperçu de l'import — PTA Météo Madagascar{% endblock %}
+{% block fil %}{% if user.est_admin %}Administration{% else %}Données{% endif %}{% endblock %}
+{% block titre_page %}Aperçu de l'import{% endblock %}
+{% block content %}
+<ol class="fil-ariane">
+  {% if user.est_admin %}
+    <li><a href="{% url 'administration:imports' %}">Administration · Imports</a></li>
+  {% else %}
+    <li><a href="{% url 'import_canevas' %}">Import / Export</a></li>
+  {% endif %}
+  <li aria-current="page">Lot {{ lot.pk }}</li>
+</ol>
+
+<div class="entete-page">
+  <div>
+    <h2>Vérifier l'import — {{ lot.service.code }} {{ lot.exercice.annee }}</h2>
+    <p class="sous-titre">
+      {{ lot.fichier.name }} · mode {{ lot.get_mode_display }}
+      {% if rapport.plan_existant %} · un plan existait déjà{% endif %}
+    </p>
+  </div>
+  <div class="actions-page">
+    {% if lot.statut == "applique" %}<span class="statut statut--termine">{{ lot.get_statut_display }}</span>
+    {% elif lot.statut == "erreur" %}<span class="statut statut--retard">{{ lot.get_statut_display }}</span>
+    {% elif lot.statut == "annule" %}<span class="statut statut--annule">{{ lot.get_statut_display }}</span>
+    {% else %}<span class="statut statut--analyse">{{ lot.get_statut_display }}</span>{% endif %}
+  </div>
+</div>
+
+<nav class="etapes" aria-label="Étapes de l'import">
+  <span class="etape fait">
+    <span class="etape-num">1</span>
+    Choisir le fichier
+  </span>
+  <span class="etape-separateur" aria-hidden="true"></span>
+  <span class="etape {% if lot.statut == 'analyse' %}actif{% else %}fait{% endif %}" {% if lot.statut == 'analyse' %}aria-current="step"{% endif %}>
+    <span class="etape-num">2</span>
+    Vérifier l'aperçu
+  </span>
+  <span class="etape-separateur" aria-hidden="true"></span>
+  <span class="etape {% if lot.statut == 'applique' %}fait{% elif peut_appliquer %}actif{% endif %}">
+    <span class="etape-num">3</span>
+    Appliquer
+  </span>
+</nav>
+
+{% if erreurs %}
+<div class="alert alert-danger" role="alert">
+  <h2>Erreurs bloquantes — aucune donnée n'a été enregistrée</h2>
+  <ul>
+    {% for erreur in erreurs %}<li>{{ erreur }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if avertissements %}
+<div class="alert alert-warning" role="alert">
+  <h2>Avertissements</h2>
+  <ul>
+    {% for avertissement in avertissements %}<li>{{ avertissement }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if lot.statut == "applique" and rapport.application %}
+<div class="alert alert-success" role="status">
+  <h2>Import appliqué avec succès</h2>
+  <div class="recap-import mt-2">
+    <div class="recap-item"><strong>{{ rapport.application.objectifs_globaux_crees }}</strong><span>Objectifs globaux créés</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.objectifs_specifiques_crees }}</strong><span>Objectifs spécifiques créés</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.activites_creees }}</strong><span>Activités créées</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.activites_mises_a_jour }}</strong><span>Activités mises à jour</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.indicateurs_crees }}</strong><span>Indicateurs créés</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.indicateurs_mis_a_jour }}</strong><span>Indicateurs mis à jour</span></div>
+    <div class="recap-item"><strong>{{ rapport.application.budgets_enregistres }}</strong><span>Budgets enregistrés</span></div>
+  </div>
+</div>
+{% endif %}
+
+<section class="carte-bloc mb-3">
+  <div class="carte-entete">
+    <h2>Contenu analysé</h2>
+    <span class="badge-soft">Avant écriture</span>
+  </div>
+  <div class="recap-import">
+    <div class="recap-item"><strong>{{ rapport.objectifs_globaux|default:0 }}</strong><span>Objectifs globaux</span></div>
+    <div class="recap-item"><strong>{{ rapport.objectifs_specifiques|default:0 }}</strong><span>Objectifs spécifiques</span></div>
+    <div class="recap-item"><strong>{{ rapport.activites|default:0 }}</strong><span>Activités</span></div>
+    <div class="recap-item"><strong>{{ rapport.indicateurs|default:0 }}</strong><span>Indicateurs</span></div>
+    <div class="recap-item"><strong>{{ rapport.lignes|default:0 }}</strong><span>Lignes</span></div>
+    <div class="recap-item"><strong>{{ rapport.annee|default:"—" }}</strong><span>Année</span></div>
+  </div>
+</section>
+
+<section class="carte-tableau" aria-labelledby="titre-lignes">
+  <div class="carte-tableau-entete">
+    <div>
+      <h2 id="titre-lignes">Lignes analysées</h2>
+      <span class="petit texte-doux">Contrôlez les objectifs, activités, indicateurs et budgets avant d'appliquer.</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="table table-hover table-cartes">
+      <thead>
+        <tr>
+          <th>Ligne</th>
+          <th>Objectif global</th>
+          <th>Objectif spécifique</th>
+          <th>Activité</th>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible</th>
+          <th class="texte-end">Budget</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in apercu %}
+        <tr>
+          <td data-label="Ligne">{{ ligne.ligne }}</td>
+          <td data-label="Objectif global">{{ ligne.og }}</td>
+          <td data-label="Objectif spécifique">{{ ligne.os }}</td>
+          <td data-label="Activité">{{ ligne.activite }}</td>
+          <td data-label="Indicateur">{{ ligne.indicateur }}</td>
+          <td class="texte-end num" data-label="Cible">{{ ligne.cible }}</td>
+          <td class="texte-end num" data-label="Budget">{{ ligne.budget }}{% if ligne.devise %} {{ ligne.devise }}{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="cellule-vide texte-centre texte-doux" style="padding: 2rem 1rem;">
+            Aucune ligne à afficher.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if peut_appliquer %}
+  <div class="espace-barre" aria-hidden="true"></div>
+  <div class="barre-enregistrer">
+    <p class="barre-note">
+      L'import est tout ou rien : les données ne seront écrites qu'après confirmation.
+    </p>
+    <div class="barre-actions">
+      <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">Choisir un autre fichier</a>
+      <form method="post" action="{% url 'import_annuler' lot.pk %}" data-confirm="Annuler cet import en attente ?" data-confirm-action="Oui, annuler l'import">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">Annuler</button>
+      </form>
+      <form method="post" action="{% url 'import_appliquer' lot.pk %}" data-confirm="Appliquer cet import ? Les données seront écrites en base.">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+          Appliquer l'import
+        </button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="actions-page mt-3">
+    {% if lot.statut == "applique" %}
+      <a href="{% url 'dashboard' %}?exercice={{ lot.exercice.pk }}" class="btn btn-primary">Voir le tableau de bord</a>
+      <a href="{% url 'plan' %}?exercice={{ lot.exercice.pk }}&service={{ lot.service.pk }}" class="btn btn-outline-secondary">Voir le plan</a>
+    {% else %}
+      <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">Choisir un autre fichier</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

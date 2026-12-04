@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Plan {{ service.code }} — PTA {{ exercice.annee }}{% endblock %}
+{% block fil %}Plan{% endblock %}
+{% block titre_page %}Plan de travail {{ exercice.annee }}{% endblock %}
+{% block content %}
+<div class="entete-page">
+  <div>
+    <h2>Plan {{ service.code }} — {{ exercice.annee }}</h2>
+    <p class="sous-titre">
+      {{ service.direction.code }} · {{ service.nom }}
+      {% if exercice.est_cloture %} · <span class="statut statut--annule">Exercice clôturé</span>{% endif %}
+    </p>
+  </div>
+  <div class="actions-page">
+    {% if peut_modifier %}
+      <a href="{% url 'objectif_global_create' %}?exercice={{ exercice.pk }}" class="btn btn-primary">
+        <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+        Ajouter un objectif global
+      </a>
+    {% endif %}
+    <a href="{% url 'export_canevas' %}?exercice={{ exercice.pk }}&service={{ service.pk }}" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
+      Exporter ce plan
+    </a>
+  </div>
+</div>
+
+<form method="get" class="filtres" aria-label="Filtres du plan">
+  <div class="champ-filtre">
+    <label for="exercice">Exercice</label>
+    <select name="exercice" id="exercice" class="form-select form-select-sm">
+      {% for ex in exercices %}
+        <option value="{{ ex.pk }}" {% if ex.pk == exercice.pk %}selected{% endif %}>{{ ex.annee }}{% if ex.est_cloture %} (clôturé){% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if not est_chef %}
+  <div class="champ-filtre champ-filtre--large">
+    <label for="service">Service</label>
+    <select name="service" id="service" class="form-select form-select-sm">
+      {% for s in services %}
+        <option value="{{ s.pk }}" {% if s.pk == service.pk %}selected{% endif %}>{{ s.code }} — {{ s.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="champ-filtre actions-filtre">
+    <button class="btn btn-primary btn-sm" type="submit">Afficher</button>
+    <a href="{% url 'plan' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
+  </div>
+</form>
+
+<div class="grille-kpi">
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Objectifs globaux</span>
+    </div>
+    <div class="kpi-valeur">{{ objectifs|length }}</div>
+    <div class="kpi-note">{{ plan_total_os }} objectif{{ plan_total_os|pluralize:"s" }} spécifique{{ plan_total_os|pluralize:"s" }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Activités</span>
+    </div>
+    <div class="kpi-valeur">{{ plan_total_activites }}</div>
+    <div class="kpi-note">dans le plan {{ exercice.annee }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Statuts</span>
+    </div>
+    {% if plan_statuts %}
+      <div class="rangee" style="gap: 0.25rem;">
+        {% for s in plan_statuts %}
+          <span class="statut statut--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="kpi-valeur">—</div>
+      <div class="kpi-note">aucune activité</div>
+    {% endif %}
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Budget prévisionnel</span>
+    </div>
+    {% for ligne in plan_budgets %}
+      <div class="fw-semibold num kpi-valeur--detail">{{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}</div>
+    {% empty %}
+      <div class="kpi-valeur">—</div>
+    {% endfor %}
+    <div class="kpi-note">montants par devise, jamais additionnés</div>
+  </div>
+</div>
+
+{% if not objectifs %}
+  <div class="etat-vide">
+    <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg></div>
+    <h2>Aucun objectif global pour ce service</h2>
+    <p>Le plan peut être saisi manuellement, objectif par objectif, ou importé depuis le canevas Excel officiel.</p>
+    {% if peut_modifier %}
+      <div class="actions-page">
+        <a href="{% url 'objectif_global_create' %}?exercice={{ exercice.pk }}" class="btn btn-primary">Créer le premier objectif</a>
+        <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">Importer un canevas</a>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="accordeon-plan">
+  {% for og in objectifs %}
+  <details class="og" {% if forloop.first %}open{% endif %}>
+    <summary>
+      <svg class="chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+      <div class="og-resume">
+        <h3 class="og-titre"><span class="code">{{ og.code }}</span> {{ og.libelle }}</h3>
+        <div class="og-meta">
+          <span><strong>{{ og.nb_os }}</strong> objectif{{ og.nb_os|pluralize:"s" }} spécifique{{ og.nb_os|pluralize:"s" }}</span>
+          <span><strong>{{ og.nb_activites }}</strong> activité{{ og.nb_activites|pluralize:"s" }}</span>
+          {% for ligne in og.budgets %}
+            <span><strong>{{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}</strong></span>
+          {% endfor %}
+          {% for s in og.statuts %}
+            <span class="statut statut--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </summary>
+
+    <div class="og-corps">
+      <div class="barre-og">
+        {% if peut_modifier %}
+          <a href="{% url 'objectif_specifique_create' %}?global={{ og.pk }}" class="btn btn-sm btn-outline-primary">
+            <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+            Objectif spécifique
+          </a>
+        {% endif %}
+        <span class="pousse"></span>
+        {% if peut_modifier %}
+          <details class="menu">
+            <summary aria-label="Actions sur l'objectif global {{ og.code }}">
+              <svg class="icone" aria-hidden="true"><use href="#i-points"/></svg>
+            </summary>
+            <div class="menu-panneau">
+              <a href="{% url 'objectif_global_update' og.pk %}">
+                <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-crayon"/></svg>
+                Modifier l'objectif
+              </a>
+              <a class="danger" href="{% url 'objectif_global_delete' og.pk %}">
+                <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-poubelle"/></svg>
+                Supprimer l'objectif
+              </a>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+
+      {% for os in og.objectifs_specifiques.all %}
+      <div class="os">
+        <div class="os-entete">
+          <h4 class="os-titre"><span class="code">{{ os.code }}</span> {{ os.libelle }}</h4>
+          <div class="os-actions">
+            {% if peut_modifier %}
+              <a href="{% url 'activite_create' %}?os={{ os.pk }}" class="btn btn-sm btn-outline-primary">
+                <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+                Activité
+              </a>
+              <details class="menu">
+                <summary aria-label="Actions sur l'objectif spécifique {{ os.code }}">
+                  <svg class="icone" aria-hidden="true"><use href="#i-points"/></svg>
+                </summary>
+                <div class="menu-panneau">
+                  <a href="{% url 'objectif_specifique_update' os.pk %}">
+                    <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-crayon"/></svg>
+                    Modifier
+                  </a>
+                  <a class="danger" href="{% url 'objectif_specifique_delete' os.pk %}">
+                    <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-poubelle"/></svg>
+                    Supprimer
+                  </a>
+                </div>
+              </details>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="table table-hover table-cartes">
+            <thead>
+              <tr>
+                <th>Activité</th>
+                <th>Statut</th>
+                <th>Indicateurs</th>
+                <th class="texte-end">Budget</th>
+                {% if peut_modifier %}<th class="texte-end">Actions</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for activite in os.activites.all %}
+              <tr>
+                <td class="cellule-principale" data-label="Activité">
+                  <strong><span class="meta">{{ activite.code }}</span> {{ activite.libelle }}</strong>
+                  {% if activite.entites_impliquees %}<span class="meta">{{ activite.entites_impliquees }}</span>{% endif %}
+                </td>
+                <td data-label="Statut">
+                  {% include "includes/statut.html" with statut=activite.statut libelle=activite.get_statut_display %}
+                </td>
+                <td class="cellule-bloc" data-label="Indicateurs">
+                  {% for indicateur in activite.indicateurs.all %}
+                    <div class="petit" style="margin-bottom: 0.2rem;">
+                      <span class="texte-doux">{{ indicateur.code }}</span> {{ indicateur.libelle }}
+                      {% if peut_modifier %}
+                        <span class="rangee" style="gap: 0.15rem;">
+                          <a href="{% url 'indicateur_update' indicateur.pk %}" class="action-icon" aria-label="Modifier l'indicateur {{ indicateur.code }}" title="Modifier l'indicateur">
+                            <svg class="icone" aria-hidden="true"><use href="#i-crayon"/></svg>
+                          </a>
+                          <a href="{% url 'indicateur_delete' indicateur.pk %}" class="action-icon danger" aria-label="Supprimer l'indicateur {{ indicateur.code }}" title="Supprimer l'indicateur">
+                            <svg class="icone" aria-hidden="true"><use href="#i-poubelle"/></svg>
+                          </a>
+                        </span>
+                      {% endif %}
+                    </div>
+                  {% empty %}
+                    <span class="texte-doux petit">Aucun indicateur — activité non mesurable</span>
+                  {% endfor %}
+                  {% if peut_modifier %}
+                    <a href="{% url 'indicateur_create' activite.pk %}" class="btn btn-ghost btn-sm">
+                      <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+                      Ajouter un indicateur
+                    </a>
+                  {% endif %}
+                </td>
+                <td class="texte-end num" data-label="Budget">
+                  <div class="montants-budget">
+                    {% if activite.budget and activite.budget.montant_estime is not None %}
+                      <strong>{{ activite.budget.montant_estime|floatformat:"2g" }} {{ activite.budget.devise }}</strong>
+                    {% else %}
+                      <span class="texte-doux">—</span>
+                    {% endif %}
+                    {% if activite.budget and activite.budget.financement_ptf %}
+                      <span class="tres-petit texte-doux">PTF {{ activite.budget.financement_ptf|floatformat:"0g" }} Ar</span>
+                    {% endif %}
+                  </div>
+                </td>
+                {% if peut_modifier %}
+                <td class="texte-end" data-label="Actions">
+                  <div class="rangee" style="justify-content: flex-end;">
+                    <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&activite={{ activite.pk }}" class="btn btn-sm btn-outline-primary">Suivi</a>
+                    <details class="menu">
+                      <summary aria-label="Actions sur l'activité {{ activite.code }}">
+                        <svg class="icone" aria-hidden="true"><use href="#i-points"/></svg>
+                      </summary>
+                      <div class="menu-panneau">
+                        <a href="{% url 'activite_update' activite.pk %}">
+                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-crayon"/></svg>
+                          Modifier l'activité
+                        </a>
+                        <a href="{% url 'budget_update' activite.pk %}">
+                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-donnees"/></svg>
+                          Budget prévisionnel
+                        </a>
+                        <a class="danger" href="{% url 'activite_delete' activite.pk %}">
+                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-poubelle"/></svg>
+                          Supprimer
+                        </a>
+                      </div>
+                    </details>
+                  </div>
+                </td>
+                {% endif %}
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="{% if peut_modifier %}5{% else %}4{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
+                  Aucune activité pour cet objectif spécifique.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% empty %}
+        <p class="texte-doux petit mb-0">Aucun objectif spécifique. Ajoutez-en un pour structurer le plan.</p>
+      {% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Réinitialiser le mot de passe — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}Réinitialiser le mot de passe{% endblock %}
+{% block contenu_admin %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'administration:index' %}">Administration</a></li>
+    <li><a href="{% url 'administration:comptes' %}">Comptes &amp; accès</a></li>
+    <li aria-current="page">Mot de passe</li>
+  </ol>
+
+  <div class="entete-page">
+    <div>
+      <h2>Réinitialiser le mot de passe</h2>
+      <p class="sous-titre">{{ utilisateur.nom_complet|default:utilisateur.username }} · {{ utilisateur.username }}</p>
+    </div>
+  </div>
+
+  {% if mot_de_passe %}
+  <div class="carte-formulaire">
+    <div class="panneau-mot-de-passe" role="status">
+      <div class="rangee mb-2">
+        <span class="icone-rond teinte-vert"><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h2 class="mb-0">Mot de passe réinitialisé</h2>
+      </div>
+      <p>Notez-le maintenant : il ne sera plus affiché après avoir quitté cette page.</p>
+      <div class="mot-de-passe-valeur">
+        <code id="mot-de-passe-genere">{{ mot_de_passe }}</code>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="bouton-copier">Copier</button>
+      </div>
+      <p class="petit texte-doux mb-0">
+        Communiquez-le à l'utilisateur par un canal sûr. Il pourra le changer depuis son menu utilisateur.
+      </p>
+    </div>
+    <div class="actions-formulaire mt-3">
+      <a href="{% url 'administration:comptes' %}" class="btn btn-primary">Retour aux comptes</a>
+      <a href="{% url 'administration:compte_update' utilisateur.pk %}" class="btn btn-outline-secondary">Modifier le compte</a>
+    </div>
+  </div>
+  {% else %}
+  <form method="post" novalidate data-confirm="Définir ce nouveau mot de passe ?">
+    {% csrf_token %}
+    <div class="carte-formulaire">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="alert alert-info mb-3">
+        Générez un mot de passe solide ou saisissez-en un. Il sera affiché une seule fois après l'enregistrement.
+      </div>
+
+      {% include "includes/champ.html" with field=form.mot_de_passe %}
+      {% include "includes/champ.html" with field=form.confirmation %}
+
+      <div class="rangee rangee-actions-mdp">
+        <button type="button" class="btn btn-outline-secondary" id="bouton-generer">
+          <svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg>
+          Générer un mot de passe
+        </button>
+        <label class="form-check form-check-inline mb-0" for="afficher-mdp">
+          <input class="form-check-input" type="checkbox" id="afficher-mdp">
+          <span class="form-check-label">Afficher les mots de passe</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="barre-enregistrer">
+      <p class="barre-note">Le mot de passe n'est jamais conservé en clair dans le journal d'audit.</p>
+      <div class="barre-actions">
+        <a href="{{ retour_url }}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="espace-barre" aria-hidden="true"></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var boutonGenerer = document.getElementById("bouton-generer");
+    var afficher = document.getElementById("afficher-mdp");
+    var champ = document.getElementById("id_mot_de_passe");
+    var confirmation = document.getElementById("id_confirmation");
+
+    if (boutonGenerer && champ && confirmation) {
+      boutonGenerer.addEventListener("click", function () {
+        var maj = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        var min = "abcdefghijkmnopqrstuvwxyz";
+        var chiffres = "23456789";
+        var speciaux = "!@#$%*?";
+        var tous = maj + min + chiffres + speciaux;
+        var longueur = 16;
+        var octets = new Uint32Array(longueur);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(octets);
+        } else {
+          for (var i = 0; i < longueur; i++) octets[i] = Math.floor(Math.random() * 4294967295);
+        }
+        var resultat = [
+          maj[octets[0] % maj.length],
+          min[octets[1] % min.length],
+          chiffres[octets[2] % chiffres.length],
+          speciaux[octets[3] % speciaux.length]
+        ];
+        for (var j = 4; j < longueur; j++) resultat.push(tous[octets[j] % tous.length]);
+        for (var k = resultat.length - 1; k > 0; k--) {
+          var l = octets[k] % (k + 1);
+          var temporaire = resultat[k];
+          resultat[k] = resultat[l];
+          resultat[l] = temporaire;
+        }
+        var motDePasse = resultat.join("");
+        champ.value = motDePasse;
+        confirmation.value = motDePasse;
+      });
+    }
+
+    if (afficher && champ && confirmation) {
+      afficher.addEventListener("change", function () {
+        var type = afficher.checked ? "text" : "password";
+        champ.type = type;
+        confirmation.type = type;
+      });
+    }
+
+    var boutonCopier = document.getElementById("bouton-copier");
+    if (boutonCopier) {
+      boutonCopier.addEventListener("click", function () {
+        var valeur = document.getElementById("mot-de-passe-genere").textContent;
+        function confirmer() {
+          boutonCopier.textContent = "Copié";
+          window.setTimeout(function () { boutonCopier.textContent = "Copier"; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(valeur).then(confirmer, confirmer);
+        } else {
+          var zone = document.createElement("textarea");
+          zone.value = valeur;
+          document.body.appendChild(zone);
+          zone.select();
+          document.execCommand("copy");
+          document.body.removeChild(zone);
+          confirmer();
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

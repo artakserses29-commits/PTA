@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Import du canevas — PTA Météo Madagascar{% endblock %}
+{% block fil %}Données{% endblock %}
+{% block titre_page %}Import / Export{% endblock %}
+{% block content %}
+<div class="entete-page">
+  <div>
+    <h2>Importer un canevas Excel</h2>
+    <p class="sous-titre">Un fichier, un service, une année. L'import est analysé avant toute écriture.</p>
+  </div>
+  <div class="actions-page">
+    <a href="{% url 'export_canevas' %}" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
+      Exporter le plan actuel
+    </a>
+  </div>
+</div>
+
+<nav class="etapes" aria-label="Étapes de l'import">
+  <span class="etape actif" aria-current="step">
+    <span class="etape-num">1</span>
+    Choisir le fichier
+  </span>
+  <span class="etape-separateur" aria-hidden="true"></span>
+  <span class="etape">
+    <span class="etape-num">2</span>
+    Vérifier l'aperçu
+  </span>
+  <span class="etape-separateur" aria-hidden="true"></span>
+  <span class="etape">
+    <span class="etape-num">3</span>
+    Appliquer
+  </span>
+</nav>
+
+<div class="grille-import">
+  <div>
+    <section class="carte-bloc">
+      <div class="carte-entete">
+        <h2>Étape 1 — Choisir le fichier</h2>
+        <span class="badge-soft">.xlsx · 10 Mo max.</span>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" novalidate data-confirm="Analyser ce fichier ?">
+        {% csrf_token %}
+        {% if formulaire.non_field_errors %}
+          <div class="alert alert-danger mb-3">{{ formulaire.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="zone-fichier mb-3">
+          <svg class="icone" aria-hidden="true"><use href="#i-televerser"/></svg>
+          <p><strong>Sélectionnez le canevas officiel</strong> depuis votre ordinateur.</p>
+          <label class="visually-hidden" for="{{ formulaire.fichier.id_for_label }}">{{ formulaire.fichier.label }}</label>
+          {{ formulaire.fichier }}
+          <div class="form-text">{{ formulaire.fichier.help_text }}</div>
+          {% for error in formulaire.fichier.errors %}<div class="erreur-champ">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="champ">
+          <label class="form-label" for="{{ formulaire.mode.id_for_label }}">{{ formulaire.mode.label }}</label>
+          {{ formulaire.mode }}
+          <div class="form-text">{{ formulaire.mode.help_text }}</div>
+          {% for error in formulaire.mode.errors %}<div class="erreur-champ">{{ error }}</div>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-recherche"/></svg>
+          Analyser le fichier
+        </button>
+      </form>
+    </section>
+
+    {% if erreurs_analyse %}
+    <div class="alert alert-danger mt-3" role="alert">
+      <h2>L'import ne peut pas être préparé</h2>
+      <ul>
+        {% for erreur in erreurs_analyse %}<li>{{ erreur }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if avertissements %}
+    <div class="alert alert-warning mt-3" role="alert">
+      <h2>Avertissements</h2>
+      <ul>
+        {% for avertissement in avertissements %}<li>{{ avertissement }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if resume and not erreurs_analyse %}
+    <section class="carte-bloc mt-3">
+      <div class="carte-entete">
+        <h2>Aperçu de l'analyse</h2>
+        <span class="badge-soft">Avant écriture</span>
+      </div>
+      <div class="recap-import">
+        <div class="recap-item"><strong>{{ resume.objectifs_globaux }}</strong><span>Objectifs globaux</span></div>
+        <div class="recap-item"><strong>{{ resume.objectifs_specifiques }}</strong><span>Objectifs spécifiques</span></div>
+        <div class="recap-item"><strong>{{ resume.activites }}</strong><span>Activités</span></div>
+        <div class="recap-item"><strong>{{ resume.indicateurs }}</strong><span>Indicateurs</span></div>
+        <div class="recap-item"><strong>{{ resume.lignes }}</strong><span>Lignes</span></div>
+        <div class="recap-item"><strong>{{ resume.annee }}</strong><span>Année</span></div>
+      </div>
+      <p class="petit texte-doux mt-3 mb-0">
+        Service détecté : <strong>{{ resume.service_nom }} ({{ resume.service_code }})</strong>
+      </p>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="carte-bloc">
+    <div class="carte-entete">
+      <h2>Règles d'import</h2>
+      <svg class="icone texte-doux" aria-hidden="true"><use href="#i-info"/></svg>
+    </div>
+    <ul class="petit" style="padding-left: 1.1rem; margin: 0;">
+      <li class="mb-2">Le canevas officiel contient une feuille, un service et une année.</li>
+      <li class="mb-2">Le service et l'exercice doivent déjà exister et être ouverts.</li>
+      <li class="mb-2">L'import est <strong>tout ou rien</strong> : une seule erreur bloque l'enregistrement.</li>
+      <li class="mb-2">Les colonnes T1 à T4 sont des incréments trimestriels ; si elles sont toutes vides, la cible annuelle est répartie à 25 % par trimestre.</li>
+      <li class="mb-2">Les montants estimatifs conservent leur devise. Les financements État, PTF et Autres sont en Ariary.</li>
+      <li class="mb-0">Un export contient des colonnes techniques masquées qui permettent un réimport sans duplication.</li>
+    </ul>
+  </aside>
+</div>
+
+<section class="carte-tableau historique-import" aria-labelledby="titre-historique">
+  <div class="carte-tableau-entete">
+    <div>
+      <h2 id="titre-historique">Derniers imports</h2>
+      <span class="petit texte-doux">Huit opérations les plus récentes pour votre service.</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="table table-hover table-cartes">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Exercice</th>
+          <th>Mode</th>
+          <th>Statut</th>
+          <th class="texte-end">Détail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lot in historique %}
+        <tr>
+          <td data-label="Date">{{ lot.cree_le|date:"d/m/Y H:i" }}</td>
+          <td data-label="Exercice">{{ lot.exercice.annee }}</td>
+          <td data-label="Mode">{{ lot.get_mode_display }}</td>
+          <td data-label="Statut">
+            {% if lot.statut == "applique" %}<span class="statut statut--termine">{{ lot.get_statut_display }}</span>
+            {% elif lot.statut == "erreur" %}<span class="statut statut--retard">{{ lot.get_statut_display }}</span>
+            {% elif lot.statut == "annule" %}<span class="statut statut--annule">{{ lot.get_statut_display }}</span>
+            {% else %}<span class="statut statut--analyse">{{ lot.get_statut_display }}</span>{% endif %}
+          </td>
+          <td class="texte-end" data-label="Détail">
+            <a href="{% url 'import_apercu' lot.pk %}" class="btn btn-sm btn-outline-secondary">Voir</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="cellule-vide texte-centre texte-doux" style="padding: 2rem 1rem;">
+            Aucun import pour le moment.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

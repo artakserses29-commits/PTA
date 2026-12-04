@@ -1,0 +1,151 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Comptes & accès — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}Comptes &amp; accès{% endblock %}
+{% block contenu_admin %}
+<div class="entete-page">
+  <div>
+    <h2>Comptes &amp; accès</h2>
+    <p class="sous-titre">Un compte par service, un directeur et les administrateurs de la plateforme.</p>
+  </div>
+  <div class="actions-page">
+    <a href="{% url 'administration:compte_create' %}" class="btn btn-primary">
+      <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+      Nouveau compte
+    </a>
+  </div>
+</div>
+
+<form class="filtres" method="get" role="search" aria-label="Filtrer les comptes">
+  <div class="champ-filtre champ-filtre--large">
+    <label for="q">Rechercher</label>
+    <input type="search" class="form-control" id="q" name="q" value="{{ recherche }}" placeholder="Nom, identifiant ou email">
+  </div>
+  <div class="champ-filtre">
+    <label for="role">Rôle</label>
+    <select class="form-select" id="role" name="role">
+      <option value="">Tous les rôles</option>
+      {% for code, libelle in roles %}
+        <option value="{{ code }}" {% if role_selectionne == code %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="service">Service</label>
+    <select class="form-select" id="service" name="service">
+      <option value="">Tous les services</option>
+      {% for service in services %}
+        <option value="{{ service.pk }}" {% if service_selectionne == service.pk %}selected{% endif %}>{{ service.code }} — {{ service.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="statut">Statut</label>
+    <select class="form-select" id="statut" name="statut">
+      <option value="">Tous les statuts</option>
+      <option value="actif" {% if statut_selectionne == 'actif' %}selected{% endif %}>Actif</option>
+      <option value="inactif" {% if statut_selectionne == 'inactif' %}selected{% endif %}>Inactif</option>
+    </select>
+  </div>
+  <div class="actions-filtre">
+    <button type="submit" class="btn btn-primary">
+      <svg class="icone" aria-hidden="true"><use href="#i-filtre"/></svg>
+      Filtrer
+    </button>
+    <a href="{% url 'administration:comptes' %}" class="btn btn-outline-secondary">Effacer les filtres</a>
+  </div>
+</form>
+
+{% if utilisateurs %}
+<div class="carte-tableau">
+  <div class="carte-tableau-entete">
+    <div>
+      <h2>Comptes</h2>
+      <span class="petit texte-doux">{{ utilisateurs|length }} compte{{ utilisateurs|length|pluralize:"s" }}</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="table table-hover table-cartes">
+      <thead>
+        <tr>
+          <th>Nom complet</th>
+          <th>Identifiant</th>
+          <th>Rôle</th>
+          <th>Service</th>
+          <th>Statut</th>
+          <th>Dernière connexion</th>
+          <th class="texte-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for utilisateur in utilisateurs %}
+        <tr>
+          <td class="cellule-principale" data-label="Nom complet">
+            <strong>{{ utilisateur.nom_complet|default:utilisateur.username }}</strong>
+            <span class="meta">{{ utilisateur.email|default:"Sans adresse email" }}</span>
+          </td>
+          <td data-label="Identifiant">{{ utilisateur.username }}</td>
+          <td data-label="Rôle"><span class="badge-soft">{{ utilisateur.get_role_display }}</span></td>
+          <td data-label="Service">{% if utilisateur.service %}{{ utilisateur.service.code }}{% else %}<span class="texte-doux">—</span>{% endif %}</td>
+          <td data-label="Statut">
+            {% if utilisateur.is_active %}<span class="etat-actif">Actif</span>
+            {% else %}<span class="etat-inactif">Inactif</span>{% endif %}
+          </td>
+          <td data-label="Dernière connexion">{{ utilisateur.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
+          <td data-label="Actions" class="texte-end">
+            <div class="tableau-actions">
+              <a href="{% url 'administration:compte_update' utilisateur.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+              <details class="menu">
+                <summary aria-label="Autres actions pour {{ utilisateur }}"><svg class="icone" aria-hidden="true"><use href="#i-points"/></svg></summary>
+                <div class="menu-panneau">
+                  <a href="{% url 'administration:compte_mot_de_passe' utilisateur.pk %}">
+                    <svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg>
+                    Réinitialiser le mot de passe
+                  </a>
+                  {% if utilisateur.is_active %}
+                    {% if utilisateur.pk == request.user.pk %}
+                      <span class="menu-note">Compte courant : désactivation impossible</span>
+                    {% else %}
+                      <a class="danger" href="{% url 'administration:compte_desactiver' utilisateur.pk %}">
+                        <svg class="icone" aria-hidden="true"><use href="#i-croix"/></svg>
+                        Désactiver
+                      </a>
+                    {% endif %}
+                  {% else %}
+                    <form method="post" action="{% url 'administration:compte_reactiver' utilisateur.pk %}" data-confirm="Réactiver ce compte ?">
+                      {% csrf_token %}
+                      <button type="submit">
+                        <svg class="icone" aria-hidden="true"><use href="#i-check"/></svg>
+                        Réactiver
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </details>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="etat-vide">
+  <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-utilisateur"/></svg></div>
+  {% if recherche or role_selectionne or service_selectionne or statut_selectionne %}
+    <h2>Aucun compte ne correspond à ces filtres</h2>
+    <p>Modifiez la recherche ou réinitialisez les filtres pour retrouver les comptes existants.</p>
+    <div class="actions-page">
+      <a href="{% url 'administration:comptes' %}" class="btn btn-outline-secondary">Réinitialiser les filtres</a>
+      <a href="{% url 'administration:compte_create' %}" class="btn btn-primary">Nouveau compte</a>
+    </div>
+  {% else %}
+    <h2>Aucun compte enregistré</h2>
+    <p>Créez le premier compte pour permettre à un service d'accéder à la plateforme.</p>
+    <div class="actions-page">
+      <a href="{% url 'administration:compte_create' %}" class="btn btn-primary">Créer le premier compte</a>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

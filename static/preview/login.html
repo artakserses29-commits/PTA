@@ -1,0 +1,358 @@
+
+<!doctype html>
+<!-- Aperçu statique de la page de connexion, généré depuis le rendu Django, sans jeton CSRF ni comptes de démonstration. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17938a">
+  <title>Connexion — PTA Météo Madagascar</title>
+  <link rel="icon" type="image/png" href="/static/img/logo-meteo.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css?v=1794388076">
+  <link rel="stylesheet" href="/static/css/app.css?v=1796206765">
+  <link rel="stylesheet" href="/static/css/registre.css?v=1796292724">
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
+
+
+<main id="contenu">
+  
+<div class="page-connexion">
+  <section class="connexion-presentation" aria-labelledby="titre-presentation">
+    <svg class="connexion-ciel" viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g class="connexion-isobares" fill="none" stroke="#ffffff" stroke-width="1">
+        <path d="M-140 140C20 70 170 190 340 135S660 40 1040 150" opacity=".14"/>
+        <path d="M-140 205C30 135 185 255 355 200S680 105 1040 215" opacity=".16"/>
+        <path d="M-140 270C40 200 200 320 375 265S700 170 1040 280" opacity=".18"/>
+        <path d="M-140 345C50 275 215 395 395 335S725 245 1040 350" opacity=".16"/>
+        <path d="M-140 435C65 365 235 485 425 420S755 330 1040 440" opacity=".14"/>
+        <path d="M-140 545C85 475 260 595 455 530S785 440 1040 550" opacity=".12"/>
+        <path d="M-140 900C80 820 250 940 470 870S780 790 1040 900" opacity=".13"/>
+        <path d="M-140 965C95 885 275 1005 500 935S800 855 1040 965" opacity=".11"/>
+      </g>
+      <g class="connexion-pression" fill="none" stroke="#f4c910" stroke-width="1">
+        <circle cx="752" cy="142" r="64" opacity=".26"/>
+        <circle cx="752" cy="142" r="112" opacity=".19"/>
+        <circle cx="752" cy="142" r="160" opacity=".13"/>
+        <circle cx="752" cy="142" r="3" fill="#f4c910" stroke="none" opacity=".55"/>
+      </g>
+      <g stroke="#ffffff" stroke-width="1" opacity=".22">
+        <path d="M108 712h12M114 706v12"/>
+        <path d="M604 842h10M609 837v10"/>
+      </g>
+    </svg>
+
+    <div class="connexion-haut">
+      <div class="connexion-logo">
+        <img src="/static/img/logo-meteo-blanc.png" alt="Météo Madagascar">
+      </div>
+    </div>
+
+    <div class="connexion-texte">
+      <p class="connexion-surtitre">Direction Générale de la Météorologie</p>
+      <h1 id="titre-presentation">Plan de Travail Annuel</h1>
+      <p class="accroche">
+        Chaque service saisit son plan et ses réalisations trimestrielles. La direction
+        consulte la synthèse consolidée de l'exercice en cours.
+      </p>
+    </div>
+
+    <footer class="connexion-pied">
+      <div class="connexion-pied-institution">
+        <span>Ministère des Transports et de la Météorologie</span>
+      </div>
+      <span class="connexion-pied-lieu">Antananarivo · Madagascar</span>
+    </footer>
+  </section>
+
+  <section class="connexion-formulaire" aria-labelledby="titre-connexion">
+    <div class="connexion-carte">
+      <div class="connexion-carte-entete">
+        <p class="connexion-etiquette"><span class="connexion-etiquette-point" aria-hidden="true"></span>Espace agents</p>
+      </div>
+
+      <h2 id="titre-connexion">Connexion</h2>
+      <p class="sous-titre">Accédez à l'espace de votre service.</p>
+
+      
+
+      <form method="post" action="/connexion/">
+        
+        <div class="champ">
+          <label class="form-label" for="id_username">Identifiant</label>
+          <div class="champ-saisie">
+            <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" name="username" id="id_username" class="form-control"
+                   value="" autocomplete="username"
+                   placeholder="Votre identifiant" autofocus required>
+          </div>
+        </div>
+        <div class="champ">
+          <label class="form-label" for="id_password">Mot de passe</label>
+          <div class="champ-saisie">
+            <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l2 2M18 5l2 2"/></svg>
+            <input type="password" name="password" id="id_password" class="form-control"
+                   autocomplete="current-password" placeholder="Votre mot de passe" required>
+          </div>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">
+          <span>Se connecter</span>
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+
+</main>
+
+
+<dialog class="confirmation" id="confirmation" aria-labelledby="confirmation-titre" aria-describedby="confirmation-message">
+  <form method="dialog" class="confirmation-carte">
+    <h2 id="confirmation-titre">Confirmation</h2>
+    <p id="confirmation-message"></p>
+    <div class="confirmation-actions">
+      <button class="btn btn-outline-secondary" type="submit" value="annuler">Annuler</button>
+      <button class="btn btn-primary" type="submit" value="confirmer" id="confirmation-valider">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/vendor/bootstrap.bundle.min.js?v=1794388127"></script>
+<script>
+  (function () {
+    var sidebar = document.getElementById("sidebar");
+    var voile = document.getElementById("voile");
+    var bouton = document.getElementById("bouton-menu");
+
+    function estMobile() {
+      return window.matchMedia("(max-width: 991.98px)").matches;
+    }
+
+    function synchroniserMenu() {
+      if (!sidebar) return;
+      /* Hors écran, la navigation ne doit pas rester atteignable au clavier. */
+      sidebar.inert = estMobile() && !sidebar.classList.contains("ouvert");
+    }
+
+    function fermerMenu(rendreFocus) {
+      if (!sidebar || !voile || !bouton) return;
+      sidebar.classList.remove("ouvert");
+      voile.classList.remove("visible");
+      bouton.setAttribute("aria-expanded", "false");
+      synchroniserMenu();
+      if (rendreFocus) bouton.focus();
+    }
+
+    if (sidebar && voile && bouton) {
+      synchroniserMenu();
+      window.addEventListener("resize", synchroniserMenu);
+
+      bouton.addEventListener("click", function () {
+        var ouvert = sidebar.classList.toggle("ouvert");
+        voile.classList.toggle("visible", ouvert);
+        bouton.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        synchroniserMenu();
+        if (ouvert) {
+          var premierLien = sidebar.querySelector(".nav-lien");
+          if (premierLien) premierLien.focus();
+        }
+      });
+      voile.addEventListener("click", function () { fermerMenu(true); });
+    }
+
+    document.addEventListener("click", function (event) {
+      /* Les clics dans la boîte de confirmation ne ferment pas les menus :
+         après annulation, le déclencheur doit rester visible et reprendre
+         le focus. */
+      if (confirmation && (confirmation.contains(event.target) || event.target === confirmation)) return;
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        if (!details.contains(event.target)) {
+          details.open = false;
+        }
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      /* Échap est géré nativement par le dialogue ; on laisse le menu
+         ouvert pour que le focus revienne au déclencheur. */
+      if (confirmation && confirmation.open) return;
+      var menuOuvert = !!(sidebar && sidebar.classList.contains("ouvert"));
+      fermerMenu(menuOuvert);
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        details.open = false;
+      });
+    });
+
+    /* Filtres : changer une liste (exercice, trimestre, service…) recharge
+       immédiatement les données, sans clic sur « Filtrer ». Le bouton reste
+       présent comme secours lorsque JavaScript est désactivé. */
+    document.querySelectorAll("form.filtres").forEach(function (formulaire) {
+      formulaire.querySelectorAll("select, input[type='checkbox']").forEach(function (champ) {
+        champ.addEventListener("change", function () {
+          if (typeof formulaire.requestSubmit === "function") {
+            formulaire.requestSubmit();
+          } else {
+            formulaire.submit();
+          }
+        });
+      });
+    });
+
+    /* Confirmation des actions sensibles. Un formulaire ou un lien porte
+       l'attribut data-confirm avec le message à afficher. La confirmation
+       est une boîte interne à l'application, jamais window.confirm.
+       Les pages de confirmation dédiées ne sont pas doublées. */
+    var confirmation = document.getElementById("confirmation");
+    var confirmationMessage = document.getElementById("confirmation-message");
+    var confirmationValider = document.getElementById("confirmation-valider");
+    var actionEnAttente = null;
+    var declencheurConfirmation = null;
+    var formulaireConfirme = null;
+
+    function confirmationDisponible() {
+      return confirmation && typeof confirmation.showModal === "function";
+    }
+
+    function executerAction(action) {
+      if (!action) return;
+
+      if (action.type === "formulaire") {
+        formulaireConfirme = action.formulaire;
+        try {
+          if (typeof action.formulaire.requestSubmit === "function") {
+            if (action.submitter) {
+              action.formulaire.requestSubmit(action.submitter);
+            } else {
+              action.formulaire.requestSubmit();
+            }
+          } else {
+            action.formulaire.submit();
+          }
+        } finally {
+          formulaireConfirme = null;
+        }
+        return;
+      }
+
+      if (action.type === "lien") {
+        if (action.cible && action.cible !== "_self") {
+          window.open(action.href, action.cible, "noopener");
+        } else {
+          window.location.assign(action.href);
+        }
+      }
+    }
+
+    function libelleAction(source) {
+      if (!source || !source.getAttribute) return "";
+      var force = source.getAttribute("data-confirm-action");
+      if (!force && source.closest) {
+        var formulaireSource = source.closest("form");
+        if (formulaireSource) {
+          force = formulaireSource.getAttribute("data-confirm-action");
+        }
+      }
+      if (force) return force.replace(/\s+/g, " ").trim();
+      if (source.tagName === "FORM") return "";
+      var texte = (source.textContent || "").replace(/\s+/g, " ").trim();
+      if (texte) return texte;
+      var aria = source.getAttribute("aria-label");
+      return aria ? aria.replace(/\s+/g, " ").trim() : "";
+    }
+
+    function ouvrirConfirmation(message, source, action) {
+      if (!confirmationDisponible()) return false;
+      actionEnAttente = action;
+      declencheurConfirmation = source || null;
+      confirmationMessage.textContent = message;
+      if (confirmationValider) {
+        var libelle = action && action.libelle ? action.libelle : "";
+        confirmationValider.textContent = libelle || "Confirmer";
+      }
+      if (!confirmation.open) {
+        confirmation.showModal();
+      }
+      if (confirmationValider) confirmationValider.focus();
+      return true;
+    }
+
+    if (confirmation) {
+      confirmation.addEventListener("close", function () {
+        var action = actionEnAttente;
+        var retour = declencheurConfirmation;
+        var confirme = confirmation.returnValue === "confirmer";
+
+        actionEnAttente = null;
+        declencheurConfirmation = null;
+        confirmation.returnValue = "";
+
+        if (confirme && action) {
+          executerAction(action);
+        } else if (retour && typeof retour.focus === "function") {
+          /* Le navigateur restaure son propre focus après l'événement close :
+             on diffère d'une frame pour que le déclencheur le récupère. */
+          requestAnimationFrame(function () {
+            if (!retour.isConnected) return;
+            retour.focus();
+            if (document.activeElement !== retour) {
+              var principal = document.getElementById("contenu");
+              if (principal && typeof principal.focus === "function") principal.focus();
+            }
+          });
+        }
+      });
+
+      confirmation.addEventListener("click", function (event) {
+        if (event.target === confirmation) {
+          confirmation.close("annuler");
+        }
+      });
+    }
+
+    document.addEventListener("submit", function (event) {
+      var formulaire = event.target;
+      if (!formulaire.matches || !formulaire.matches("form[data-confirm]")) return;
+      if (formulaire === formulaireConfirme) return;
+
+      var message = formulaire.getAttribute("data-confirm");
+      if (!message || !confirmationDisponible()) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      ouvrirConfirmation(message, event.submitter || formulaire, {
+        type: "formulaire",
+        formulaire: formulaire,
+        submitter: event.submitter || null,
+        libelle: libelleAction(event.submitter || formulaire)
+      });
+    }, true);
+
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      var lien = event.target.closest ? event.target.closest("a[data-confirm]") : null;
+      if (!lien) return;
+
+      var message = lien.getAttribute("data-confirm");
+      if (!message || !confirmationDisponible()) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      ouvrirConfirmation(message, lien, {
+        type: "lien",
+        href: lien.href,
+        cible: lien.target,
+        libelle: libelleAction(lien)
+      });
+    }, true);
+  })();
+</script>
+
+</body>
+</html>

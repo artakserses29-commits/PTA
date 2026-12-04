@@ -1,0 +1,127 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Imports — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}Imports{% endblock %}
+{% block contenu_admin %}
+<div class="entete-page">
+  <div>
+    <h2>Imports</h2>
+    <p class="sous-titre">Historique des imports Excel. La consultation est en lecture seule : seul le chef du service applique ou annule un import.</p>
+  </div>
+</div>
+
+<form class="filtres filtres--imports" method="get" role="search" aria-label="Filtrer les imports">
+  <div class="champ-filtre">
+    <label for="service">Service</label>
+    <select class="form-select" id="service" name="service">
+      <option value="">Tous les services</option>
+      {% for service in services %}
+        <option value="{{ service.pk }}" {% if service_selectionne == service.pk %}selected{% endif %}>{{ service.code }} — {{ service.nom }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="exercice">Exercice</label>
+    <select class="form-select" id="exercice" name="exercice">
+      <option value="">Tous les exercices</option>
+      {% for exercice in exercices %}
+        <option value="{{ exercice.pk }}" {% if exercice_selectionne == exercice.pk %}selected{% endif %}>{{ exercice.annee }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="mode">Mode</label>
+    <select class="form-select" id="mode" name="mode">
+      <option value="">Tous les modes</option>
+      {% for code, libelle in modes %}
+        <option value="{{ code }}" {% if mode_selectionne == code %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="statut">Statut</label>
+    <select class="form-select" id="statut" name="statut">
+      <option value="">Tous les statuts</option>
+      {% for code, libelle in statuts %}
+        <option value="{{ code }}" {% if statut_selectionne == code %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="actions-filtre">
+    <button type="submit" class="btn btn-primary">
+      <svg class="icone" aria-hidden="true"><use href="#i-filtre"/></svg>
+      Filtrer
+    </button>
+    <a href="{% url 'administration:imports' %}" class="btn btn-outline-secondary">Effacer les filtres</a>
+  </div>
+</form>
+
+{% if page.object_list %}
+<div class="carte-tableau">
+  <div class="carte-tableau-entete">
+    <div>
+      <h2>Lots d'import</h2>
+      <span class="petit texte-doux">{{ page.paginator.count }} import{{ page.paginator.count|pluralize:"s" }}</span>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="table table-hover table-cartes">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Service</th>
+          <th>Exercice</th>
+          <th>Mode</th>
+          <th>Statut</th>
+          <th>Créé par</th>
+          <th class="texte-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lot in page.object_list %}
+        <tr>
+          <td class="cellule-principale" data-label="Date">
+            <strong class="num">{{ lot.cree_le|date:"d/m/Y" }}</strong>
+            <span class="meta num">{{ lot.cree_le|date:"H:i" }}</span>
+          </td>
+          <td data-label="Service">{{ lot.service.code }}</td>
+          <td data-label="Exercice">{{ lot.exercice.annee }}</td>
+          <td data-label="Mode">{{ lot.get_mode_display }}</td>
+          <td data-label="Statut">
+            {% if lot.statut == 'applique' %}<span class="statut statut--termine">{{ lot.get_statut_display }}</span>
+            {% elif lot.statut == 'erreur' %}<span class="statut statut--retard">{{ lot.get_statut_display }}</span>
+            {% elif lot.statut == 'annule' %}<span class="statut statut--annule">{{ lot.get_statut_display }}</span>
+            {% else %}<span class="statut statut--analyse">{{ lot.get_statut_display }}</span>{% endif %}
+          </td>
+          <td data-label="Créé par">{{ lot.cree_par.nom_complet|default:lot.cree_par.username|default:"—" }}</td>
+          <td data-label="Actions" class="texte-end">
+            <div class="tableau-actions">
+              <a href="{% url 'import_apercu' lot.pk %}" class="btn btn-sm btn-outline-secondary">
+                <svg class="icone" aria-hidden="true"><use href="#i-oeil"/></svg>
+                Voir l'aperçu
+              </a>
+              {% if lot.fichier %}
+                <a href="{% url 'administration:import_fichier' lot.pk %}" class="btn btn-sm btn-outline-secondary">
+                  <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
+                  Télécharger
+                </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "administration/_pagination.html" %}
+</div>
+{% else %}
+<div class="etat-vide">
+  <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-couches"/></svg></div>
+  <h2>Aucun import ne correspond à ces filtres</h2>
+  <p>Les imports sont réalisés par les chefs de service depuis la page Import / Export. Modifiez les filtres pour élargir la recherche.</p>
+  <div class="actions-page">
+    <a href="{% url 'administration:imports' %}" class="btn btn-outline-secondary">Réinitialiser les filtres</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

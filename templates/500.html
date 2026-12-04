@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Erreur serveur — PTA Météo Madagascar</title>
+  <link rel="icon" type="image/png" href="{% static 'img/logo-meteo.png' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<main class="page-erreur">
+  <div class="carte-erreur">
+    <img src="{% static 'img/logo-meteo-large.png' %}" alt="Météo Madagascar">
+    <div class="code-erreur texte-danger">500</div>
+    <h1 class="h4 mt-2">Erreur serveur</h1>
+    <p class="texte-doux">Une erreur inattendue s'est produite. Réessayez ou contactez l'administrateur.</p>
+    <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+  </div>
+</main>
+</body>
+</html>

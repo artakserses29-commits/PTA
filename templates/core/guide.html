@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Guide utilisateur — PTA Météo Madagascar{% endblock %}
+{% block fil %}Aide{% endblock %}
+{% block titre_page %}Guide utilisateur{% endblock %}
+{% block content %}
+<div class="entete-page">
+  <div>
+    <h2>Guide utilisateur</h2>
+    <p class="sous-titre">Prise en main de la plateforme PTA, rôle par rôle.</p>
+  </div>
+  <div class="actions-page">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-retour"/></svg>
+      Tableau de bord
+    </a>
+  </div>
+</div>
+
+<div class="grille-guide">
+  <aside class="guide-sommaire" aria-label="Sommaire du guide">
+    <p class="titre">Sommaire</p>
+    <nav>
+      <a href="#connexion">1. Se connecter</a>
+      <a href="#chef">2. Construire le plan</a>
+      <a href="#suivi">3. Saisie trimestrielle</a>
+      <a href="#import">4. Importer un canevas</a>
+      <a href="#export">5. Exporter un plan</a>
+      <a href="#directeur">6. Consulter la synthèse</a>
+      <a href="#admin">7. Administrer</a>
+      <a href="#regles">8. Règles de calcul</a>
+      <a href="#questions">9. Questions fréquentes</a>
+    </nav>
+  </aside>
+
+  <div class="guide-sections">
+    <section class="guide-section" id="connexion">
+      <h2><span class="numero">1</span> Se connecter</h2>
+      <p>Ouvrez l'adresse de la plateforme, saisissez l'identifiant et le mot de passe fournis par l'administrateur, puis validez.</p>
+      <p>Pour changer votre mot de passe, ouvrez le menu utilisateur en haut à droite, puis <strong>Changer mon mot de passe</strong>. Saisissez l'ancien mot de passe, puis le nouveau à deux reprises.</p>
+      <div class="alert alert-info mb-0">
+        Chaque service dispose d'un compte unique. Le chef de service est responsable de ce compte et de la confidentialité du mot de passe.
+      </div>
+    </section>
+
+    <section class="guide-section" id="chef">
+      <h2><span class="numero">2</span> Chef de service : construire le plan</h2>
+      <ol>
+        <li>Ouvrez <strong>Mon plan</strong> : le plan du service et l'exercice courant s'affichent.</li>
+        <li>Créez un <strong>objectif global</strong>, puis un <strong>objectif spécifique</strong> rattaché.</li>
+        <li>Ajoutez les <strong>activités</strong> de l'objectif spécifique, avec les entités impliquées et l'impact socio-économique.</li>
+        <li>Pour chaque activité, ajoutez un ou plusieurs <strong>indicateurs</strong> : cible annuelle, cibles T1 à T4, baseline et unité.</li>
+        <li>Renseignez le <strong>budget prévisionnel</strong> : montant et devise, puis financements État, PTF et Autres en Ariary.</li>
+        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : pas commencé, en cours, terminé ou annulé.</li>
+      </ol>
+      <div class="alert alert-info mb-0">
+        Le directeur et l'administrateur consultent les plans en lecture seule. Seul le chef de service peut créer, modifier ou supprimer les éléments de son plan.
+      </div>
+    </section>
+
+    <section class="guide-section" id="suivi">
+      <h2><span class="numero">3</span> Saisir les réalisations trimestrielles</h2>
+      <ol>
+        <li>Ouvrez <strong>Suivi trimestriel</strong> et choisissez l'exercice et le trimestre.</li>
+        <li>Saisissez la valeur réalisée de chaque indicateur pour le trimestre sélectionné, avec un commentaire facultatif.</li>
+        <li>Enregistrez : les valeurs du trimestre sont créées ou corrigées.</li>
+      </ol>
+      <p>Une valeur déjà saisie peut être corrigée à tout moment <strong>jusqu'à la clôture annuelle</strong>. Après clôture, l'exercice passe en lecture seule.</p>
+      <p class="texte-doux petit mb-0">Les réalisations sont des incréments trimestriels : le cumul est la somme des trimestres déjà saisis.</p>
+    </section>
+
+    <section class="guide-section" id="import">
+      <h2><span class="numero">4</span> Importer le canevas Excel officiel</h2>
+      <ol>
+        <li>Ouvrez <strong>Import / Export</strong> et choisissez un fichier <code>.xlsx</code>.</li>
+        <li>Choisissez le mode : automatique, création, mise à jour ou remplacement.</li>
+        <li>Cliquez sur <strong>Analyser le fichier</strong> : l'aperçu affiche le service, l'année, les objectifs, les activités, les indicateurs, les budgets, les erreurs et les avertissements.</li>
+        <li>Si aucune erreur bloquante n'est présente, cliquez sur <strong>Appliquer l'import</strong>. Sinon, corrigez le fichier et recommencez.</li>
+      </ol>
+      <ul>
+        <li>Le service et l'exercice doivent déjà exister et être ouverts.</li>
+        <li>L'import est <strong>tout ou rien</strong> : une seule ligne invalide bloque l'écriture.</li>
+        <li>Le mode <strong>mise à jour</strong> exige les codes techniques présents dans un export récent.</li>
+        <li>Le mode <strong>remplacement</strong> supprime le plan existant du service pour l'année, puis le recrée.</li>
+        <li>Un import analysé mais non appliqué peut être annulé : aucune donnée n'est modifiée.</li>
+      </ul>
+      <p class="texte-doux petit mb-0">Les colonnes T1 à T4 sont des incréments. Si les quatre sont vides, la cible annuelle est répartie à 25 % par trimestre ; si au moins une est remplie, les vides valent zéro.</p>
+    </section>
+
+    <section class="guide-section" id="export">
+      <h2><span class="numero">5</span> Exporter un plan</h2>
+      <p>Depuis le plan ou la page Import / Export, cliquez sur <strong>Exporter</strong>. Le classeur contient :</p>
+      <ul>
+        <li>la feuille <strong>PTA</strong> au format officiel, avec les colonnes techniques masquées ;</li>
+        <li>la feuille <strong>Suivi</strong> : statut, cibles, réalisations, taux, écart et budget ;</li>
+        <li>la feuille <strong>Références</strong> : codes des objectifs, activités et indicateurs.</li>
+      </ul>
+      <p class="mb-0">Le directeur peut exporter un classeur <strong>consolidé</strong> : une feuille Synthèse et une feuille par service.</p>
+    </section>
+
+    <section class="guide-section" id="directeur">
+      <h2><span class="numero">6</span> Directeur : consulter la synthèse</h2>
+      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche, et d'isoler les activités en retard.</p>
+      <p class="mb-0">Le tableau présente la cible cumulée, le réalisé, l'écart en points et le budget. Les totaux budgétaires sont affichés <strong>par devise</strong> ; les financements État, PTF et Autres sont en Ariary.</p>
+    </section>
+
+    <section class="guide-section" id="admin">
+      <h2><span class="numero">7</span> Administrateur : back-office</h2>
+      <p>L'administration métier est accessible depuis la section <strong>Administration</strong> de la barre latérale, réservée aux comptes administrateurs. Elle s'organise en six espaces :</p>
+      <ul>
+        <li><strong>Vue d'ensemble</strong> : accès rapide aux cinq espaces de gestion.</li>
+        <li><strong>Comptes &amp; accès</strong> : créer un compte, modifier son rôle ou son service, réinitialiser son mot de passe, le désactiver ou le réactiver. Un compte n'est jamais supprimé et le mot de passe généré n'est affiché qu'une seule fois.</li>
+        <li><strong>Exercices</strong> : créer une année, définir l'exercice courant, clôturer, réouvrir ou supprimer un exercice. La suppression exige de saisir l'année et reste bloquée si des imports y sont rattachés.</li>
+        <li><strong>Structure</strong> : gérer les directions et leurs services. Une direction avec des services actifs, ou un service avec un chef actif, ne peut pas être désactivé ; la suppression n'est possible que sans dépendance.</li>
+        <li><strong>Journal d'audit</strong> : consulter les actions sensibles (comptes, structure, exercices, plans, suivis, imports) avec le détail avant/après.</li>
+        <li><strong>Imports</strong> : consulter l'historique, ouvrir l'aperçu et télécharger le fichier, en lecture seule.</li>
+      </ul>
+      <p class="texte-doux petit mb-0">Les superusers disposent en bas de la vue d'ensemble d'un lien discret vers l'administration technique Django. L'administrateur métier ne saisit pas les plans : il prépare la structure, les comptes et les exercices.</p>
+    </section>
+
+    <section class="guide-section" id="regles">
+      <h2><span class="numero">8</span> Règles de calcul</h2>
+      <div class="table-scroll">
+        <table class="table table-sm">
+          <thead>
+            <tr><th>Élément</th><th>Règle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Taux d'un indicateur</td><td>min(100 %, cumul réalisé ÷ cible annuelle)</td></tr>
+            <tr><td>Taux d'une activité</td><td>moyenne des taux de ses indicateurs, chacun plafonné à 100 %</td></tr>
+            <tr><td>Cible cumulée</td><td>somme des cibles trimestrielles jusqu'au trimestre choisi</td></tr>
+            <tr><td>Retard</td><td>cible cumulée &gt; réalisé cumulé, hors activités terminées ou annulées ; le pourcentage affiché porte sur les activités mesurables non clôturées</td></tr>
+            <tr><td>Budget</td><td>totaux par devise, jamais additionnés entre devises</td></tr>
+            <tr><td>Financements</td><td>État, PTF et Autres en Ariary uniquement</td></tr>
+            <tr><td>Activité non mesurable</td><td>aucun indicateur avec une cible annuelle positive</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section" id="questions">
+      <h2><span class="numero">9</span> Questions fréquentes</h2>
+      <p><strong>Pourquoi le bouton Modifier est-il absent ?</strong> Le compte est directeur ou administrateur, ou l'exercice est clôturé : la consultation est en lecture seule.</p>
+      <p><strong>Pourquoi l'import refuse-t-il mon fichier ?</strong> Vérifiez que le service et l'exercice existent, que l'exercice est ouvert et que le fichier contient une feuille avec la ligne SERVICE et l'année.</p>
+      <p><strong>Pourquoi deux budgets ne s'additionnent-ils pas ?</strong> Les montants estimatifs peuvent être en USD, EUR ou MGA. Additionner des devises différentes produirait un total faux.</p>
+      <p class="mb-0"><strong>Comment corriger une réalisation ?</strong> Revenez sur le suivi du trimestre concerné, modifiez la valeur et enregistrez, tant que l'exercice n'est pas clôturé.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

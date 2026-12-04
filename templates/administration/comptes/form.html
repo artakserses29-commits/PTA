@@ -1,0 +1,92 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}{{ titre }} — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}{{ titre }}{% endblock %}
+{% block contenu_admin %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'administration:index' %}">Administration</a></li>
+    <li><a href="{% url 'administration:comptes' %}">Comptes &amp; accès</a></li>
+    <li aria-current="page">{{ titre }}</li>
+  </ol>
+
+  <div class="entete-page">
+    <div>
+      <h2>{{ titre }}</h2>
+      {% if sous_titre %}<p class="sous-titre">{{ sous_titre }}</p>{% endif %}
+    </div>
+  </div>
+
+  <form method="post" novalidate data-confirm="Enregistrer ce compte ?">
+    {% csrf_token %}
+    <div class="carte-formulaire">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <section class="section-formulaire">
+        <h2>Identité</h2>
+        {% include "includes/champ.html" with field=form.nom_complet %}
+        {% include "includes/champ.html" with field=form.username %}
+        {% include "includes/champ.html" with field=form.email %}
+      </section>
+
+      <section class="section-formulaire">
+        <h2>Rôle et périmètre</h2>
+        {% include "includes/champ.html" with field=form.role %}
+        <div id="champ-service">
+          {% include "includes/champ.html" with field=form.service %}
+        </div>
+        {% include "includes/champ.html" with field=form.is_active %}
+      </section>
+
+      {% if form.mot_de_passe %}
+      <section class="section-formulaire">
+        <h2>Sécurité</h2>
+        <div class="alert alert-info mb-3">
+          Communiquez ce mot de passe à l'utilisateur. Il pourra le changer depuis son menu utilisateur.
+        </div>
+        {% include "includes/champ.html" with field=form.mot_de_passe %}
+        {% include "includes/champ.html" with field=form.confirmation %}
+      </section>
+      {% endif %}
+    </div>
+
+    <div class="barre-enregistrer">
+      <p class="barre-note">
+        {% if utilisateur %}
+          Pour changer le mot de passe, utilisez <a href="{% url 'administration:compte_mot_de_passe' utilisateur.pk %}">la page dédiée</a>.
+        {% else %}
+          Les champs marqués d'un astérisque sont obligatoires.
+        {% endif %}
+      </p>
+      <div class="barre-actions">
+        <a href="{{ retour_url }}" class="btn btn-outline-secondary">Annuler</a>
+        <button type="submit" class="btn btn-primary">
+          <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="espace-barre" aria-hidden="true"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    var role = document.getElementById("id_role");
+    var bloc = document.getElementById("champ-service");
+    if (!role || !bloc) return;
+    function majService() {
+      var estChef = role.value === "chef_service";
+      bloc.hidden = !estChef;
+      var service = document.getElementById("id_service");
+      if (service) service.required = estChef;
+    }
+    role.addEventListener("change", majService);
+    majService();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+# Exemple de configuration nginx pour la plateforme PTA.
+# Adapter le domaine, les chemins et le certificat TLS avant utilisation.
+
+upstream pta_django {
+    server 127.0.0.1:8001;
+}
+
+server {
+    listen 80;
+    server_name pta.meteo.mg;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name pta.meteo.mg;
+
+    ssl_certificate     /etc/letsencrypt/live/pta.meteo.mg/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pta.meteo.mg/privkey.pem;
+
+    # Fichiers importés : canevas Excel, exports temporaires.
+    client_max_body_size 20m;
+
+    # Fichiers statiques collectés par « manage.py collectstatic ».
+    location /static/ {
+        alias /var/www/pta/staticfiles/;
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location /media/ {
+        alias /var/www/pta/media/;
+        expires 7d;
+    }
+
+    location / {
+        proxy_pass http://pta_django;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+}

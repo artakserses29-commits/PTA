@@ -1,0 +1,363 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e79">
+  <title>Guide utilisateur — PTA Météo Madagascar</title>
+  <link rel="icon" type="image/png" href="/static/img/logo-meteo.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
+
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-tableau" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-suivi" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-donnees" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-bas" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-utilisateur" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-cle" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l2 2M18 5l2 2"/></symbol>
+  <symbol id="i-deconnexion" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-couches" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-televerser" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-filtre" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-batiment" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h4a2 2 0 0 1 2 2v10"/><path d="M9 7h2M9 11h2M9 15h2"/></symbol>
+  <symbol id="i-fleche-droite" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <a class="marque" href="/">
+      <img src="/static/img/logo-meteo-large.png" alt="Météo Madagascar">
+      <span class="marque-sous-titre">Plateforme PTA</span>
+    </a>
+
+    
+    <div class="nav-section">
+      <p class="nav-section-titre">Pilotage</p>
+      <a class="nav-lien " href="/">
+        <svg class="icone" aria-hidden="true"><use href="#i-tableau"/></svg>
+        <span>Tableau de bord</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Plan</p>
+      
+        <a class="nav-lien " href="/plan/">
+          <svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg>
+          <span>Mon plan</span>
+        </a>
+      
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Suivi</p>
+      <a class="nav-lien " href="/suivi/">
+        <svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg>
+        <span>Suivi trimestriel</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Données</p>
+      
+        <a class="nav-lien " href="/imports/">
+          <svg class="icone" aria-hidden="true"><use href="#i-donnees"/></svg>
+          <span>Import / Export</span>
+        </a>
+      
+      
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Aide</p>
+      <a class="nav-lien actif" href="/guide/">
+        <svg class="icone" aria-hidden="true"><use href="#i-livre"/></svg>
+        <span>Guide</span>
+      </a>
+    </div>
+    
+
+    <div class="sidebar-profil">
+      <span class="avatar" aria-hidden="true">SM</span>
+      <span>
+        <span class="profil-nom">Chef de service SMO</span>
+        <span class="profil-role">
+          SMO · Chef de service
+        </span>
+      </span>
+    </div>
+  </aside>
+
+  <div class="voile" id="voile"></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button class="bouton-menu" id="bouton-menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+        <svg class="icone" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+
+      <div class="topbar-titre">
+        <span class="fil">Aide</span>
+        <h1>Guide utilisateur</h1>
+      </div>
+
+      <div class="topbar-espace"></div>
+
+      
+
+      <details class="menu-utilisateur">
+        <summary aria-label="Menu de Chef de service SMO">
+          <span class="avatar" aria-hidden="true">SM</span>
+          <span class="resume-nom">Chef de service SMO</span>
+          <svg class="chevron-bas" width="14" height="14" aria-hidden="true"><use href="#i-chevron-bas"/></svg>
+        </summary>
+        <div class="panneau">
+          <div class="panneau-entete">
+            <strong>Chef de service SMO</strong>
+            <span>Chef de service · SMO</span>
+          </div>
+          <a href="/mot-de-passe/">
+            <svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg>
+            Changer mon mot de passe
+          </a>
+          <a href="/guide/">
+            <svg class="icone" aria-hidden="true"><use href="#i-livre"/></svg>
+            Guide utilisateur
+          </a>
+          <form method="post" action="/deconnexion/">
+            <input type="hidden" name="csrfmiddlewaretoken" value="2MCJAu6ll4S1VwTtZR7QxVqVlmXxkZHl5e43IB3pNk4W47Gt89b0KCv3e7GA1w0H">
+            <button type="submit">
+              <svg class="icone" aria-hidden="true"><use href="#i-deconnexion"/></svg>
+              Se déconnecter
+            </button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main class="contenu" id="contenu" tabindex="-1">
+      
+
+      
+<div class="entete-page">
+  <div>
+    <h2>Guide utilisateur</h2>
+    <p class="sous-titre">Prise en main de la plateforme PTA, rôle par rôle.</p>
+  </div>
+  <div class="actions-page">
+    <a href="/" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-retour"/></svg>
+      Tableau de bord
+    </a>
+  </div>
+</div>
+
+<div class="grille-guide">
+  <aside class="guide-sommaire" aria-label="Sommaire du guide">
+    <p class="titre">Sommaire</p>
+    <nav>
+      <a href="#connexion">1. Se connecter</a>
+      <a href="#chef">2. Construire le plan</a>
+      <a href="#suivi">3. Saisie trimestrielle</a>
+      <a href="#import">4. Importer un canevas</a>
+      <a href="#export">5. Exporter un plan</a>
+      <a href="#directeur">6. Consulter la synthèse</a>
+      <a href="#admin">7. Administrer</a>
+      <a href="#regles">8. Règles de calcul</a>
+      <a href="#questions">9. Questions fréquentes</a>
+    </nav>
+  </aside>
+
+  <div class="guide-sections">
+    <section class="guide-section" id="connexion">
+      <h2><span class="numero">1</span> Se connecter</h2>
+      <p>Ouvrez l'adresse de la plateforme, saisissez l'identifiant et le mot de passe fournis par l'administrateur, puis validez.</p>
+      <p>Pour changer votre mot de passe, ouvrez le menu utilisateur en haut à droite, puis <strong>Changer mon mot de passe</strong>. Saisissez l'ancien mot de passe, puis le nouveau à deux reprises.</p>
+      <div class="alert alert-info mb-0">
+        Chaque service dispose d'un compte unique. Le chef de service est responsable de ce compte et de la confidentialité du mot de passe.
+      </div>
+    </section>
+
+    <section class="guide-section" id="chef">
+      <h2><span class="numero">2</span> Chef de service : construire le plan</h2>
+      <ol>
+        <li>Ouvrez <strong>Mon plan</strong> : le plan du service et l'exercice courant s'affichent.</li>
+        <li>Créez un <strong>objectif global</strong>, puis un <strong>objectif spécifique</strong> rattaché.</li>
+        <li>Ajoutez les <strong>activités</strong> de l'objectif spécifique, avec les entités impliquées et l'impact socio-économique.</li>
+        <li>Pour chaque activité, ajoutez un ou plusieurs <strong>indicateurs</strong> : cible annuelle, cibles T1 à T4, baseline et unité.</li>
+        <li>Renseignez le <strong>budget prévisionnel</strong> : montant et devise, puis financements État, PTF et Autres en Ariary.</li>
+        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : pas commencé, en cours, terminé ou annulé.</li>
+      </ol>
+      <div class="alert alert-info mb-0">
+        Le directeur et l'administrateur consultent les plans en lecture seule. Seul le chef de service peut créer, modifier ou supprimer les éléments de son plan.
+      </div>
+    </section>
+
+    <section class="guide-section" id="suivi">
+      <h2><span class="numero">3</span> Saisir les réalisations trimestrielles</h2>
+      <ol>
+        <li>Ouvrez <strong>Suivi trimestriel</strong> et choisissez l'exercice et le trimestre.</li>
+        <li>Saisissez la valeur réalisée de chaque indicateur pour le trimestre sélectionné, avec un commentaire facultatif.</li>
+        <li>Enregistrez : les valeurs du trimestre sont créées ou corrigées.</li>
+      </ol>
+      <p>Une valeur déjà saisie peut être corrigée à tout moment <strong>jusqu'à la clôture annuelle</strong>. Après clôture, l'exercice passe en lecture seule.</p>
+      <p class="texte-doux petit mb-0">Les réalisations sont des incréments trimestriels : le cumul est la somme des trimestres déjà saisis.</p>
+    </section>
+
+    <section class="guide-section" id="import">
+      <h2><span class="numero">4</span> Importer le canevas Excel officiel</h2>
+      <ol>
+        <li>Ouvrez <strong>Import / Export</strong> et choisissez un fichier <code>.xlsx</code>.</li>
+        <li>Choisissez le mode : automatique, création, mise à jour ou remplacement.</li>
+        <li>Cliquez sur <strong>Analyser le fichier</strong> : l'aperçu affiche le service, l'année, les objectifs, les activités, les indicateurs, les budgets, les erreurs et les avertissements.</li>
+        <li>Si aucune erreur bloquante n'est présente, cliquez sur <strong>Appliquer l'import</strong>. Sinon, corrigez le fichier et recommencez.</li>
+      </ol>
+      <ul>
+        <li>Le service et l'exercice doivent déjà exister et être ouverts.</li>
+        <li>L'import est <strong>tout ou rien</strong> : une seule ligne invalide bloque l'écriture.</li>
+        <li>Le mode <strong>mise à jour</strong> exige les codes techniques présents dans un export récent.</li>
+        <li>Le mode <strong>remplacement</strong> supprime le plan existant du service pour l'année, puis le recrée.</li>
+        <li>Un import analysé mais non appliqué peut être annulé : aucune donnée n'est modifiée.</li>
+      </ul>
+      <p class="texte-doux petit mb-0">Les colonnes T1 à T4 sont des incréments. Si les quatre sont vides, la cible annuelle est répartie à 25 % par trimestre ; si au moins une est remplie, les vides valent zéro.</p>
+    </section>
+
+    <section class="guide-section" id="export">
+      <h2><span class="numero">5</span> Exporter un plan</h2>
+      <p>Depuis le plan ou la page Import / Export, cliquez sur <strong>Exporter</strong>. Le classeur contient :</p>
+      <ul>
+        <li>la feuille <strong>PTA</strong> au format officiel, avec les colonnes techniques masquées ;</li>
+        <li>la feuille <strong>Suivi</strong> : statut, cibles, réalisations, taux, écart et budget ;</li>
+        <li>la feuille <strong>Références</strong> : codes des objectifs, activités et indicateurs.</li>
+      </ul>
+      <p class="mb-0">Le directeur peut exporter un classeur <strong>consolidé</strong> : une feuille Synthèse et une feuille par service.</p>
+    </section>
+
+    <section class="guide-section" id="directeur">
+      <h2><span class="numero">6</span> Directeur : consulter la synthèse</h2>
+      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche, et d'isoler les activités en retard.</p>
+      <p class="mb-0">Le tableau présente la cible cumulée, le réalisé, l'écart en points et le budget. Les totaux budgétaires sont affichés <strong>par devise</strong> ; les financements État, PTF et Autres sont en Ariary.</p>
+    </section>
+
+    <section class="guide-section" id="admin">
+      <h2><span class="numero">7</span> Administrateur : structure et comptes</h2>
+      <ul>
+        <li>Créer les directions, les services et les exercices dans l'<strong>administration</strong>.</li>
+        <li>Créer un compte par service, avec le rôle <strong>chef de service</strong> et le service rattaché.</li>
+        <li>Créer le compte <strong>directeur</strong> et le compte technique.</li>
+        <li>Clôturer ou réouvrir un exercice depuis la liste des exercices : les actions groupées sont disponibles.</li>
+        <li>Consulter le <strong>journal d'audit</strong> : imports, saisies, créations, modifications et suppressions.</li>
+      </ul>
+      <p class="texte-doux petit mb-0">L'administrateur ne saisit pas les plans : il prépare la structure et les comptes.</p>
+    </section>
+
+    <section class="guide-section" id="regles">
+      <h2><span class="numero">8</span> Règles de calcul</h2>
+      <div class="table-scroll">
+        <table class="table table-sm">
+          <thead>
+            <tr><th>Élément</th><th>Règle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Taux d'un indicateur</td><td>min(100 %, cumul réalisé ÷ cible annuelle)</td></tr>
+            <tr><td>Taux d'une activité</td><td>moyenne des taux de ses indicateurs, chacun plafonné à 100 %</td></tr>
+            <tr><td>Cible cumulée</td><td>somme des cibles trimestrielles jusqu'au trimestre choisi</td></tr>
+            <tr><td>Retard</td><td>cible cumulée &gt; réalisé cumulé, hors activités terminées ou annulées</td></tr>
+            <tr><td>Budget</td><td>totaux par devise, jamais additionnés entre devises</td></tr>
+            <tr><td>Financements</td><td>État, PTF et Autres en Ariary uniquement</td></tr>
+            <tr><td>Activité non mesurable</td><td>aucun indicateur avec une cible annuelle positive</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-section" id="questions">
+      <h2><span class="numero">9</span> Questions fréquentes</h2>
+      <p><strong>Pourquoi le bouton Modifier est-il absent ?</strong> Le compte est directeur ou administrateur, ou l'exercice est clôturé : la consultation est en lecture seule.</p>
+      <p><strong>Pourquoi l'import refuse-t-il mon fichier ?</strong> Vérifiez que le service et l'exercice existent, que l'exercice est ouvert et que le fichier contient une feuille avec la ligne SERVICE et l'année.</p>
+      <p><strong>Pourquoi deux budgets ne s'additionnent-ils pas ?</strong> Les montants estimatifs peuvent être en USD, EUR ou MGA. Additionner des devises différentes produirait un total faux.</p>
+      <p class="mb-0"><strong>Comment corriger une réalisation ?</strong> Revenez sur le suivi du trimestre concerné, modifiez la valeur et enregistrez, tant que l'exercice n'est pas clôturé.</p>
+    </section>
+  </div>
+</div>
+
+
+      <footer class="pied-page">
+        <span>PTA Météo Madagascar — plateforme de suivi du Plan de Travail Annuel</span>
+        <span>Météo Madagascar</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var sidebar = document.getElementById("sidebar");
+    var voile = document.getElementById("voile");
+    var bouton = document.getElementById("bouton-menu");
+
+    function fermerMenu() {
+      if (!sidebar || !voile || !bouton) return;
+      sidebar.classList.remove("ouvert");
+      voile.classList.remove("visible");
+      bouton.setAttribute("aria-expanded", "false");
+    }
+
+    if (sidebar && voile && bouton) {
+      bouton.addEventListener("click", function () {
+        var ouvert = sidebar.classList.toggle("ouvert");
+        voile.classList.toggle("visible", ouvert);
+        bouton.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      });
+      voile.addEventListener("click", fermerMenu);
+    }
+
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        if (!details.contains(event.target)) {
+          details.open = false;
+        }
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      fermerMenu();
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        details.open = false;
+      });
+    });
+  })();
+</script>
+</body>
+</html>

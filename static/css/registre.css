@@ -1,0 +1,1407 @@
+/* ==========================================================================
+   PTA Météo Madagascar — couche de thème Météo.
+
+   Cette feuille est chargée après app.css. Elle transpose l'identité du site
+   public : Open Sans, blanc et gris très clairs, teal #17938a, dégradé bleu
+   #009fe3 → #004f84, jaune #f4c910, cartes à 10 px et ombres douces.
+
+   Les couleurs de texte et de bouton utilisent des variantes plus foncées
+   (teal #12766f, rouge #c9150b) pour conserver un contraste accessible.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-SemiBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("../fonts/OpenSans-ExtraBold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  /* Palette du site public */
+  --meteo-teal: #17938a;
+  --meteo-teal-fonce: #12766f;
+  --meteo-teal-nuit: #0d5b56;
+  --meteo-teal-pale: #e7f4f2;
+  --meteo-teal-fond: #f2f9f8;
+  --meteo-bleu: #009fe3;
+  --meteo-bleu-fonce: #004f84;
+  --meteo-jaune: #f4c910;
+  --meteo-rouge: #f4170b;
+  --meteo-vert: #229b4e;
+  --meteo-texte: #333333;
+  --meteo-muted: #6d6d6d;
+  --meteo-bordure: #e8e8e8;
+  --meteo-fond: #fbfbfb;
+
+  --police: "Open Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --rayon: 10px;
+  --rayon-sm: 8px;
+  --ombre: 0 2px 10px rgba(0, 0, 0, 0.05);
+  --ombre-haute: 0 16px 40px rgba(0, 79, 132, 0.16);
+
+  /* Tokens hérités d'app.css, réalignés sur la palette Météo. */
+  --bleu: #12766f;
+  --bleu-fonce: #0d5b56;
+  --bleu-clair: #e7f4f2;
+  --bleu-moyen: #17938a;
+  --vert: #1c7c3f;
+  --vert-clair: #e9f7ee;
+  --jaune: #f4c910;
+  --rouge: #c9150b;
+  --rouge-clair: #fdeceb;
+  --orange: #9a4b00;
+  --orange-clair: #fff4e8;
+
+  --fond: #fbfbfb;
+  --surface: #ffffff;
+  --surface-2: #f2f9f8;
+  --texte: #333333;
+  --texte-doux: #4f4f4f;
+  --muted: #6d6d6d;
+  --bordure: #e8e8e8;
+  --bordure-forte: #d5d5d5;
+
+  /* Statuts : même sémantique, teintes du site. */
+  --statut-pas_commence: #6d6d6d;
+  --statut-en_cours: #12766f;
+  --statut-termine: #1c7c3f;
+  --statut-annule: #4f4f4f;
+  --statut-retard: #c9150b;
+}
+
+/* --- Fondation typographique --------------------------------------------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--police);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--meteo-texte);
+  background: var(--meteo-fond);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--meteo-texte);
+  font-family: var(--police);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0 0 0.75rem;
+  text-wrap: pretty;
+}
+
+strong, b { font-weight: 700; }
+
+a {
+  color: var(--meteo-teal-fonce);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--meteo-teal-nuit);
+}
+
+:focus-visible {
+  outline: 3px solid var(--meteo-teal);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--meteo-teal-pale);
+  color: var(--meteo-teal-nuit);
+}
+
+.num,
+.kpi-valeur,
+.table .num,
+.table-suivi td.num,
+.montants-budget strong {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Menu latéral : navigation du site, transposée ----------------------- */
+
+.sidebar {
+  padding: 1rem 0.8rem 1rem;
+  background: var(--surface);
+  border-right: 1px solid var(--meteo-bordure);
+  box-shadow: inset 0 3px 0 var(--meteo-teal);
+}
+
+.marque {
+  padding: 0.55rem 0.6rem 1.05rem;
+  border-bottom: 1px solid var(--meteo-bordure);
+}
+
+.marque img {
+  width: auto;
+  height: 54px;
+  max-height: 54px;
+}
+
+.marque-sous-titre,
+.marque-nom-direction {
+  display: block;
+  color: var(--meteo-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.marque-nom-direction {
+  font-weight: 600;
+}
+
+.nav-section-titre {
+  padding: 0 0.65rem;
+  color: var(--meteo-teal-fonce);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.nav-lien {
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--meteo-teal-fonce);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.nav-lien .icone {
+  width: 16px;
+  height: 16px;
+  color: var(--meteo-teal);
+}
+
+.nav-lien:hover {
+  background: var(--meteo-teal-fond);
+  color: var(--meteo-teal-nuit);
+  text-decoration: none;
+}
+
+.nav-lien.actif {
+  background: var(--meteo-teal);
+  box-shadow: 0 4px 12px rgba(18, 118, 111, 0.22);
+  color: #fff;
+}
+
+.nav-lien.actif .icone {
+  color: #fff;
+}
+
+.sidebar-profil {
+  border-top: 1px solid var(--meteo-bordure);
+  box-shadow: none;
+}
+
+.avatar {
+  border-radius: 50%;
+  background: var(--meteo-teal-fonce);
+  color: #fff;
+}
+
+/* --- Bandeau supérieur --------------------------------------------------- */
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--meteo-bordure);
+  box-shadow: inset 0 3px 0 var(--meteo-teal), 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.topbar-titre .fil {
+  color: var(--meteo-teal-fonce);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.topbar-titre h1 {
+  margin-top: 0.1rem;
+  color: var(--meteo-texte);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pilule-contexte {
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 999px;
+  background: var(--meteo-teal-fond);
+  color: var(--meteo-teal-fonce);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pilule-contexte .point {
+  background: var(--meteo-teal);
+}
+
+.menu-utilisateur > summary {
+  border-radius: 999px;
+}
+
+.menu-utilisateur > summary:hover {
+  background: var(--meteo-teal-fond);
+}
+
+.menu-utilisateur .avatar {
+  background: var(--meteo-teal-fonce);
+}
+
+.menu-utilisateur .panneau {
+  border-radius: 10px;
+  box-shadow: var(--ombre-haute);
+}
+
+/* --- Contenu ------------------------------------------------------------- */
+
+.contenu {
+  padding-top: 1.75rem;
+}
+
+.entete-page h2,
+.contenu > h1,
+.contenu > h2:first-child {
+  position: relative;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  color: var(--meteo-texte);
+  font-family: var(--police);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.entete-page h2::after,
+.contenu > h1::after,
+.contenu > h2:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--meteo-jaune);
+}
+
+.sous-titre {
+  color: var(--meteo-muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.note-registre {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--meteo-teal);
+  border-radius: 0 8px 8px 0;
+  background: var(--meteo-teal-fond);
+  color: var(--texte-doux);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  max-width: 92ch;
+}
+
+/* --- Cartes -------------------------------------------------------------- */
+
+.carte-bloc,
+.admin-groupe,
+.carte-tableau,
+.cartee,
+.fiche-danger,
+.admin-technique,
+.etat-vide {
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  background: var(--surface);
+}
+
+.carte-bloc,
+.admin-groupe {
+  padding: 1.25rem 1.35rem;
+}
+
+.carte-entete,
+.carte-tableau-entete {
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--meteo-bordure);
+}
+
+.carte-entete h2,
+.carte-entete h3,
+.carte-tableau-entete h2 {
+  margin: 0;
+  color: var(--meteo-texte);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+/* --- Bandeau de situation ------------------------------------------------ */
+
+.grille-kpi {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+  border: 0;
+  background: transparent;
+}
+
+.kpi {
+  padding: 0.95rem 1.1rem 1rem;
+  border: 1px solid var(--meteo-bordure);
+  border-top: 3px solid var(--meteo-teal);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.kpi:last-child {
+  border-right: 1px solid var(--meteo-bordure);
+}
+
+.kpi-label {
+  color: var(--meteo-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kpi-valeur {
+  margin-top: 0.3rem;
+  color: var(--meteo-teal-fonce);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.kpi-valeur--detail {
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+
+.kpi-valeur small {
+  color: var(--meteo-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kpi-note {
+  color: var(--meteo-muted);
+  font-size: 0.75rem;
+}
+
+/* --- Grilles de cartes --------------------------------------------------- */
+
+.grille-2,
+.grille-3 {
+  gap: 1rem;
+  border: 0;
+  background: transparent;
+}
+
+.grille-2 > .carte-bloc,
+.grille-3 > .carte-bloc {
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Filtres ------------------------------------------------------------- */
+
+.filtres {
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.filtres .champ-filtre {
+  flex-basis: 180px;
+}
+
+.filtres .champ-filtre label {
+  color: var(--meteo-teal-fonce);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.filtres .form-check {
+  min-height: 38px;
+}
+
+.filtres-avances > summary,
+.detail-reperes > summary {
+  padding: 0.45rem 0;
+  color: var(--meteo-teal-fonce);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* --- Boutons ------------------------------------------------------------- */
+
+.btn {
+  --bs-btn-border-radius: 8px;
+  --bs-btn-padding-y: 0.5rem;
+  --bs-btn-padding-x: 0.9rem;
+  --bs-btn-font-size: 0.875rem;
+  --bs-btn-font-weight: 600;
+  min-height: 40px;
+  font-family: var(--police);
+  letter-spacing: 0;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    scale 120ms ease;
+}
+
+.btn:not(:disabled):active {
+  scale: 0.97;
+}
+
+.btn-static:active {
+  scale: 1;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--meteo-teal-fonce);
+  --bs-btn-border-color: var(--meteo-teal-fonce);
+  --bs-btn-hover-bg: var(--meteo-teal-nuit);
+  --bs-btn-hover-border-color: var(--meteo-teal-nuit);
+  --bs-btn-active-bg: #094a46;
+  --bs-btn-active-border-color: #094a46;
+  --bs-btn-disabled-bg: #9bbfbc;
+  --bs-btn-disabled-border-color: #9bbfbc;
+  box-shadow: 0 4px 12px rgba(18, 118, 111, 0.2);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--meteo-teal-fonce);
+  --bs-btn-border-color: #bfe3df;
+  --bs-btn-hover-bg: var(--meteo-teal-pale);
+  --bs-btn-hover-border-color: var(--meteo-teal);
+  --bs-btn-hover-color: var(--meteo-teal-nuit);
+  --bs-btn-active-bg: var(--meteo-teal-fonce);
+  --bs-btn-active-border-color: var(--meteo-teal-fonce);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--texte-doux);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--meteo-bordure);
+  --bs-btn-hover-bg: var(--meteo-teal-fond);
+  --bs-btn-hover-border-color: #c9e6e2;
+  --bs-btn-hover-color: var(--meteo-teal-nuit);
+  --bs-btn-active-bg: var(--meteo-teal-pale);
+  --bs-btn-active-border-color: var(--meteo-teal);
+  --bs-btn-active-color: var(--meteo-teal-nuit);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--rouge);
+  --bs-btn-border-color: var(--rouge);
+  --bs-btn-hover-bg: #a81209;
+  --bs-btn-hover-border-color: #a81209;
+  --bs-btn-active-bg: #8f0f07;
+  --bs-btn-active-border-color: #8f0f07;
+  box-shadow: 0 4px 12px rgba(201, 21, 11, 0.18);
+}
+
+.btn-sm {
+  --bs-btn-font-size: 0.78rem;
+  --bs-btn-padding-y: 0.32rem;
+  --bs-btn-padding-x: 0.62rem;
+  min-height: 36px;
+}
+
+.action-icon {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+
+.menu > summary {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+/* --- Pastilles, statuts, jauges ----------------------------------------- */
+
+.badge-soft,
+.statut {
+  border-radius: 999px;
+  font-family: var(--police);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.badge-soft {
+  background: var(--meteo-teal-pale);
+  color: var(--meteo-teal-fonce);
+}
+
+.statut--pas_commence {
+  background: #f2f2f2;
+  color: #5f5f5f;
+}
+
+.statut--en_cours {
+  background: var(--meteo-teal-pale);
+  color: var(--meteo-teal-fonce);
+}
+
+.statut--termine {
+  background: var(--vert-clair);
+  color: var(--vert);
+}
+
+.statut--annule {
+  background: #ececec;
+  color: #4f4f4f;
+}
+
+.statut--retard {
+  background: var(--rouge-clair);
+  color: var(--rouge);
+}
+
+.statut--analyse {
+  background: var(--orange-clair);
+  color: var(--orange);
+}
+
+.pastille {
+  border-radius: 50%;
+}
+
+.jauge,
+.ligne-service .barre {
+  border-radius: 999px;
+  background: #e9f2f1;
+}
+
+.jauge > span,
+.ligne-service .barre > span {
+  border-radius: 999px;
+}
+
+/* --- Tableaux ------------------------------------------------------------ */
+
+.table {
+  font-size: 0.8125rem;
+  color: var(--meteo-texte);
+}
+
+.table thead th {
+  padding: 0.65rem 0.7rem;
+  background: var(--meteo-teal-fond);
+  border-bottom: 1px solid #d9eeeb;
+  color: var(--meteo-teal-fonce);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.table > :not(caption) > * > * {
+  border-bottom-color: #f0f0f0;
+}
+
+.table tbody td {
+  padding: 0.6rem 0.7rem;
+  border-top: 0;
+  vertical-align: top;
+}
+
+.table tbody tr:hover {
+  background: #f7fbfb;
+}
+
+.table .cellule-principale strong {
+  font-weight: 700;
+}
+
+/* --- Alertes ------------------------------------------------------------- */
+
+.alert {
+  border-radius: 8px;
+  border-left-width: 4px;
+  font-size: 0.86rem;
+}
+
+.alert-success {
+  background: #eef9f2;
+  border-color: #bfe6cd;
+  color: #146c39;
+}
+
+.alert-danger {
+  background: #fdeeee;
+  border-color: #f4c2be;
+  color: #9e120a;
+}
+
+.alert-warning {
+  background: #fff9e6;
+  border-color: #f4df8e;
+  color: #6b5500;
+}
+
+.alert-info {
+  background: #eef7fc;
+  border-color: #bfe0f2;
+  color: var(--meteo-bleu-fonce);
+}
+
+/* --- Formulaires --------------------------------------------------------- */
+
+.form-label,
+.champ label {
+  color: var(--texte-doux);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.form-control,
+.form-select {
+  min-height: 42px;
+  border-color: var(--meteo-bordure);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--meteo-texte);
+  font-family: var(--police);
+  font-size: 0.875rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--meteo-teal);
+  box-shadow: 0 0 0 3px rgba(23, 147, 138, 0.15);
+}
+
+.form-control::placeholder {
+  color: #9a9a9a;
+}
+
+.form-check-input:checked {
+  background-color: var(--meteo-teal-fonce);
+  border-color: var(--meteo-teal-fonce);
+}
+
+/* --- Connexion : page de garde du site ---------------------------------- */
+
+.page-connexion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--meteo-fond);
+}
+
+.connexion-presentation {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(1.5rem, 4vh, 3rem);
+  overflow: hidden;
+  padding: clamp(2rem, 3.8vw, 3.5rem) clamp(2rem, 4.4vw, 4rem);
+  background:
+    radial-gradient(circle at 90% 8%, rgba(244, 201, 16, 0.24), transparent 26%),
+    linear-gradient(
+      90deg,
+      rgba(0, 42, 70, 0.24) 0%,
+      rgba(0, 42, 70, 0.18) 38%,
+      rgba(0, 42, 70, 0.1) 62%,
+      transparent 82%
+    ),
+    radial-gradient(circle at 8% 96%, rgba(255, 255, 255, 0.14), transparent 30%),
+    linear-gradient(138deg, #009fe3 0%, #0079b8 46%, #004f84 100%);
+  color: #fff;
+}
+
+.connexion-ciel {
+  position: absolute;
+  inset: -2%;
+  z-index: 0;
+  width: 104%;
+  height: 104%;
+  pointer-events: none;
+  animation: connexion-derive 34s ease-in-out infinite alternate;
+}
+
+.connexion-haut,
+.connexion-texte,
+.connexion-pied {
+  position: relative;
+  z-index: 1;
+}
+
+.connexion-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.connexion-logo {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.connexion-logo img {
+  display: block;
+  width: auto;
+  height: 58px;
+}
+
+.connexion-texte {
+  align-self: center;
+  max-width: 540px;
+  padding: clamp(0.75rem, 3vh, 2rem) 0;
+}
+
+.connexion-surtitre {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.9rem;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.connexion-surtitre::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--meteo-jaune);
+}
+
+.connexion-presentation h1 {
+  max-width: 12ch;
+  margin: 0 0 1.05rem;
+  padding: 0;
+  border-bottom: 0;
+  color: #fff;
+  font-size: clamp(2rem, 3.15vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.connexion-presentation h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 1rem;
+  border-radius: 999px;
+  background: var(--meteo-jaune);
+}
+
+.connexion-presentation .accroche {
+  max-width: 46ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.96);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.connexion-pied {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.connexion-pied-institution {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.connexion-pied-lieu {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.connexion-pied-lieu::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--meteo-jaune);
+  box-shadow: 0 0 0 3px rgba(244, 201, 16, 0.18);
+}
+
+.connexion-formulaire {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  overflow: hidden;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 3.5vw, 3rem);
+  background:
+    radial-gradient(ellipse at 74% 16%, rgba(0, 159, 227, 0.055), transparent 46%),
+    radial-gradient(ellipse at 24% 92%, rgba(23, 147, 138, 0.06), transparent 50%),
+    var(--meteo-fond);
+}
+
+.connexion-formulaire::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0, 79, 132, 0.09) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 78% 16%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 75% 65% at 78% 16%, #000 0%, transparent 70%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.connexion-carte {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  padding: 2.35rem 2.5rem 2.1rem;
+  border: 1px solid rgba(0, 79, 132, 0.11);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 30px 60px -28px rgba(0, 79, 132, 0.32),
+    0 10px 24px rgba(0, 0, 0, 0.04);
+  animation: connexion-carte-entree 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.connexion-carte-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.connexion-etiquette {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--meteo-teal-fonce);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.connexion-etiquette-point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--meteo-jaune);
+  box-shadow: 0 0 0 3px rgba(244, 201, 16, 0.18);
+}
+
+.connexion-carte h2 {
+  margin: 0.55rem 0 0;
+  color: var(--meteo-texte);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.connexion-carte h2::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  background: var(--meteo-jaune);
+}
+
+.connexion-carte .sous-titre {
+  margin: 0.55rem 0 1.6rem;
+  color: var(--meteo-muted);
+  font-size: 0.9rem;
+}
+
+.connexion-erreur {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0 0 1.15rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(201, 21, 11, 0.2);
+  border-left: 3px solid var(--rouge);
+  border-radius: 8px;
+  background: var(--rouge-clair);
+  color: #7c1a13;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.connexion-erreur-icone {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.08rem;
+  fill: none;
+  stroke: var(--rouge);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.connexion-erreur-texte {
+  display: block;
+}
+
+.connexion-erreur-texte strong {
+  display: block;
+  margin-bottom: 0.12rem;
+  color: #68140e;
+  font-weight: 700;
+}
+
+.connexion-carte .form-label {
+  margin-bottom: 0.4rem;
+  color: var(--texte-doux);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.champ-saisie {
+  position: relative;
+}
+
+.champ-icone {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--meteo-muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: stroke 0.18s ease;
+}
+
+.champ-saisie:focus-within .champ-icone {
+  stroke: var(--meteo-teal-fonce);
+}
+
+.connexion-carte .form-control {
+  min-height: 48px;
+  padding: 0.65rem 0.9rem 0.65rem 2.75rem;
+  border-color: #dcdcdc;
+  border-radius: 8px;
+  background: #fcfcfc;
+  box-shadow: none;
+  font-size: 0.9375rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.connexion-carte .form-control:hover {
+  border-color: #c6d6d3;
+}
+
+.connexion-carte .form-control:focus {
+  border-color: var(--meteo-teal);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(23, 147, 138, 0.16);
+}
+
+.connexion-carte .form-control::placeholder {
+  color: #6f6f6f;
+  opacity: 1;
+}
+
+.connexion-carte .btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  margin-top: 0.35rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -10px rgba(18, 118, 111, 0.55);
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.connexion-carte .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -12px rgba(18, 118, 111, 0.6);
+}
+
+.connexion-carte .btn-primary:active {
+  transform: translateY(0);
+}
+
+.connexion-carte .btn-primary .icone {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.18s ease;
+}
+
+.connexion-carte .btn-primary:hover .icone {
+  transform: translateX(3px);
+}
+
+@keyframes connexion-derive {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.07) translate3d(-1.4%, 1.2%, 0);
+  }
+}
+
+@keyframes connexion-carte-entree {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Confirmation interne ------------------------------------------------ */
+
+.confirmation {
+  width: min(92vw, 430px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--meteo-texte);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+.confirmation::backdrop {
+  background: rgba(0, 43, 72, 0.46);
+  backdrop-filter: blur(3px);
+}
+
+.confirmation-carte {
+  position: relative;
+  margin: 0;
+  padding: 1.55rem 1.55rem 1.35rem;
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.confirmation-carte::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--meteo-jaune), #f8df72);
+}
+
+.confirmation h2 {
+  margin: 0 0 0.55rem;
+  color: var(--meteo-texte);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.confirmation p {
+  margin: 0 0 1.3rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 8px;
+  background: var(--meteo-fond);
+  color: var(--texte-doux);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.confirmation-actions .btn {
+  min-width: 108px;
+}
+
+.confirmation-actions #confirmation-valider {
+  flex: 1 1 auto;
+}
+
+/* --- Guide --------------------------------------------------------------- */
+
+.guide-section {
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.guide-section h2 {
+  font-size: 1.05rem;
+}
+
+/* --- Responsive ---------------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+  .grille-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991.98px) {
+  .page-connexion {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .connexion-presentation {
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+    padding: 1.75rem 1.5rem 2rem;
+  }
+
+  .connexion-texte {
+    padding: 0.5rem 0 0;
+  }
+
+  .connexion-presentation h1 {
+    max-width: 16ch;
+    font-size: clamp(1.8rem, 5vw, 2.2rem);
+  }
+
+  .connexion-pied {
+    display: none;
+  }
+
+  .connexion-formulaire {
+    padding: 1.75rem 1rem 2rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .contenu {
+    padding: 1.1rem 1rem 2.25rem;
+  }
+
+  .entete-page h2,
+  .contenu > h1,
+  .contenu > h2:first-child {
+    font-size: 1.35rem;
+  }
+
+  .grille-kpi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .connexion-presentation {
+    gap: 1.1rem;
+    padding: 1.35rem 1.25rem 1.6rem;
+  }
+
+  .connexion-logo img {
+    height: 48px;
+  }
+
+  .connexion-surtitre {
+    margin-bottom: 0.65rem;
+    font-size: 0.62rem;
+  }
+
+  .connexion-presentation h1 {
+    margin-bottom: 0.7rem;
+    font-size: 1.65rem;
+  }
+
+  .connexion-presentation h1::after {
+    width: 44px;
+    height: 3px;
+    margin-top: 0.7rem;
+  }
+
+  .connexion-presentation .accroche {
+    display: none;
+  }
+
+  .connexion-formulaire {
+    gap: 0.9rem;
+    padding: 1.35rem 1rem 1.75rem;
+  }
+
+  .connexion-carte {
+    padding: 1.6rem 1.3rem 1.4rem;
+  }
+
+  .connexion-carte h2 {
+    font-size: 1.5rem;
+  }
+
+  .connexion-carte .sous-titre {
+    margin-bottom: 1.3rem;
+  }
+
+  .topbar-titre h1 {
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none !important;
+  }
+
+  .btn:not(:disabled):active,
+  .btn-static:active {
+    scale: 1;
+  }
+
+  .connexion-ciel,
+  .connexion-carte {
+    animation: none;
+  }
+
+  .connexion-carte .btn-primary,
+  .connexion-carte .btn-primary .icone,
+  .champ-icone {
+    transition: none;
+  }
+
+  .connexion-carte .btn-primary:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .sidebar,
+  .topbar,
+  .barre-enregistrer,
+  .filtres,
+  .actions-page,
+  .confirmation {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .contenu {
+    padding: 0;
+  }
+
+  .carte-bloc,
+  .kpi,
+  .grille-kpi,
+  .grille-2,
+  .grille-3 {
+    border-color: #999;
+    box-shadow: none;
+  }
+}

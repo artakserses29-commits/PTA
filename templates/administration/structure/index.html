@@ -1,0 +1,189 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Structure — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}Structure{% endblock %}
+{% block contenu_admin %}
+<div class="entete-page">
+  <div>
+    <h2>Structure</h2>
+    <p class="sous-titre">Directions et services de Météo Madagascar. La hiérarchie est visible d'un seul coup d'œil.</p>
+  </div>
+  <div class="actions-page">
+    <a href="{% url 'administration:direction_create' %}" class="btn btn-primary">
+      <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+      Nouvelle direction
+    </a>
+  </div>
+</div>
+
+<form class="filtres" method="get" role="search" aria-label="Filtrer la structure">
+  <div class="champ-filtre champ-filtre--large">
+    <label for="q">Rechercher</label>
+    <input type="search" class="form-control" id="q" name="q" value="{{ recherche }}" placeholder="Code ou nom d'une direction ou d'un service">
+  </div>
+  <div class="champ-filtre">
+    <label for="statut">Statut</label>
+    <select class="form-select" id="statut" name="statut">
+      <option value="">Tous les statuts</option>
+      <option value="actif" {% if statut_selectionne == 'actif' %}selected{% endif %}>Actif</option>
+      <option value="inactif" {% if statut_selectionne == 'inactif' %}selected{% endif %}>Inactif</option>
+    </select>
+  </div>
+  <div class="actions-filtre">
+    <button type="submit" class="btn btn-primary">
+      <svg class="icone" aria-hidden="true"><use href="#i-filtre"/></svg>
+      Filtrer
+    </button>
+    <a href="{% url 'administration:structure' %}" class="btn btn-outline-secondary">Effacer les filtres</a>
+  </div>
+</form>
+
+{% if directions %}
+<div class="accordeon-structure">
+  {% for direction in directions %}
+  <details class="direction-admin" {% if forloop.first %}open{% endif %}>
+    <summary>
+      <svg class="chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+      <div class="direction-resume">
+        <h3 class="direction-titre"><span class="code">{{ direction.code }}</span> {{ direction.nom }}</h3>
+        <div class="direction-meta">
+          {% if direction.actif %}<span class="etat-actif">Active</span>{% else %}<span class="etat-inactif">Inactive</span>{% endif %}
+          <span>{{ direction.nb_services }} service{{ direction.nb_services|pluralize:"s" }}</span>
+          <span>{{ direction.nb_services_actifs }} actif{{ direction.nb_services_actifs|pluralize:"s" }}</span>
+        </div>
+      </div>
+    </summary>
+
+    <div class="direction-corps">
+      <div class="barre-direction">
+        {% if direction.actif %}
+          <a href="{% url 'administration:service_create' %}?direction={{ direction.pk }}" class="btn btn-sm btn-primary">
+            <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
+            Ajouter un service
+          </a>
+        {% else %}
+          <span class="badge-soft">Réactivez la direction pour ajouter un service</span>
+        {% endif %}
+        <div class="tableau-actions">
+          <a href="{% url 'administration:direction_update' direction.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+          {% if direction.actif %}
+            {% if direction.peut_desactiver %}
+              <a href="{% url 'administration:direction_desactiver' direction.pk %}" class="btn btn-sm btn-outline-secondary">Désactiver</a>
+            {% else %}
+              <span class="badge-soft" title="Des services actifs sont encore rattachés">Désactivation bloquée</span>
+            {% endif %}
+          {% else %}
+            <form method="post" action="{% url 'administration:direction_reactiver' direction.pk %}" data-confirm="Réactiver cette direction ?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-secondary">Réactiver</button>
+            </form>
+          {% endif %}
+          {% if direction.peut_supprimer %}
+            <a href="{% url 'administration:direction_supprimer' direction.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% with services=direction.services.all %}
+      {% if services %}
+      <div class="table-scroll">
+        <table class="table table-hover table-cartes">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Chef de service</th>
+              <th class="texte-end">Plans</th>
+              <th>Statut</th>
+              <th class="texte-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for service in services %}
+            <tr>
+              <td class="cellule-principale" data-label="Service">
+                <strong>{{ service.nom }}</strong>
+                <span class="meta">
+                  {{ service.code }} · {{ service.nb_utilisateurs }} compte(s)
+                  · {{ service.nb_objectifs }} objectif(s) global(aux)
+                  · {{ service.nb_imports }} import(s)
+                </span>
+              </td>
+              <td data-label="Chef de service">
+                {% if service.chef %}
+                  {{ service.chef.nom_complet|default:service.chef.username }}
+                  {% if not service.chef.is_active %}<span class="etat-inactif">Inactif</span>{% endif %}
+                {% else %}
+                  <span class="texte-doux">Aucun</span>
+                {% endif %}
+              </td>
+              <td data-label="Plans" class="texte-end">
+                {{ service.nb_plans }}
+                {% if exercice_courant %}<span class="meta">exercice {{ exercice_courant.annee }}</span>{% endif %}
+              </td>
+              <td data-label="Statut">
+                {% if service.actif %}<span class="etat-actif">Actif</span>
+                {% else %}<span class="etat-inactif">Inactif</span>{% endif %}
+              </td>
+              <td data-label="Actions" class="texte-end">
+                <div class="tableau-actions">
+                  <a href="{% url 'administration:service_update' service.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                  {% if service.actif %}
+                    {% if service.peut_desactiver %}
+                      <a href="{% url 'administration:service_desactiver' service.pk %}" class="btn btn-sm btn-outline-secondary">Désactiver</a>
+                    {% else %}
+                      <span class="badge-soft" title="Un chef de service actif est rattaché">Chef actif</span>
+                    {% endif %}
+                  {% else %}
+                    <form method="post" action="{% url 'administration:service_reactiver' service.pk %}" data-confirm="Réactiver ce service ?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">Réactiver</button>
+                    </form>
+                  {% endif %}
+                  {% if service.peut_supprimer %}
+                    <a href="{% url 'administration:service_supprimer' service.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="etat-vide etat-vide--compact">
+        <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-batiment"/></svg></div>
+        <h2>Aucun service dans cette direction</h2>
+        {% if direction.actif %}
+          <p>Ajoutez le premier service pour permettre à un chef de saisir son plan.</p>
+          <div class="actions-page">
+            <a href="{% url 'administration:service_create' %}?direction={{ direction.pk }}" class="btn btn-primary">Ajouter un service</a>
+          </div>
+        {% else %}
+          <p>Réactivez la direction pour pouvoir y ajouter un service.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% else %}
+<div class="etat-vide">
+  <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-batiment"/></svg></div>
+  {% if recherche or statut_selectionne %}
+    <h2>Aucune direction ne correspond à ces filtres</h2>
+    <p>Modifiez la recherche ou réinitialisez les filtres pour retrouver la structure existante.</p>
+    <div class="actions-page">
+      <a href="{% url 'administration:structure' %}" class="btn btn-outline-secondary">Réinitialiser les filtres</a>
+      <a href="{% url 'administration:direction_create' %}" class="btn btn-primary">Nouvelle direction</a>
+    </div>
+  {% else %}
+    <h2>Aucune direction enregistrée</h2>
+    <p>Créez la première direction, puis ajoutez-y les services de Météo Madagascar.</p>
+    <div class="actions-page">
+      <a href="{% url 'administration:direction_create' %}" class="btn btn-primary">Créer la première direction</a>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

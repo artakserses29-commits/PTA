@@ -1,0 +1,62 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}Administration — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}Administration{% endblock %}
+{% block contenu_admin %}
+<div class="entete-page">
+  <div>
+    <h2>Administration</h2>
+    <p class="sous-titre">Comptes, structure et exercices : opérations d'administration du suivi du PTA.</p>
+  </div>
+</div>
+
+<div class="admin-groupes">
+  <section class="admin-groupe" aria-labelledby="admin-donnees">
+    <h3 class="admin-groupe-titre" id="admin-donnees">Données</h3>
+    <ul class="admin-liens">
+      <li>
+        <a href="{% url 'administration:exercices' %}">
+          <strong>Exercices</strong>
+          <span>Ouvrir, clôturer ou réouvrir un exercice et définir l'exercice courant.</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'administration:structure' %}">
+          <strong>Structure</strong>
+          <span>Gérer les directions et les services de Météo Madagascar.</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'administration:imports' %}">
+          <strong>Imports</strong>
+          <span>Consulter l'historique des imports Excel, sans les modifier.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="admin-groupe" aria-labelledby="admin-securite">
+    <h3 class="admin-groupe-titre" id="admin-securite">Comptes et sécurité</h3>
+    <ul class="admin-liens">
+      <li>
+        <a href="{% url 'administration:comptes' %}">
+          <strong>Comptes &amp; accès</strong>
+          <span>Créer les comptes, attribuer les rôles et réinitialiser les mots de passe.</span>
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'administration:journal' %}">
+          <strong>Journal d'audit</strong>
+          <span>Consulter les actions sensibles enregistrées sur la plateforme.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</div>
+
+{% if user.is_superuser %}
+<div class="admin-technique">
+  <a href="{% url 'admin:index' %}">Administration technique Django</a>
+  <span>Interface avancée réservée aux superusers.</span>
+</div>
+{% endif %}
+{% endblock %}

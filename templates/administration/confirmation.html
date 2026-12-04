@@ -1,0 +1,65 @@
+{% extends "administration/base_admin.html" %}
+{% block title %}{{ titre }} — PTA Météo Madagascar{% endblock %}
+{% block titre_page %}{{ titre }}{% endblock %}
+{% block contenu_admin %}
+<div class="formulaire-page">
+  <ol class="fil-ariane">
+    <li><a href="{% url 'administration:index' %}">Administration</a></li>
+    <li><a href="{{ retour_url }}">{{ fil_ariane }}</a></li>
+    <li aria-current="page">Confirmation</li>
+  </ol>
+
+  <div class="{% if danger %}fiche-danger{% else %}carte-formulaire fiche-confirmation{% endif %}">
+    <div class="rangee mb-2">
+      <span class="icone-rond {% if danger %}teinte-rouge{% else %}teinte-jaune{% endif %}">
+        <svg class="icone" aria-hidden="true"><use href="#i-alerte"/></svg>
+      </span>
+      <h1 class="mb-0">{{ titre }}</h1>
+    </div>
+
+    <p>{{ message }}</p>
+    {% if objet %}<p class="fw-semibold">{{ objet }}</p>{% endif %}
+
+    {% if details %}
+    <dl class="liste-details">
+      {% for detail in details %}
+      <div>
+        <dt>{{ detail.label }}</dt>
+        <dd>{{ detail.valeur }}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+    {% endif %}
+
+    {% if avertissement %}
+      <div class="alert alert-warning">{{ avertissement }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {% if confirmer_annee %}<input type="hidden" name="confirmer_annee" value="1">{% endif %}
+      {% if annee %}<input type="hidden" name="annee" value="{{ annee }}">{% endif %}
+      {% if form %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-3" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+        {% for field in form %}
+          {% include "includes/champ.html" with field=field %}
+        {% endfor %}
+      {% endif %}
+      <div class="actions-formulaire">
+        {% if action_label %}
+          <button type="submit" class="btn {% if danger %}btn-danger{% else %}btn-primary{% endif %}">
+            {{ action_label }}
+          </button>
+        {% endif %}
+        <a href="{{ retour_url }}" class="btn btn-outline-secondary">
+          {% if action_label %}Annuler{% else %}Retour{% endif %}
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

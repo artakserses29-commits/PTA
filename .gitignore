@@ -1,0 +1,20 @@
+# Environnement
+.venv/
+.env
+__pycache__/
+*.py[cod]
+*.sqlite3
+media/
+staticfiles/
+
+# Outils
+.idea/
+.vscode/
+*.log
+
+# Artefacts locaux
+visual_paradigm/
+rapport/
+.tmp_whl/
+.vercel/
+~$*

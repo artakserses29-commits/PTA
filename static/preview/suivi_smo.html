@@ -1,0 +1,814 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e79">
+  <title>Suivi trimestriel — PTA 2025</title>
+  <link rel="icon" type="image/png" href="/static/img/logo-meteo.png">
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
+
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-tableau" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-suivi" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></symbol>
+  <symbol id="i-donnees" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-livre" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chevron-bas" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-utilisateur" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-cle" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l2 2M18 5l2 2"/></symbol>
+  <symbol id="i-deconnexion" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-couches" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-televerser" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-telecharger" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-points" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+  <symbol id="i-fichier" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-filtre" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-batiment" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h4a2 2 0 0 1 2 2v10"/><path d="M9 7h2M9 11h2M9 15h2"/></symbol>
+  <symbol id="i-fleche-droite" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-oeil" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <a class="marque" href="/">
+      <img src="/static/img/logo-meteo-large.png" alt="Météo Madagascar">
+      <span class="marque-sous-titre">Plateforme PTA</span>
+    </a>
+
+    
+    <div class="nav-section">
+      <p class="nav-section-titre">Pilotage</p>
+      <a class="nav-lien " href="/">
+        <svg class="icone" aria-hidden="true"><use href="#i-tableau"/></svg>
+        <span>Tableau de bord</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Plan</p>
+      
+        <a class="nav-lien " href="/plan/">
+          <svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg>
+          <span>Mon plan</span>
+        </a>
+      
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Suivi</p>
+      <a class="nav-lien actif" href="/suivi/">
+        <svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg>
+        <span>Suivi trimestriel</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Données</p>
+      
+        <a class="nav-lien " href="/imports/">
+          <svg class="icone" aria-hidden="true"><use href="#i-donnees"/></svg>
+          <span>Import / Export</span>
+        </a>
+      
+      
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-section-titre">Aide</p>
+      <a class="nav-lien " href="/guide/">
+        <svg class="icone" aria-hidden="true"><use href="#i-livre"/></svg>
+        <span>Guide</span>
+      </a>
+    </div>
+    
+
+    <div class="sidebar-profil">
+      <span class="avatar" aria-hidden="true">SM</span>
+      <span>
+        <span class="profil-nom">Chef de service SMO</span>
+        <span class="profil-role">
+          SMO · Chef de service
+        </span>
+      </span>
+    </div>
+  </aside>
+
+  <div class="voile" id="voile"></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button class="bouton-menu" id="bouton-menu" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu">
+        <svg class="icone" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+
+      <div class="topbar-titre">
+        <span class="fil">Suivi</span>
+        <h1>Suivi trimestriel 2025</h1>
+      </div>
+
+      <div class="topbar-espace"></div>
+
+      
+        <span class="pilule-contexte">
+          <span class="point"></span>
+          Exercice 2025 · T4
+        </span>
+      
+
+      <details class="menu-utilisateur">
+        <summary aria-label="Menu de Chef de service SMO">
+          <span class="avatar" aria-hidden="true">SM</span>
+          <span class="resume-nom">Chef de service SMO</span>
+          <svg class="chevron-bas" width="14" height="14" aria-hidden="true"><use href="#i-chevron-bas"/></svg>
+        </summary>
+        <div class="panneau">
+          <div class="panneau-entete">
+            <strong>Chef de service SMO</strong>
+            <span>Chef de service · SMO</span>
+          </div>
+          <a href="/mot-de-passe/">
+            <svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg>
+            Changer mon mot de passe
+          </a>
+          <a href="/guide/">
+            <svg class="icone" aria-hidden="true"><use href="#i-livre"/></svg>
+            Guide utilisateur
+          </a>
+          <form method="post" action="/deconnexion/">
+            <input type="hidden" name="csrfmiddlewaretoken" value="ftuOfiRfkaDcyq4FME2zwsYkals9WWbmC8PrtnXDkE5u4ZkeaDLgN75ngc0RknbA">
+            <button type="submit">
+              <svg class="icone" aria-hidden="true"><use href="#i-deconnexion"/></svg>
+              Se déconnecter
+            </button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main class="contenu" id="contenu" tabindex="-1">
+      
+
+      
+<div class="entete-page">
+  <div>
+    <h2>Suivi SMO — T4 2025</h2>
+    <p class="sous-titre">
+      DGM · Météorologie Opérationnelle ·
+      saisie et correction des réalisations
+    </p>
+  </div>
+  <div class="actions-page">
+    <a href="/plan/?exercice=1&service=1" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg>
+      Voir le plan
+    </a>
+    <a href="/?exercice=1&trimestre=4" class="btn btn-outline-secondary">
+      <svg class="icone" aria-hidden="true"><use href="#i-retour"/></svg>
+      Tableau de bord
+    </a>
+  </div>
+</div>
+
+<form method="get" class="filtres" aria-label="Filtres du suivi">
+  <div class="champ-filtre">
+    <label for="exercice">Exercice</label>
+    <select name="exercice" id="exercice" class="form-select form-select-sm">
+      
+        <option value="1" selected>2025</option>
+      
+    </select>
+  </div>
+  <div class="champ-filtre">
+    <label for="trimestre">Trimestre</label>
+    <select name="trimestre" id="trimestre" class="form-select form-select-sm">
+      <option value="1" >T1</option><option value="2" >T2</option><option value="3" >T3</option><option value="4" selected>T4</option>
+    </select>
+  </div>
+  
+  <div class="champ-filtre actions-filtre">
+    <button class="btn btn-primary btn-sm" type="submit">Afficher</button>
+    
+  </div>
+</form>
+
+
+<form method="post" action="/suivi/enregistrer/" id="form-suivi">
+  <input type="hidden" name="csrfmiddlewaretoken" value="ftuOfiRfkaDcyq4FME2zwsYkals9WWbmC8PrtnXDkE5u4ZkeaDLgN75ngc0RknbA">
+  <input type="hidden" name="exercice" value="1">
+  <input type="hidden" name="trimestre" value="4">
+
+
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG1 · OS1.1
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A1.1.1</span> Acquisition et installation des stations automatiques synoptiques de surface
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--en_cours">En cours</span>
+
+
+      
+        <span class="statut statut--retard">En retard de 33 pts</span>
+      
+      <a href="/activites/48/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nombre des stations</strong>
+            <span class="meta">
+              I1.1.1.1 · nombre
+               · baseline 23
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">3,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,75</td>
+          <td class="texte-end num" data-label="Cumul avant T4">2,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_48"
+                     value="0.00"
+                     aria-label="Réalisé T4 pour Nombre des stations">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_48"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nombre des stations">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">2,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>67 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG1 · OS1.1
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A1.1.2</span> Installation d&#x27;un radar doppler band S
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--pas_commence">Pas commencé</span>
+
+
+      
+        <span class="statut statut--retard">En retard de 100 pts</span>
+      
+      <a href="/activites/49/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nombre de radars installés</strong>
+            <span class="meta">
+              I1.1.2.1 · nombre
+               · baseline 0
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">1,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,25</td>
+          <td class="texte-end num" data-label="Cumul avant T4">0,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_49"
+                     value=""
+                     aria-label="Réalisé T4 pour Nombre de radars installés">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_49"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nombre de radars installés">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">0,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>0 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG1 · OS1.1
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">123</span> jey
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--pas_commence">Pas commencé</span>
+
+
+      
+      <a href="/activites/57/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td colspan="8" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
+            Aucun indicateur : cette activité est non mesurable.
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG1 · OS1.2
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A1.2.1</span> Installation des 2 nouvelles stations GBON du projet SOFF/WMO
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--termine">Terminé</span>
+
+
+      
+      <a href="/activites/50/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nombre des stations</strong>
+            <span class="meta">
+              I1.2.1.1 · nombre
+               · baseline 23
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">1,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,25</td>
+          <td class="texte-end num" data-label="Cumul avant T4">1,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_50"
+                     value=""
+                     aria-label="Réalisé T4 pour Nombre des stations">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_50"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nombre des stations">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">1,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>100 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG1 · OS1.2
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A1.2.2</span> Upgrade des stations existantes de la DGM
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--annule">Annulé</span>
+
+
+      
+      <a href="/activites/51/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nombre des stations</strong>
+            <span class="meta">
+              I1.2.2.1 · nombre
+               · baseline 14
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">3,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,75</td>
+          <td class="texte-end num" data-label="Cumul avant T4">0,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_51"
+                     value=""
+                     aria-label="Réalisé T4 pour Nombre des stations">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_51"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nombre des stations">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">0,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>0 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG2 · OS2.1
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A2.1.1</span> Installations des stations aéronautiques du projet HYDROMET COI
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--en_cours">En cours</span>
+
+
+      
+        <span class="statut statut--retard">En retard de 50 pts</span>
+      
+      <a href="/activites/52/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nombre des stations</strong>
+            <span class="meta">
+              I2.1.1.1 · nombre
+               · baseline 0
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">2,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,50</td>
+          <td class="texte-end num" data-label="Cumul avant T4">1,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_52"
+                     value="0.00"
+                     aria-label="Réalisé T4 pour Nombre des stations">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_52"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nombre des stations">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">1,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>50 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="carte-activite">
+  <header class="carte-activite-entete">
+    <div>
+      <span class="fil-activite">
+        OG3 · OS2.3
+      </span>
+      <h3 class="titre-activite">
+        <span class="code">A2.3.1</span> Acquisition et installation de stations hydrologiques
+      </h3>
+    </div>
+    <div class="etiquettes">
+      
+  <span class="statut statut--termine">Terminé</span>
+
+
+      
+      <a href="/activites/53/?trimestre=4" class="btn btn-sm btn-outline-secondary">Détail</a>
+    </div>
+  </header>
+
+  <div class="table-scroll">
+    <table class="table table-suivi table-cartes">
+      <thead>
+        <tr>
+          <th>Indicateur</th>
+          <th class="texte-end">Cible annuelle</th>
+          <th class="texte-end">Cible T4</th>
+          <th class="texte-end">Cumul avant T4</th>
+          <th class="texte-end saisie">Saisie T4</th>
+          <th>Commentaire</th>
+          <th class="texte-end">Cumul à T4</th>
+          <th class="texte-end">Taux</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td class="indicateur-nom" data-label="Indicateur">
+            <strong>Nb de stations installées</strong>
+            <span class="meta">
+              I2.3.1.1 · nombre
+               · baseline 26
+            </span>
+          </td>
+          <td class="texte-end num" data-label="Cible annuelle">3,00</td>
+          <td class="texte-end num" data-label="Cible T4">0,75</td>
+          <td class="texte-end num" data-label="Cumul avant T4">3,00</td>
+          <td class="texte-end saisie" data-label="Saisie T4">
+            
+              <input type="number" step="0.01" min="0" inputmode="decimal"
+                     class="form-control form-control-sm text-end"
+                     name="valeur_53"
+                     value=""
+                     aria-label="Réalisé T4 pour Nb de stations installées">
+            
+          </td>
+          <td class="commentaire" data-label="Commentaire">
+            
+              <input type="text" class="form-control form-control-sm"
+                     name="commentaire_53"
+                     value=""
+                     maxlength="250" placeholder="Facultatif"
+                     aria-label="Commentaire pour Nb de stations installées">
+            
+          </td>
+          <td class="texte-end num fw-semibold" data-label="Cumul à T4">3,00</td>
+          <td class="texte-end num" data-label="Taux">
+            <strong>100 %</strong>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</article>
+
+
+
+  <div class="espace-barre" aria-hidden="true"></div>
+  <div class="barre-enregistrer" id="barre-enregistrer">
+    <p class="barre-note">
+      <span class="point-modif" aria-hidden="true"></span>
+      Les valeurs déjà saisies peuvent être corrigées jusqu'à la clôture annuelle.
+    </p>
+    <div class="barre-actions">
+      <button type="submit" class="btn btn-primary">
+        <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
+        Enregistrer le T4
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+  (function () {
+    var formulaire = document.getElementById("form-suivi");
+    var barre = document.getElementById("barre-enregistrer");
+    if (!formulaire || !barre) return;
+    formulaire.addEventListener("input", function () {
+      barre.classList.add("modifie");
+    });
+  })();
+</script>
+
+
+
+      <footer class="pied-page">
+        <span>PTA Météo Madagascar — plateforme de suivi du Plan de Travail Annuel</span>
+        <span>Exercice 2025</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+
+<script src="/static/vendor/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var sidebar = document.getElementById("sidebar");
+    var voile = document.getElementById("voile");
+    var bouton = document.getElementById("bouton-menu");
+
+    function fermerMenu() {
+      if (!sidebar || !voile || !bouton) return;
+      sidebar.classList.remove("ouvert");
+      voile.classList.remove("visible");
+      bouton.setAttribute("aria-expanded", "false");
+    }
+
+    if (sidebar && voile && bouton) {
+      bouton.addEventListener("click", function () {
+        var ouvert = sidebar.classList.toggle("ouvert");
+        voile.classList.toggle("visible", ouvert);
+        bouton.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      });
+      voile.addEventListener("click", fermerMenu);
+    }
+
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        if (!details.contains(event.target)) {
+          details.open = false;
+        }
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      fermerMenu();
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+        details.open = false;
+      });
+    });
+  })();
+</script>
+</body>
+</html>

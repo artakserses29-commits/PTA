@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Connexion — PTA Météo Madagascar{% endblock %}
+{% block content_public %}
+<div class="page-connexion">
+  <section class="connexion-presentation" aria-labelledby="titre-presentation">
+    <svg class="connexion-ciel" viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g class="connexion-isobares" fill="none" stroke="#ffffff" stroke-width="1">
+        <path d="M-140 140C20 70 170 190 340 135S660 40 1040 150" opacity=".14"/>
+        <path d="M-140 205C30 135 185 255 355 200S680 105 1040 215" opacity=".16"/>
+        <path d="M-140 270C40 200 200 320 375 265S700 170 1040 280" opacity=".18"/>
+        <path d="M-140 345C50 275 215 395 395 335S725 245 1040 350" opacity=".16"/>
+        <path d="M-140 435C65 365 235 485 425 420S755 330 1040 440" opacity=".14"/>
+        <path d="M-140 545C85 475 260 595 455 530S785 440 1040 550" opacity=".12"/>
+        <path d="M-140 900C80 820 250 940 470 870S780 790 1040 900" opacity=".13"/>
+        <path d="M-140 965C95 885 275 1005 500 935S800 855 1040 965" opacity=".11"/>
+      </g>
+      <g class="connexion-pression" fill="none" stroke="#f4c910" stroke-width="1">
+        <circle cx="752" cy="142" r="64" opacity=".26"/>
+        <circle cx="752" cy="142" r="112" opacity=".19"/>
+        <circle cx="752" cy="142" r="160" opacity=".13"/>
+        <circle cx="752" cy="142" r="3" fill="#f4c910" stroke="none" opacity=".55"/>
+      </g>
+      <g stroke="#ffffff" stroke-width="1" opacity=".22">
+        <path d="M108 712h12M114 706v12"/>
+        <path d="M604 842h10M609 837v10"/>
+      </g>
+    </svg>
+
+    <div class="connexion-haut">
+      <div class="connexion-logo">
+        <img src="{% static 'img/logo-meteo-blanc.png' %}" alt="Météo Madagascar">
+      </div>
+    </div>
+
+    <div class="connexion-texte">
+      <p class="connexion-surtitre">Direction Générale de la Météorologie</p>
+      <h1 id="titre-presentation">Plan de Travail Annuel</h1>
+      <p class="accroche">
+        Chaque service saisit son plan et ses réalisations trimestrielles. La direction
+        consulte la synthèse consolidée de l'exercice en cours.
+      </p>
+    </div>
+
+    <footer class="connexion-pied">
+      <div class="connexion-pied-institution">
+        <span>Ministère des Transports et de la Météorologie</span>
+      </div>
+      <span class="connexion-pied-lieu">Antananarivo · Madagascar</span>
+    </footer>
+  </section>
+
+  <section class="connexion-formulaire" aria-labelledby="titre-connexion">
+    <div class="connexion-carte">
+      <div class="connexion-carte-entete">
+        <p class="connexion-etiquette"><span class="connexion-etiquette-point" aria-hidden="true"></span>Espace agents</p>
+      </div>
+
+      <h2 id="titre-connexion">Connexion</h2>
+      <p class="sous-titre">Accédez à l'espace de votre service.</p>
+
+      {% if form.errors %}
+        <div class="connexion-erreur" role="alert">
+          <svg class="connexion-erreur-icone" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+            <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>
+          </svg>
+          <span class="connexion-erreur-texte">
+            <strong>Connexion impossible</strong>
+            <span>Identifiant ou mot de passe incorrect. Vérifiez votre saisie puis réessayez.</span>
+          </span>
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="champ">
+          <label class="form-label" for="id_username">Identifiant</label>
+          <div class="champ-saisie">
+            <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" name="username" id="id_username" class="form-control"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username"
+                   placeholder="Votre identifiant" autofocus required>
+          </div>
+        </div>
+        <div class="champ">
+          <label class="form-label" for="id_password">Mot de passe</label>
+          <div class="champ-saisie">
+            <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l2 2M18 5l2 2"/></svg>
+            <input type="password" name="password" id="id_password" class="form-control"
+                   autocomplete="current-password" placeholder="Votre mot de passe" required>
+          </div>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">
+          <span>Se connecter</span>
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" width="17" height="17"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

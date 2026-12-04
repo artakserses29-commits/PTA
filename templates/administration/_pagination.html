@@ -1,0 +1,22 @@
+{% if page.has_other_pages %}
+<nav class="pagination-admin" aria-label="Pagination">
+  <span class="pagination-info">
+    Page {{ page.number }} sur {{ page.paginator.num_pages }} · {{ page.paginator.count }} entrée{{ page.paginator.count|pluralize:"s" }}
+  </span>
+  <div class="pagination-liens">
+    {% if page.has_previous %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}" aria-label="Page précédente">Précédent</a>
+    {% endif %}
+    {% for numero in page.paginator.page_range %}
+      {% if numero == page.number %}
+        <span class="actif" aria-current="page">{{ numero }}</span>
+      {% elif numero >= page.number|add:"-2" and numero <= page.number|add:"2" %}
+        <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ numero }}">{{ numero }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page.has_next %}
+      <a href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}" aria-label="Page suivante">Suivant</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
