@@ -1,8 +1,9 @@
 """Lecture, validation et application du canevas Excel officiel.
 
 Le parseur accepte le canevas d'un service : une feuille, une année, les
-colonnes A à P du modèle officiel. Les colonnes techniques Q à T, ajoutées
-par l'export, permettent un réimport sans duplication.
+colonnes A à P du modèle officiel. Les colonnes techniques Q à S, ajoutées
+par l'export, permettent un réimport sans duplication ; l'ancienne colonne T
+(code indicateur) reste acceptée.
 """
 
 from __future__ import annotations
@@ -38,8 +39,7 @@ COL_AUTRES = 15
 COL_IMPACT = 16
 COL_CODE_OG = 17
 COL_CODE_OS = 18
-COL_CODE_ACTIVITE = 19
-COL_CODE_INDICATEUR = 20
+COL_ANCIEN_CODE_INDICATEUR = 20
 
 
 class ImportErreur(Exception):
@@ -53,7 +53,6 @@ class LigneImport:
     og_libelle: str
     os_code: str
     os_libelle: str
-    activite_code: str
     activite_libelle: str
     entites: str = ""
     impact: str = ""
@@ -93,7 +92,7 @@ class ParseResult:
         for ligne in self.lignes:
             og[ligne.og_code] = ligne.og_libelle
             os[(ligne.og_code, ligne.os_code)] = ligne.os_libelle
-            activites[(ligne.og_code, ligne.os_code, ligne.activite_code)] = ligne.activite_libelle
+            activites[(ligne.og_code, ligne.os_code, ligne.activite_libelle)] = ligne.activite_libelle
             if ligne.indicateur_code:
                 indicateurs += 1
         apercu = []
@@ -103,7 +102,7 @@ class ParseResult:
                     "ligne": ligne.ligne_excel,
                     "og": f"{ligne.og_code} — {ligne.og_libelle}",
                     "os": f"{ligne.os_code} — {ligne.os_libelle}",
-                    "activite": f"{ligne.activite_code} — {ligne.activite_libelle}",
+                    "activite": ligne.activite_libelle,
                     "indicateur": (
                         f"{ligne.indicateur_code} — {ligne.indicateur_libelle}"
                         if ligne.indicateur_code
@@ -312,12 +311,11 @@ def parse_canevas(source):
     carte = _carte_fusions(ws)
     entetes_techniques = {
         normaliser(_cellule(ws, carte, entete, colonne)): colonne
-        for colonne in range(COL_CODE_OG, COL_CODE_INDICATEUR + 1)
+        for colonne in range(COL_CODE_OG, COL_ANCIEN_CODE_INDICATEUR + 1)
     }
     colonnes_techniques = {
         "og": entetes_techniques.get("CODE OG"),
         "os": entetes_techniques.get("CODE OS"),
-        "activite": entetes_techniques.get("CODE ACTIVITE"),
         "indicateur": entetes_techniques.get("CODE INDICATEUR"),
     }
     if any(colonnes_techniques.values()):
@@ -353,10 +351,9 @@ def parse_canevas(source):
     compteur_og = 0
     compteurs_os = defaultdict(int)
     compteurs_activite = defaultdict(int)
-    compteurs_indicateur = defaultdict(int)
     codes_og = set()
     codes_os = set()
-    codes_activite = set()
+    libelles_activite = set()
     codes_indicateur = set()
 
     for ligne in range(ligne_depart, ws.max_row + 1):
@@ -373,7 +370,6 @@ def parse_canevas(source):
 
         code_og_tech = texte(_cellule(ws, carte, ligne, colonnes_techniques["og"])) if colonnes_techniques["og"] else ""
         code_os_tech = texte(_cellule(ws, carte, ligne, colonnes_techniques["os"])) if colonnes_techniques["os"] else ""
-        code_act_tech = texte(_cellule(ws, carte, ligne, colonnes_techniques["activite"])) if colonnes_techniques["activite"] else ""
         code_ind_tech = texte(_cellule(ws, carte, ligne, colonnes_techniques["indicateur"])) if colonnes_techniques["indicateur"] else ""
 
         if og_libelle:
@@ -411,12 +407,16 @@ def parse_canevas(source):
         nouvelle_activite = False
         if activite_libelle:
             compteurs_activite[dernier_os_code] += 1
-            suffixe_os = dernier_os_code[2:] if dernier_os_code.startswith("OS") else dernier_os_code
-            code_activite = code_act_tech or f"A{suffixe_os}.{compteurs_activite[dernier_os_code]}"
-            if (dernier_og_code, dernier_os_code, code_activite) in codes_activite:
-                resultat.erreurs.append(f"Ligne {ligne} : code d'activité en doublon ({code_activite}).")
-            codes_activite.add((dernier_og_code, dernier_os_code, code_activite))
-            compteurs_indicateur[code_activite] = 0
+            cle_libelle = (
+                dernier_og_code,
+                dernier_os_code,
+                normaliser(activite_libelle),
+            )
+            if cle_libelle in libelles_activite:
+                resultat.erreurs.append(
+                    f"Ligne {ligne} : libellé d'activité en doublon ({activite_libelle})."
+                )
+            libelles_activite.add(cle_libelle)
             nouvelle_activite = True
             entites = texte(_cellule(ws, carte, ligne, COL_ENTITES))
             impact = texte(_cellule(ws, carte, ligne, COL_IMPACT))
@@ -445,8 +445,9 @@ def parse_canevas(source):
                 else:
                     autres = montant
             derniere_activite = {
-                "code": code_activite,
                 "libelle": activite_libelle,
+                "indice": compteurs_activite[dernier_os_code],
+                "compteur_indicateur": 0,
                 "entites": entites,
                 "impact": impact,
                 "budget_montant": budget_montant,
@@ -468,16 +469,16 @@ def parse_canevas(source):
         cible_annuelle = None
         cible_t1 = cible_t2 = cible_t3 = cible_t4 = None
         if indicateur_libelle:
-            compteurs_indicateur[activite["code"]] += 1
-            suffixe_activite = activite["code"][1:] if activite["code"].startswith("A") else activite["code"]
+            activite["compteur_indicateur"] += 1
+            suffixe_os = dernier_os_code[2:] if dernier_os_code.startswith("OS") else dernier_os_code
             code_indicateur = (
                 code_ind_tech
-                or f"I{suffixe_activite}.{compteurs_indicateur[activite['code']]}"
+                or f"I{suffixe_os}.{activite['indice']}.{activite['compteur_indicateur']}"
             )
             cle_indicateur_parse = (
                 dernier_og_code,
                 dernier_os_code,
-                activite["code"],
+                normaliser(activite["libelle"]),
                 code_indicateur,
             )
             if cle_indicateur_parse in codes_indicateur:
@@ -533,7 +534,6 @@ def parse_canevas(source):
                 og_libelle=dernier_og_libelle,
                 os_code=dernier_os_code,
                 os_libelle=dernier_os_libelle,
-                activite_code=activite["code"],
                 activite_libelle=activite["libelle"],
                 entites=activite["entites"],
                 impact=activite["impact"],
@@ -556,17 +556,12 @@ def parse_canevas(source):
 
     if not resultat.lignes:
         resultat.erreurs.append("Aucune activité exploitable n'a été trouvée dans le canevas.")
-    if resultat.codes_techniques_presents:
-        activites_sans_code = [
-            ligne.ligne_excel
-            for ligne in resultat.lignes
-            if ligne.nouvelle_activite and not ligne.activite_code
-        ]
-        if activites_sans_code:
-            resultat.avertissements.append(
-                "Certaines lignes n'ont pas de code d'activité technique ; la mise à jour peut créer des doublons."
-            )
     return resultat
+
+
+def _entier_depuis_texte(valeur):
+    trouve = re.search(r"\d+", texte(valeur))
+    return int(trouve.group()) if trouve else 0
 
 
 def appliquer(resultat, service, exercice, mode, utilisateur=None):
@@ -641,19 +636,22 @@ def appliquer(resultat, service, exercice, mode, utilisateur=None):
                 compteurs["objectifs_specifiques_crees" if cree else "objectifs_specifiques_mis_a_jour"] += 1
             objectif_specifique = caches_os[cle_os]
 
-            cle_activite = (ligne.og_code, ligne.os_code, ligne.activite_code)
+            cle_activite = (ligne.og_code, ligne.os_code, ligne.activite_libelle)
             if cle_activite not in caches_activite:
                 ordre_activite[(ligne.og_code, ligne.os_code)] += 1
                 activite, cree = Activite.objects.update_or_create(
                     objectif_specifique=objectif_specifique,
-                    code=ligne.activite_code,
+                    libelle=ligne.activite_libelle,
                     defaults={
-                        "libelle": ligne.activite_libelle,
                         "entites_impliquees": ligne.entites,
                         "impact_socio_economique": ligne.impact,
                         "ordre": ordre_activite[(ligne.og_code, ligne.os_code)],
                     },
                 )
+                if cree and ligne.indicateur_code:
+                    activite.baseline = _entier_depuis_texte(ligne.baseline)
+                    activite.cible_annuelle = int(ligne.cible_annuelle or 0)
+                    activite.save(update_fields=["baseline", "cible_annuelle"])
                 caches_activite[cle_activite] = activite
                 compteurs["activites_creees" if cree else "activites_mises_a_jour"] += 1
             activite = caches_activite[cle_activite]
@@ -680,7 +678,7 @@ def appliquer(resultat, service, exercice, mode, utilisateur=None):
                     compteurs["budgets_enregistres"] += 1
 
             if ligne.indicateur_code:
-                cle_indicateur = (ligne.og_code, ligne.os_code, ligne.activite_code)
+                cle_indicateur = (ligne.og_code, ligne.os_code, ligne.activite_libelle)
                 ordre_indicateur[cle_indicateur] += 1
                 _, cree = Indicateur.objects.update_or_create(
                     activite=activite,

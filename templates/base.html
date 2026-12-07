@@ -146,18 +146,10 @@
       </button>
 
       <div class="topbar-titre">
-        <span class="fil">{% block fil %}Pilotage{% endblock %}</span>
         <h1>{% block titre_page %}Tableau de bord{% endblock %}</h1>
       </div>
 
       <div class="topbar-espace"></div>
-
-      {% if exercice %}
-        <span class="pilule-contexte">
-          <span class="point"></span>
-          Exercice {{ exercice.annee }}{% if trimestre %} · T{{ trimestre }}{% endif %}
-        </span>
-      {% endif %}
 
       <details class="menu-utilisateur">
         <summary aria-label="Menu de {{ user.nom_complet|default:user.username }}">
@@ -288,6 +280,58 @@
       });
     });
 
+    /* Menus d'action placés dans un conteneur défilant (tableaux) : le
+       panneau passe en position fixe pour rester visible au-dessus des
+       bordures, puis revient à sa place à la fermeture. */
+    function placerMenuFlottant(menu) {
+      var panneau = menu.querySelector(".menu-panneau");
+      var resume = menu.querySelector("summary");
+      if (!panneau || !resume) return;
+      panneau.classList.add("menu-panneau--flottant");
+      panneau.style.top = "0px";
+      panneau.style.left = "0px";
+      var marge = 8;
+      var rect = resume.getBoundingClientRect();
+      var largeur = panneau.offsetWidth;
+      var hauteur = panneau.offsetHeight;
+      var gauche = Math.min(Math.max(marge, rect.right - largeur), window.innerWidth - largeur - marge);
+      var haut = rect.bottom + 4;
+      if (haut + hauteur > window.innerHeight - marge) {
+        haut = Math.max(marge, rect.top - hauteur - 4);
+      }
+      panneau.style.left = Math.max(marge, gauche) + "px";
+      panneau.style.top = haut + "px";
+    }
+
+    function libererMenuFlottant(menu) {
+      var panneau = menu.querySelector(".menu-panneau");
+      if (!panneau) return;
+      panneau.classList.remove("menu-panneau--flottant");
+      panneau.style.top = "";
+      panneau.style.left = "";
+    }
+
+    function replacerMenusFlottants() {
+      document.querySelectorAll("details.menu-flottant[open]").forEach(function (menu) {
+        placerMenuFlottant(menu);
+      });
+    }
+
+    document.querySelectorAll("details.menu").forEach(function (menu) {
+      if (!menu.closest(".table-scroll")) return;
+      menu.classList.add("menu-flottant");
+      menu.addEventListener("toggle", function () {
+        if (menu.open) {
+          placerMenuFlottant(menu);
+        } else {
+          libererMenuFlottant(menu);
+        }
+      });
+    });
+
+    window.addEventListener("scroll", replacerMenusFlottants, true);
+    window.addEventListener("resize", replacerMenusFlottants);
+
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
       /* Échap est géré nativement par le dialogue ; on laisse le menu
@@ -301,8 +345,7 @@
     });
 
     /* Filtres : changer une liste (exercice, trimestre, service…) recharge
-       immédiatement les données, sans clic sur « Filtrer ». Le bouton reste
-       présent comme secours lorsque JavaScript est désactivé. */
+       immédiatement les données ; Entrée valide le champ de recherche. */
     document.querySelectorAll("form.filtres").forEach(function (formulaire) {
       formulaire.querySelectorAll("select, input[type='checkbox']").forEach(function (champ) {
         champ.addEventListener("change", function () {
@@ -312,6 +355,15 @@
             formulaire.submit();
           }
         });
+      });
+      formulaire.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" || event.target.type !== "search") return;
+        event.preventDefault();
+        if (typeof formulaire.requestSubmit === "function") {
+          formulaire.requestSubmit();
+        } else {
+          formulaire.submit();
+        }
       });
     });
 

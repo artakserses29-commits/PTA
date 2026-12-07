@@ -28,11 +28,13 @@ PLAN_SMO = [
                 "libelle": "Renforcer les systèmes de surveillance hydrométéorologiques et d'alerte précoce",
                 "activites": [
                     {
-                        "code": "A1.1.1",
                         "libelle": "Acquisition et installation des stations automatiques synoptiques de surface",
                         "entites": "BM/DGM",
                         "impact": "Informations climatiques disponibles comme outils d'aide à la décision",
                         "statut": Activite.Statut.EN_COURS,
+                        "trimestre": 3,
+                        "baseline": 23,
+                        "cible_annuelle": 3,
                         "indicateur": {
                             "code": "I1.1.1.1",
                             "libelle": "Nombre des stations",
@@ -49,11 +51,13 @@ PLAN_SMO = [
                         "realisations": {1: Decimal("1"), 2: Decimal("0"), 3: Decimal("1"), 4: Decimal("0")},
                     },
                     {
-                        "code": "A1.1.2",
                         "libelle": "Installation d'un radar doppler band S",
                         "entites": "DGM",
                         "impact": "Réduction de la vulnérabilité socio-économique face à la variabilité du climat",
-                        "statut": Activite.Statut.PAS_COMMENCE,
+                        "statut": Activite.Statut.EN_COURS,
+                        "trimestre": 4,
+                        "baseline": 0,
+                        "cible_annuelle": 1,
                         "indicateur": {
                             "code": "I1.1.2.1",
                             "libelle": "Nombre de radars installés",
@@ -76,11 +80,13 @@ PLAN_SMO = [
                 "libelle": "Conformiser le réseau d'observation aux exigences GBON",
                 "activites": [
                     {
-                        "code": "A1.2.1",
                         "libelle": "Installation des 2 nouvelles stations GBON du projet SOFF/WMO",
                         "entites": "SOFF/DGM",
                         "impact": "Modèles de prévisions améliorés",
                         "statut": Activite.Statut.TERMINE,
+                        "trimestre": 1,
+                        "baseline": 23,
+                        "cible_annuelle": 1,
                         "indicateur": {
                             "code": "I1.2.1.1",
                             "libelle": "Nombre des stations",
@@ -97,11 +103,12 @@ PLAN_SMO = [
                         "realisations": {1: Decimal("1")},
                     },
                     {
-                        "code": "A1.2.2",
                         "libelle": "Upgrade des stations existantes de la DGM",
                         "entites": "DGM",
                         "impact": "Protection des biens et services et de la vie humaine",
                         "statut": Activite.Statut.ANNULE,
+                        "baseline": 14,
+                        "cible_annuelle": 3,
                         "indicateur": {
                             "code": "I1.2.2.1",
                             "libelle": "Nombre des stations",
@@ -130,11 +137,13 @@ PLAN_SMO = [
                 "libelle": "Acquérir des stations automatiques pour la certification des stations aéronautiques",
                 "activites": [
                     {
-                        "code": "A2.1.1",
                         "libelle": "Installations des stations aéronautiques du projet HYDROMET COI",
                         "entites": "HYDROMET/DGM",
                         "impact": "Données météorologiques disponibles pour les activités de production",
                         "statut": Activite.Statut.EN_COURS,
+                        "trimestre": 4,
+                        "baseline": 0,
+                        "cible_annuelle": 2,
                         "indicateur": {
                             "code": "I2.1.1.1",
                             "libelle": "Nombre des stations",
@@ -163,11 +172,13 @@ PLAN_SMO = [
                 "libelle": "Renforcer le SAP de Bestiboka, Atsimo-Antsinanana, Vatovavy, Fitovinany, Fiherenana et Morondava",
                 "activites": [
                     {
-                        "code": "A2.3.1",
                         "libelle": "Acquisition et installation de stations hydrologiques",
                         "entites": "BM/DGM",
                         "impact": "Réduction des risques face aux inondations",
                         "statut": Activite.Statut.TERMINE,
+                        "trimestre": 3,
+                        "baseline": 26,
+                        "cible_annuelle": 3,
                         "indicateur": {
                             "code": "I2.3.1.1",
                             "libelle": "Nb de stations installées",
@@ -200,11 +211,13 @@ PLAN_SCM = [
                 "libelle": "Améliorer la base de données climatologiques",
                 "activites": [
                     {
-                        "code": "A1.1.1",
                         "libelle": "Numérisation des archives climatologiques",
                         "entites": "SCM/DGM",
                         "impact": "Meilleure disponibilité des séries climatiques",
                         "statut": Activite.Statut.EN_COURS,
+                        "trimestre": 4,
+                        "baseline": 0,
+                        "cible_annuelle": 1000,
                         "indicateur": {
                             "code": "I1.1.1.1",
                             "libelle": "Nombre de documents numérisés",
@@ -221,11 +234,13 @@ PLAN_SCM = [
                         "realisations": {1: Decimal("150"), 2: Decimal("150"), 3: Decimal("100")},
                     },
                     {
-                        "code": "A1.1.2",
                         "libelle": "Contrôle qualité des données climatologiques",
                         "entites": "SCM/DGM",
                         "impact": "Fiabilité accrue des données diffusées",
                         "statut": Activite.Statut.TERMINE,
+                        "trimestre": 2,
+                        "baseline": 20,
+                        "cible_annuelle": 40,
                         "indicateur": {
                             "code": "I1.1.2.1",
                             "libelle": "Nombre de stations contrôlées",
@@ -254,11 +269,13 @@ PLAN_SCM = [
                 "libelle": "Produire et diffuser des bulletins climatiques",
                 "activites": [
                     {
-                        "code": "A2.1.1",
                         "libelle": "Publication du bulletin climatique mensuel",
                         "entites": "SCM/DGM",
                         "impact": "Aide à la décision pour les secteurs sensibles au climat",
                         "statut": Activite.Statut.EN_COURS,
+                        "trimestre": 4,
+                        "baseline": 0,
+                        "cible_annuelle": 12,
                         "indicateur": {
                             "code": "I2.1.1.1",
                             "libelle": "Nombre de bulletins publiés",
@@ -376,11 +393,13 @@ class Command(BaseCommand):
                 for ordre_activite, donnees_activite in enumerate(donnees_os["activites"], start=1):
                     activite = Activite.objects.create(
                         objectif_specifique=objectif_specifique,
-                        code=donnees_activite["code"],
                         libelle=donnees_activite["libelle"],
                         entites_impliquees=donnees_activite.get("entites", ""),
                         impact_socio_economique=donnees_activite.get("impact", ""),
-                        statut=donnees_activite.get("statut", Activite.Statut.PAS_COMMENCE),
+                        statut=donnees_activite.get("statut", Activite.Statut.EN_COURS),
+                        trimestre=donnees_activite.get("trimestre"),
+                        baseline=donnees_activite.get("baseline", 0),
+                        cible_annuelle=donnees_activite.get("cible_annuelle", 0),
                         ordre=ordre_activite,
                     )
                     donnees_indicateur = donnees_activite["indicateur"]

@@ -2,15 +2,11 @@
 {% load humanize l10n %}
 {% block title %}Suivi trimestriel — PTA {{ exercice.annee }}{% endblock %}
 {% block fil %}Suivi{% endblock %}
-{% block titre_page %}Suivi trimestriel {{ exercice.annee }}{% endblock %}
+{% block titre_page %}Suivi{% endblock %}
 {% block content %}
 <div class="entete-page">
   <div>
-    <h2>Suivi {{ service.code }} — T{{ trimestre }} {{ exercice.annee }}</h2>
-    <p class="sous-titre">
-      {{ service.direction.code }} · {{ service.nom }} ·
-      {% if exercice.est_cloture %}exercice clôturé, lecture seule{% elif peut_saisir %}saisie et correction des réalisations{% else %}consultation{% endif %}
-    </p>
+    <h2>{{ service.nom }}</h2>
   </div>
   <div class="actions-page">
     <a href="{% url 'plan' %}?exercice={{ exercice.pk }}&service={{ service.pk }}" class="btn btn-outline-secondary">
@@ -48,7 +44,6 @@
   </div>
   {% endif %}
   <div class="champ-filtre actions-filtre">
-    <button class="btn btn-primary btn-sm" type="submit">Afficher le suivi</button>
     <a href="{% url 'suivi' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
     {% if activite_filtree %}
       <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&trimestre={{ trimestre }}&service={{ service.pk }}" class="btn btn-outline-secondary btn-sm">Toutes les activités</a>
@@ -57,11 +52,6 @@
 </form>
 
 {% if lignes %}
-<p class="note-registre">
-  Les cibles T1 à T4 sont des incréments trimestriels. Lorsque les quatre colonnes
-  restent vides, la cible annuelle est répartie à 25 % par trimestre. Les valeurs
-  peuvent être corrigées jusqu'à la clôture de l'exercice.
-</p>
 {% if peut_saisir %}
 <form method="post" action="{% url 'suivi_enregistrer' %}" id="form-suivi" data-confirm="Enregistrer les réalisations du T{{ trimestre }} ?">
   {% csrf_token %}
@@ -78,15 +68,11 @@
       <span class="fil-activite">
         {{ ligne.activite.objectif_specifique.objectif_global.code }} · {{ ligne.activite.objectif_specifique.code }}
       </span>
-      <h3 class="titre-activite">
-        <span class="code">{{ ligne.activite.code }}</span> {{ ligne.activite.libelle }}
-      </h3>
+      <h3 class="titre-activite">{{ ligne.activite.libelle }}</h3>
     </div>
     <div class="etiquettes">
       {% include "includes/statut.html" with statut=ligne.activite.statut libelle=ligne.activite.get_statut_display %}
-      {% if ligne.mesure.en_retard %}
-        <span class="statut statut--retard">En retard de {{ ligne.mesure.ecart|floatformat:0 }} pts</span>
-      {% endif %}
+      {% if ligne.activite.trimestre %}<span class="statut-texte">Prévision T{{ ligne.activite.trimestre }}</span>{% endif %}
       <a href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}" class="btn btn-sm btn-outline-secondary">Détail</a>
     </div>
   </header>

@@ -11,7 +11,7 @@ from accounts.models import User
 from organisation.models import Direction, Service
 from pta.models import Activite, Exercice, Indicateur, ObjectifGlobal
 
-from .excel_export import exporter_service
+from .excel_export import exporter_consolide, exporter_service
 from .models import ImportBatch
 from .services import ImportErreur, appliquer, parse_canevas, resoudre_service
 
@@ -96,7 +96,7 @@ class ImportCanevasTests(TestCase):
         premiere = resultat.lignes[0]
         self.assertEqual(premiere.og_code, "OG1")
         self.assertEqual(premiere.os_code, "OS1.1")
-        self.assertEqual(premiere.activite_code, "A1.1.1")
+        self.assertEqual(premiere.activite_libelle, "Activité 1")
         self.assertEqual(premiere.indicateur_code, "I1.1.1.1")
         self.assertEqual(premiere.budget_montant, Decimal("737100"))
         self.assertEqual(premiere.budget_devise, "USD")
@@ -112,6 +112,25 @@ class ImportCanevasTests(TestCase):
         self.assertEqual(compteurs["budgets_enregistres"], 2)
         self.assertEqual(ObjectifGlobal.objects.count(), 1)
         self.assertEqual(Activite.objects.count(), 2)
+
+    def test_activite_reprend_baseline_et_cible_du_premier_indicateur(self):
+        resultat = parse_canevas(construire_canevas())
+        appliquer(resultat, self.service, self.exercice, "creation")
+        activite = Activite.objects.get(libelle="Activité 1")
+        self.assertEqual(activite.baseline, 23)
+        self.assertEqual(activite.cible_annuelle, 3)
+
+    def test_export_suivi_et_synthese_sans_retard(self):
+        resultat = parse_canevas(construire_canevas())
+        appliquer(resultat, self.service, self.exercice, "creation")
+
+        classeur = exporter_service(self.service, self.exercice)
+        entetes_suivi = [cellule.value for cellule in classeur["Suivi"][3]]
+        self.assertNotIn("En retard", entetes_suivi)
+
+        consolide = exporter_consolide(self.exercice, [self.service])
+        entetes_synthese = [cellule.value for cellule in consolide["Synthèse"][3]]
+        self.assertNotIn("En retard", entetes_synthese)
 
     def test_cibles_vides_donnent_25_pourcent(self):
         resultat = parse_canevas(construire_canevas())

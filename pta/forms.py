@@ -81,17 +81,24 @@ class ActiviteForm(BootstrapFormMixin, forms.ModelForm):
         model = Activite
         fields = [
             "objectif_specifique",
-            "code",
             "libelle",
             "description",
             "entites_impliquees",
             "impact_socio_economique",
             "statut",
+            "trimestre",
+            "baseline",
+            "cible_annuelle",
             "ordre",
         ]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
             "impact_socio_economique": forms.Textarea(attrs={"rows": 2}),
+        }
+        help_texts = {
+            "trimestre": "Prévision d'achèvement, indépendante du statut de l'activité.",
+            "baseline": "Situation de départ de l'activité.",
+            "cible_annuelle": "Cible prévisionnelle de l'activité pour l'année.",
         }
 
     def __init__(self, *args, user=None, exercice=None, **kwargs):
@@ -116,11 +123,13 @@ class ActiviteForm(BootstrapFormMixin, forms.ModelForm):
             libelle_objectif_specifique
         )
 
-    def clean_code(self):
-        code = (self.cleaned_data.get("code") or "").strip()
-        if not code:
-            raise forms.ValidationError("Le code est obligatoire.")
-        return code
+    def clean(self):
+        cleaned = super().clean()
+        for nom in ("baseline", "cible_annuelle"):
+            valeur = cleaned.get(nom)
+            if valeur is not None and valeur < 0:
+                self.add_error(nom, "La valeur ne peut pas être négative.")
+        return cleaned
 
 
 class IndicateurForm(BootstrapFormMixin, forms.ModelForm):

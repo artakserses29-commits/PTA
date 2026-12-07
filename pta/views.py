@@ -13,6 +13,7 @@ from core.audit import journaliser
 from core.filtres import (
     memoriser_filtres,
     oublier_filtres,
+    valeur_filtre,
     valeur_session_filtre,
 )
 from organisation.models import Service
@@ -96,16 +97,28 @@ def plan(request):
         messages.warning(request, "Aucun service actif n'est disponible.")
         return render(request, "dashboard/sans_exercice.html")
 
+    trimestre = _entier(valeur_filtre(request, "trimestre"))
+    if trimestre not in (1, 2, 3, 4):
+        trimestre = None
+
+    activites_qs = Activite.objects.select_related("budget")
+    objectifs_qs = ObjectifGlobal.objects.filter(exercice=exercice, service=service)
+    objectifs_specifiques_qs = ObjectifSpecifique.objects.all()
+    if trimestre is not None:
+        activites_qs = activites_qs.filter(trimestre=trimestre)
+        objectifs_qs = objectifs_qs.filter(
+            objectifs_specifiques__activites__trimestre=trimestre
+        ).distinct()
+        objectifs_specifiques_qs = objectifs_specifiques_qs.filter(
+            activites__trimestre=trimestre
+        ).distinct()
+
     objectifs = (
-        ObjectifGlobal.objects.filter(exercice=exercice, service=service)
-        .prefetch_related(
+        objectifs_qs.prefetch_related(
             Prefetch(
                 "objectifs_specifiques",
-                queryset=ObjectifSpecifique.objects.prefetch_related(
-                    Prefetch(
-                        "activites",
-                        queryset=Activite.objects.select_related("budget").prefetch_related("indicateurs"),
-                    )
+                queryset=objectifs_specifiques_qs.prefetch_related(
+                    Prefetch("activites", queryset=activites_qs)
                 ),
             )
         )
@@ -125,24 +138,17 @@ def plan(request):
             for activite in objectif_specifique.activites.all()
         ]
         budgets = defaultdict(lambda: Decimal("0"))
-        statuts = {code: 0 for code, _ in Activite.Statut.choices}
         for activite in activites:
             budget = getattr(activite, "budget", None)
             if budget and budget.montant_estime is not None:
                 budgets[budget.devise or "—"] += budget.montant_estime
                 plan_budgets[budget.devise or "—"] += budget.montant_estime
-            statuts[activite.statut] += 1
             plan_statuts[activite.statut] += 1
         objectif.nb_os = len(objectifs_specifiques)
         objectif.nb_activites = len(activites)
         objectif.budgets = [
             {"devise": devise, "montant": montant}
             for devise, montant in sorted(budgets.items())
-        ]
-        objectif.statuts = [
-            {"code": code, "libelle": libelle, "nombre": statuts[code]}
-            for code, libelle in Activite.Statut.choices
-            if statuts[code]
         ]
         plan_total_os += objectif.nb_os
         plan_total_activites += objectif.nb_activites
@@ -153,6 +159,8 @@ def plan(request):
         "service": service,
         "services": Service.objects.filter(actif=True).select_related("direction").order_by("code"),
         "objectifs": objectifs,
+        "trimestre": trimestre,
+        "trimestres": range(1, 5),
         "peut_modifier": request.user.est_chef_service and not exercice.est_cloture,
         "est_chef": request.user.est_chef_service,
         "plan_total_os": plan_total_os,
@@ -351,7 +359,7 @@ def activite_create(request):
     if form.is_valid():
         activite = form.save()
         Budget.objects.get_or_create(activite=activite)
-        journaliser(request, "creation", "activite", activite.pk, apres={"code": activite.code})
+        journaliser(request, "creation", "activite", activite.pk, apres={"libelle": activite.libelle})
         messages.success(request, "Activité créée.")
         return redirect("plan")
     return render(
@@ -499,7 +507,7 @@ def budget_update(request, pk):
         "pta/form.html",
         {
             "form": form,
-            "titre": "Budget prévisionnel",
+            "titre": "Budget estimatif",
             "sous_titre": str(activite),
             "note": "Le budget estimatif est conservé dans sa devise. Les financements État, PTF et Autres sont exprimés en Ariary.",
         },

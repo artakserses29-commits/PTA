@@ -36,7 +36,7 @@ class PermissionsPlanTests(TestCase):
             objectif_global=cls.og_smo, code="OS1.1", libelle="OS SMO"
         )
         cls.activite_smo = Activite.objects.create(
-            objectif_specifique=cls.os_smo, code="A1.1.1", libelle="Activité SMO"
+            objectif_specifique=cls.os_smo, libelle="Activité SMO", trimestre=3
         )
         cls.indicateur_smo = Indicateur.objects.create(
             activite=cls.activite_smo,
@@ -51,7 +51,7 @@ class PermissionsPlanTests(TestCase):
             objectif_global=cls.og_scm, code="OS1.1", libelle="OS SCM"
         )
         cls.activite_scm = Activite.objects.create(
-            objectif_specifique=cls.os_scm, code="A1.1.1", libelle="Activité SCM"
+            objectif_specifique=cls.os_scm, libelle="Activité SCM"
         )
 
     def test_chef_ne_voit_que_son_service_dans_le_plan(self):
@@ -166,3 +166,70 @@ class PermissionsPlanTests(TestCase):
                 exercice=self.exercice, service=self.smo, code="OG3"
             ).exists()
         )
+
+    def test_chef_cree_une_activite_avec_prevision_et_cibles(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("activite_create"),
+            {
+                "objectif_specifique": self.os_smo.pk,
+                "libelle": "Nouvelle activité",
+                "description": "",
+                "entites_impliquees": "DGM",
+                "impact_socio_economique": "",
+                "statut": Activite.Statut.EN_COURS,
+                "trimestre": "4",
+                "baseline": "12",
+                "cible_annuelle": "30",
+                "ordre": "",
+            },
+        )
+        self.assertRedirects(response, reverse("plan"))
+        activite = Activite.objects.get(libelle="Nouvelle activité")
+        self.assertEqual(activite.statut, Activite.Statut.EN_COURS)
+        self.assertEqual(activite.trimestre, 4)
+        self.assertEqual(activite.baseline, 12)
+        self.assertEqual(activite.cible_annuelle, 30)
+
+    def test_statuts_disponibles(self):
+        self.assertEqual(
+            list(Activite.Statut.values),
+            [Activite.Statut.EN_COURS, Activite.Statut.TERMINE, Activite.Statut.ANNULE],
+        )
+
+    def test_filtre_trimestre_du_plan(self):
+        og_hors_trimestre = ObjectifGlobal.objects.create(
+            exercice=self.exercice,
+            service=self.smo,
+            code="OG2",
+            libelle="Objectif hors trimestre",
+        )
+        os_hors_trimestre = ObjectifSpecifique.objects.create(
+            objectif_global=og_hors_trimestre,
+            code="OS2.1",
+            libelle="OS hors trimestre",
+        )
+        Activite.objects.create(
+            objectif_specifique=os_hors_trimestre,
+            libelle="Activité hors trimestre",
+        )
+
+        self.client.force_login(self.chef_smo)
+        response = self.client.get(reverse("plan"), {"trimestre": "3"})
+        self.assertContains(response, "Activité SMO")
+        self.assertContains(response, "Objectif SMO")
+        self.assertNotContains(response, "Objectif hors trimestre")
+        self.assertNotContains(response, "Activité hors trimestre")
+
+        response = self.client.get(reverse("plan"), {"trimestre": "2"})
+        self.assertNotContains(response, "Activité SMO")
+        self.assertNotContains(response, "Objectif SMO")
+        self.assertContains(response, "Aucune activité prévue pour le T2")
+        self.assertContains(response, "Afficher toutes les activités")
+
+    def test_aucune_mention_de_retard(self):
+        self.client.force_login(self.chef_smo)
+        for url in (reverse("dashboard"), reverse("plan")):
+            response = self.client.get(url)
+            self.assertNotContains(response, "En retard")
+            self.assertNotContains(response, "en retard")

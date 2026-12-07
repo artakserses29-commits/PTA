@@ -48,9 +48,11 @@
         <li>Ouvrez <strong>Mon plan</strong> : le plan du service et l'exercice courant s'affichent.</li>
         <li>Créez un <strong>objectif global</strong>, puis un <strong>objectif spécifique</strong> rattaché.</li>
         <li>Ajoutez les <strong>activités</strong> de l'objectif spécifique, avec les entités impliquées et l'impact socio-économique.</li>
-        <li>Pour chaque activité, ajoutez un ou plusieurs <strong>indicateurs</strong> : cible annuelle, cibles T1 à T4, baseline et unité.</li>
-        <li>Renseignez le <strong>budget prévisionnel</strong> : montant et devise, puis financements État, PTF et Autres en Ariary.</li>
-        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : pas commencé, en cours, terminé ou annulé.</li>
+        <li>Renseignez pour chaque activité sa <strong>baseline</strong>, sa <strong>cible annuelle</strong> et son <strong>trimestre prévisionnel</strong> (facultatif).</li>
+        <li>Le filtre <strong>Trimestre prévisionnel</strong> de Mon plan masque les objectifs et activités non prévus pour le trimestre choisi.</li>
+        <li>Ajoutez ensuite un ou plusieurs <strong>indicateurs</strong> : cible annuelle, cibles T1 à T4, baseline et unité.</li>
+        <li>Renseignez le <strong>budget estimatif</strong> : montant et devise, puis financements État, PTF et Autres en Ariary.</li>
+        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : en cours, terminé ou annulé. Le trimestre prévisionnel reste indépendant du statut et peut être décalé.</li>
       </ol>
       <div class="alert alert-info mb-0">
         Le directeur et l'administrateur consultent les plans en lecture seule. Seul le chef de service peut créer, modifier ou supprimer les éléments de son plan.
@@ -92,14 +94,14 @@
       <ul>
         <li>la feuille <strong>PTA</strong> au format officiel, avec les colonnes techniques masquées ;</li>
         <li>la feuille <strong>Suivi</strong> : statut, cibles, réalisations, taux, écart et budget ;</li>
-        <li>la feuille <strong>Références</strong> : codes des objectifs, activités et indicateurs.</li>
+        <li>la feuille <strong>Références</strong> : codes des objectifs et des indicateurs, libellés des activités.</li>
       </ul>
       <p class="mb-0">Le directeur peut exporter un classeur <strong>consolidé</strong> : une feuille Synthèse et une feuille par service.</p>
     </section>
 
     <section class="guide-section" id="directeur">
       <h2><span class="numero">6</span> Directeur : consulter la synthèse</h2>
-      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche, et d'isoler les activités en retard.</p>
+      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche.</p>
       <p class="mb-0">Le tableau présente la cible cumulée, le réalisé, l'écart en points et le budget. Les totaux budgétaires sont affichés <strong>par devise</strong> ; les financements État, PTF et Autres sont en Ariary.</p>
     </section>
 
@@ -128,7 +130,8 @@
             <tr><td>Taux d'un indicateur</td><td>min(100 %, cumul réalisé ÷ cible annuelle)</td></tr>
             <tr><td>Taux d'une activité</td><td>moyenne des taux de ses indicateurs, chacun plafonné à 100 %</td></tr>
             <tr><td>Cible cumulée</td><td>somme des cibles trimestrielles jusqu'au trimestre choisi</td></tr>
-            <tr><td>Retard</td><td>cible cumulée &gt; réalisé cumulé, hors activités terminées ou annulées ; le pourcentage affiché porte sur les activités mesurables non clôturées</td></tr>
+            <tr><td>Écart</td><td>cible cumulée − réalisé cumulé</td></tr>
+            <tr><td>Trimestre prévisionnel</td><td>trimestre d'achèvement prévu, indépendant du statut de l'activité</td></tr>
             <tr><td>Budget</td><td>totaux par devise, jamais additionnés entre devises</td></tr>
             <tr><td>Financements</td><td>État, PTF et Autres en Ariary uniquement</td></tr>
             <tr><td>Activité non mesurable</td><td>aucun indicateur avec une cible annuelle positive</td></tr>

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% load humanize %}
-{% block title %}Activité {{ activite.code }} — PTA {{ activite.exercice.annee }}{% endblock %}
+{% block title %}Activité — PTA {{ activite.exercice.annee }}{% endblock %}
 {% block fil %}Pilotage{% endblock %}
 {% block titre_page %}Détail de l'activité{% endblock %}
 {% block content %}
 <ol class="fil-ariane">
   <li><a href="{% url 'dashboard' %}?exercice={{ activite.exercice.pk }}&trimestre={{ trimestre }}">Tableau de bord</a></li>
   <li><a href="{% url 'plan' %}?exercice={{ activite.exercice.pk }}&service={{ activite.service.pk }}">Plan {{ activite.service.code }}</a></li>
-  <li aria-current="page">{{ activite.code }}</li>
+  <li aria-current="page">Activité</li>
 </ol>
 
 <div class="entete-page">
@@ -19,10 +19,12 @@
     <h2>{{ activite.libelle }}</h2>
     <div class="rangee mt-2">
       {% include "includes/statut.html" with statut=activite.statut libelle=activite.get_statut_display %}
-      {% if mesure.en_retard %}
-        <span class="statut statut--retard">En retard de {{ mesure.ecart|floatformat:0 }} pts</span>
-      {% endif %}
+      {% if activite.trimestre %}<span class="statut-texte">Prévision T{{ activite.trimestre }}</span>{% endif %}
       <span class="meta">{{ activite.exercice.annee }}</span>
+    </div>
+    <div class="rangee mt-2">
+      <span class="meta">Baseline : <strong>{{ activite.baseline }}</strong></span>
+      <span class="meta">Cible annuelle : <strong>{{ activite.cible_annuelle }}</strong></span>
     </div>
     <div class="rangee mt-2" role="group" aria-label="Choisir le trimestre">
       <span class="petit texte-doux">Trimestre :</span>
@@ -56,7 +58,7 @@
     <div class="kpi-haut">
       <span class="kpi-label">Écart</span>
     </div>
-    <div class="kpi-valeur {% if mesure.en_retard %}texte-danger{% endif %}">{% if mesure.ecart is not None %}{{ mesure.ecart|floatformat:0 }}<small> pts</small>{% else %}—{% endif %}</div>
+    <div class="kpi-valeur">{% if mesure.ecart is not None %}{{ mesure.ecart|floatformat:0 }}<small> pts</small>{% else %}—{% endif %}</div>
     <div class="kpi-note">Cible cumulée − réalisé</div>
   </div>
   <div class="kpi">
@@ -114,6 +116,7 @@
           <th class="texte-end">Réalisé T{{ trimestre }}</th>
           <th class="texte-end">Cumul</th>
           <th class="texte-end">Taux</th>
+          {% if est_chef and not activite.exercice.est_cloture %}<th class="texte-end">Actions</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -133,10 +136,22 @@
           <td class="texte-end num" data-label="Taux">
             {% if ligne.taux is not None %}<strong>{{ ligne.taux|floatformat:0 }} %</strong>{% else %}<span class="texte-doux petit">non mesurable</span>{% endif %}
           </td>
+          {% if est_chef and not activite.exercice.est_cloture %}
+          <td class="texte-end" data-label="Actions">
+            <div class="rangee" style="justify-content: flex-end; gap: 0.15rem;">
+              <a href="{% url 'indicateur_update' ligne.indicateur.pk %}" class="action-icon" aria-label="Modifier l'indicateur {{ ligne.indicateur.code }}" title="Modifier l'indicateur">
+                <svg class="icone" aria-hidden="true"><use href="#i-crayon"/></svg>
+              </a>
+              <a href="{% url 'indicateur_delete' ligne.indicateur.pk %}" class="action-icon danger" aria-label="Supprimer l'indicateur {{ ligne.indicateur.code }}" title="Supprimer l'indicateur">
+                <svg class="icone" aria-hidden="true"><use href="#i-poubelle"/></svg>
+              </a>
+            </div>
+          </td>
+          {% endif %}
         </tr>
         {% empty %}
         <tr>
-          <td colspan="6" class="cellule-vide texte-centre texte-doux" style="padding: 2rem 1rem;">
+          <td colspan="{% if est_chef and not activite.exercice.est_cloture %}7{% else %}6{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 2rem 1rem;">
             Aucun indicateur. Cette activité est non mesurable.
           </td>
         </tr>

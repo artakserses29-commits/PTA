@@ -3,8 +3,9 @@
 Règles :
 - taux indicateur = min(100 %, cumul réalisé / cible annuelle) ;
 - taux activité = moyenne des taux des indicateurs ;
+- avancement global = cumul réalisé / cible annuelle, toutes activités mesurables ;
 - cible cumulée = somme des cibles trimestrielles (T1..Tq) ;
-- retard = cible cumulée > réalisé cumulé, hors activités terminées ou annulées ;
+- écart = cible cumulée − réalisé cumulé ;
 - budget : totaux par devise, jamais additionnés entre devises.
 """
 
@@ -56,14 +57,19 @@ def mesure_activite(activite, trimestre, cumuls):
             "taux_realise": None,
             "taux_cible": None,
             "ecart": None,
-            "en_retard": False,
+            "cible_annuelle": None,
+            "realise": None,
             "mesurable": False,
         }
 
     taux_realises = []
     taux_cibles = []
+    cible_annuelle = Decimal("0")
+    realise = Decimal("0")
     for indicateur in indicateurs:
         cumul = cumuls.get(indicateur.pk, Decimal("0"))
+        cible_annuelle += indicateur.cible_annuelle
+        realise += cumul
         taux_realises.append(
             min(Decimal("1"), cumul / indicateur.cible_annuelle)
         )
@@ -75,15 +81,12 @@ def mesure_activite(activite, trimestre, cumuls):
     taux_realise = sum(taux_realises, Decimal("0")) / len(taux_realises)
     taux_cible = sum(taux_cibles, Decimal("0")) / len(taux_cibles)
     ecart = (taux_cible - taux_realise) * CENT
-    en_retard = (
-        ecart > 0
-        and activite.statut not in (Activite.Statut.TERMINE, Activite.Statut.ANNULE)
-    )
     return {
         "taux_realise": arrondi(taux_realise * CENT),
         "taux_cible": arrondi(taux_cible * CENT),
         "ecart": arrondi(ecart),
-        "en_retard": en_retard,
+        "cible_annuelle": arrondi(cible_annuelle),
+        "realise": arrondi(realise),
         "mesurable": True,
     }
 
@@ -158,7 +161,6 @@ def avancement_par_service(exercice, trimestre, services):
                 "nom": service.nom,
                 "avancement": avancement,
                 "total": len(activites),
-                "en_retard": sum(1 for m in mesures if m["en_retard"]),
             }
         )
     return resultats
@@ -183,7 +185,7 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
             "objectif_specifique__objectif_global__ordre",
             "objectif_specifique__ordre",
             "ordre",
-            "code",
+            "libelle",
         )
     )
 
@@ -222,19 +224,10 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
     lignes = []
     mesures = []
     compteurs = {code: 0 for code, _ in Activite.Statut.choices}
-    en_retard = 0
-    activites_suivies = 0
     for activite in activites:
         mesure = mesure_activite(activite, trimestre, cumuls)
         mesures.append(mesure)
         compteurs[activite.statut] += 1
-        if mesure["mesurable"] and activite.statut not in (
-            Activite.Statut.TERMINE,
-            Activite.Statut.ANNULE,
-        ):
-            activites_suivies += 1
-        if mesure["en_retard"]:
-            en_retard += 1
         budget = getattr(activite, "budget", None)
         lignes.append(
             {
@@ -246,22 +239,16 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
             }
         )
 
-    # Les priorités sont calculées avant le filtre « retard seulement ».
-    priorites = sorted(
-        (ligne for ligne in lignes if ligne["mesure"]["en_retard"]),
-        key=lambda ligne: ligne["mesure"]["ecart"] or Decimal("0"),
-        reverse=True,
-    )[:5]
-
-    # Les activités en retard peuvent être filtrées après calcul.
-    # Les KPI restent calculés sur l'ensemble filtré, pas sur le sous-ensemble affiché.
-    if filtres.get("retard") == "1":
-        lignes = [ligne for ligne in lignes if ligne["mesure"]["en_retard"]]
-
     mesurables = [mesure for mesure in mesures if mesure["mesurable"]]
+    total_cible = sum(
+        (mesure["cible_annuelle"] for mesure in mesurables), Decimal("0")
+    )
+    total_realise = sum(
+        (mesure["realise"] for mesure in mesurables), Decimal("0")
+    )
     avancement = (
-        arrondi(sum((m["taux_realise"] for m in mesurables), Decimal("0")) / len(mesurables))
-        if mesurables
+        arrondi(min(Decimal("1"), total_realise / total_cible) * CENT)
+        if total_cible
         else None
     )
     cible_moyenne = (
@@ -270,7 +257,6 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         else None
     )
     couleurs = {
-        Activite.Statut.PAS_COMMENCE: "secondary",
         Activite.Statut.EN_COURS: "primary",
         Activite.Statut.TERMINE: "success",
         Activite.Statut.ANNULE: "dark",
@@ -285,9 +271,6 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         }
         for code, libelle in Activite.Statut.choices
     ]
-    retard_pourcentage = (
-        round(en_retard * 100 / activites_suivies, 1) if activites_suivies else 0
-    )
 
     segments = []
     curseur = Decimal("0")
@@ -328,11 +311,8 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         "total": total,
         "affichees": len(lignes),
         "compteurs": compteurs,
-        "en_retard": en_retard,
-        "retard_pourcentage": retard_pourcentage,
         "repartition": repartition,
         "donut": donut,
-        "priorites": priorites,
         "avancement": avancement,
         "cible_moyenne": cible_moyenne,
         "budget": totaux_budget(activites),

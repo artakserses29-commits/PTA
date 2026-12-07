@@ -106,11 +106,11 @@ La police Open Sans est auto-hébergée dans `static/fonts/` (400, 600, 700, 800
 - Vert `#229b4e` : accent ; vert foncé `#1c7c3f` pour le texte (contraste accessible).
 - Texte `#333333`, texte doux `#4f4f4f`, muet `#6d6d6d`, bordure `#e8e8e8`.
 
-Les couleurs sémantiques des statuts sont conservées : pas commencé (gris), en cours (teal), terminé (vert), annulé (gris foncé), en retard (rouge), en analyse (orange). Les badges restent des pilules, avec un point de couleur.
+Les couleurs sémantiques des statuts sont conservées : en cours (teal), terminé (vert), annulé (gris foncé), en analyse (orange). Les statuts d'activité et les trimestres sont rendus en texte coloré, sans pastille ; les badges de processus (imports, exercices) restent des pilules avec un point.
 
 ## Composants
 
-- **Cartes** : blanc, bordure `#e8e8e8`, rayon 10 px, ombre `0 4px 16px rgba(0,0,0,.05)`. Les KPI ont un liseré supérieur teal de 3 px et une valeur en teal foncé.
+- **Cartes** : blanc, bordure `#e8e8e8`, rayon 10 px, ombre `0 4px 16px rgba(0,0,0,.05)`. Les KPI ont une valeur en teal foncé, sans liseré coloré.
 - **Boutons** : rayon 8 px, 40 px de haut, primaire teal foncé avec ombre teal, secondaire blanc avec ombre légère, danger rouge foncé.
 - **Formulaires** : champs de 42 px, rayon 8 px, focus teal avec anneau `rgba(23,147,138,.15)`.
 - **Tableaux** : en-tête teal très clair, titres de colonnes en capitales 11 px, lignes séparées par un filet `#f0f0f0`, survol `#f7fbfb`.

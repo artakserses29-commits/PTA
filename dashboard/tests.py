@@ -26,7 +26,6 @@ class KpiTests(TestCase):
         )
         cls.activite = Activite.objects.create(
             objectif_specifique=cls.objectif_specifique,
-            code="A1.1.1",
             libelle="Activité",
             statut=Activite.Statut.EN_COURS,
         )
@@ -72,13 +71,15 @@ class KpiTests(TestCase):
         mesure = mesure_activite(self.activite, 1, cumuls)
         self.assertEqual(mesure["taux_realise"], Decimal("75.00"))
 
-    def test_retard_et_exclusion_des_activites_terminees(self):
+    def test_ecart_sans_notion_de_retard(self):
         Realisation.objects.create(indicateur=self.indicateur, trimestre=1, valeur=Decimal("10"))
         cumuls = _cumuls([self.indicateur], 1)
-        self.assertTrue(mesure_activite(self.activite, 1, cumuls)["en_retard"])
+        mesure = mesure_activite(self.activite, 1, cumuls)
+        self.assertNotIn("en_retard", mesure)
+        self.assertEqual(mesure["ecart"], Decimal("15.00"))
         self.activite.statut = Activite.Statut.TERMINE
         self.activite.save()
-        self.assertFalse(mesure_activite(self.activite, 1, cumuls)["en_retard"])
+        self.assertEqual(mesure_activite(self.activite, 1, cumuls)["ecart"], Decimal("15.00"))
 
     def test_activite_sans_indicateur_non_mesurable(self):
         self.indicateur.delete()
@@ -95,11 +96,10 @@ class KpiTests(TestCase):
         self.assertEqual(ligne["courant"]["trimestre"], 2)
         self.assertEqual(ligne["courant"]["valeur"], Decimal("40.00"))
 
-    def test_filtre_retard_ne_fausse_pas_les_kpi_globaux(self):
-        """Le filtre « en retard » ne réduit que le tableau, pas les KPI."""
+    def test_kpi_globaux_sans_filtre_retard(self):
+        """Les KPI portent sur l'ensemble des activités du périmètre."""
         terminee = Activite.objects.create(
             objectif_specifique=self.objectif_specifique,
-            code="A1.1.3",
             libelle="Activité terminée",
             statut=Activite.Statut.TERMINE,
         )
@@ -118,16 +118,14 @@ class KpiTests(TestCase):
             role=User.Role.DIRECTEUR,
         )
 
-        donnees = donnees_dashboard(
-            utilisateur, self.exercice, 1, {"retard": "1"}
-        )
+        donnees = donnees_dashboard(utilisateur, self.exercice, 1, {})
 
         self.assertEqual(donnees["total"], 2)
-        self.assertEqual(donnees["affichees"], 1)
-        # Moyenne globale : activité en retard 0 %, activité terminée 100 %.
+        self.assertEqual(donnees["affichees"], 2)
+        self.assertNotIn("en_retard", donnees)
+        self.assertNotIn("priorites", donnees)
+        # Moyenne globale : activité à 0 %, activité terminée à 100 %.
         self.assertEqual(donnees["avancement"], Decimal("50.00"))
-        # 1 retard sur 1 activité mesurable non clôturée : la terminée est exclue.
-        self.assertEqual(donnees["retard_pourcentage"], 100.0)
         self.assertTrue(donnees["donut"].endswith("100.0000%"))
 
     def test_budgets_jamais_additionnes_entre_devises(self):
@@ -139,7 +137,6 @@ class KpiTests(TestCase):
         )
         autre_activite = Activite.objects.create(
             objectif_specifique=self.objectif_specifique,
-            code="A1.1.2",
             libelle="Autre activité",
         )
         Budget.objects.create(

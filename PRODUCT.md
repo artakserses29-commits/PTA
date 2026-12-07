@@ -41,11 +41,12 @@ forte avant suppression d'un exercice et journal d'audit détaillé avant/après
 ## Operating Context
 
 - Plans de travail structurés en objectifs globaux, objectifs spécifiques,
-  activités, indicateurs, budget prévisionnel et financements.
+  activités (baseline, cible annuelle, trimestre prévisionnel), indicateurs,
+  budget prévisionnel et financements.
 - Suivi trimestriel T1 à T4, corrigeable jusqu'à la clôture annuelle, avec
   commentaires et taux de réalisation plafonné à 100 %.
-- Statuts : pas commencé, en cours, en retard, terminé, annulé ; indicateurs de
-  taux, d'écart à la cible cumulée et de budgets par devise.
+- Statuts : en cours, terminé, annulé ; indicateurs de taux, d'écart à la cible
+  cumulée et de budgets par devise.
 - Canevas Excel officiel d'un service : détection du service et de l'année,
   modes création, mise à jour et remplacement ; colonnes techniques masquées
   permettant un réimport en mise à jour sans duplication.

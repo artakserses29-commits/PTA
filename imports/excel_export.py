@@ -7,7 +7,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from dashboard.kpi import detail_activite, totaux_budget
-from pta.models import Activite, Indicateur, ObjectifGlobal, ObjectifSpecifique
+from pta.models import Activite, ObjectifGlobal, ObjectifSpecifique
 
 GRIS = "D9E2F3"
 BLEU = "1F4E79"
@@ -72,7 +72,7 @@ def _libelle_os(objectif):
 
 def remplir_canevas(ws, service, exercice):
     ws.sheet_view.showGridLines = False
-    _titre(ws, f"PLAN DE TRAVAIL ANNUEL {exercice.annee}", 20)
+    _titre(ws, f"PLAN DE TRAVAIL ANNUEL {exercice.annee}", 19)
     ws.cell(2, 1, f"DIRECTION : {service.direction.code} — {service.direction.nom}").font = Font(bold=True, size=9)
     ws.cell(3, 1, f"SERVICE : {service.nom} ({service.code})").font = Font(bold=True, size=9)
 
@@ -95,8 +95,7 @@ def remplir_canevas(ws, service, exercice):
         16: "IMPACTS SOCIO-ECONOMIQUES (12)",
         17: "Code OG",
         18: "Code OS",
-        19: "Code activité",
-        20: "Code indicateur",
+        19: "Code indicateur",
     }
     for colonne, libelle in entetes.items():
         cellule = ws.cell(4, colonne, libelle)
@@ -114,7 +113,7 @@ def remplir_canevas(ws, service, exercice):
     ws.cell(4, 13, "Financement (Montant en Ariary) (11)")
     _entete(ws.cell(4, 13))
 
-    for colonne in range(17, 21):
+    for colonne in range(17, 20):
         ws.column_dimensions[get_column_letter(colonne)].hidden = True
 
     largeurs = {
@@ -172,10 +171,9 @@ def remplir_canevas(ws, service, exercice):
                         for numero, colonne in ((1, 8), (2, 9), (3, 10), (4, 11)):
                             valeur = getattr(indicateur, f"cible_t{numero}")
                             _cellule(ws.cell(ligne, colonne, valeur), format_nombre="#,##0.00")
-                        _cellule(ws.cell(ligne, 20, indicateur.code))
+                        _cellule(ws.cell(ligne, 19, indicateur.code))
                     _cellule(ws.cell(ligne, 17, objectif.code))
                     _cellule(ws.cell(ligne, 18, objectif_specifique.code))
-                    _cellule(ws.cell(ligne, 19, activite.code))
                     ligne += 1
 
     ws.print_title_rows = "1:5"
@@ -187,12 +185,12 @@ def remplir_canevas(ws, service, exercice):
 
 def remplir_suivi(ws, service, exercice):
     ws.sheet_view.showGridLines = False
-    _titre(ws, f"SUIVI DU PTA {exercice.annee} — {service.code}", 22)
+    _titre(ws, f"SUIVI DU PTA {exercice.annee} — {service.code}", 20)
     entetes = [
         "Activité", "Indicateur", "Statut", "Cible annuelle",
         "Cible T1", "Réalisé T1", "Cible T2", "Réalisé T2",
         "Cible T3", "Réalisé T3", "Cible T4", "Réalisé T4",
-        "Cumul réalisé", "Taux (%)", "Écart (pts)", "En retard",
+        "Cumul réalisé", "Taux (%)", "Écart (pts)",
         "Budget estimatif", "Devise", "État (Ar)", "PTF (Ar)", "Autres (Ar)",
     ]
     for colonne, libelle in enumerate(entetes, start=1):
@@ -210,7 +208,7 @@ def remplir_suivi(ws, service, exercice):
             "objectif_specifique__objectif_global__ordre",
             "objectif_specifique__ordre",
             "ordre",
-            "code",
+            "libelle",
         )
     )
     ligne = 4
@@ -232,19 +230,18 @@ def remplir_suivi(ws, service, exercice):
                 _cellule(ws.cell(ligne, 13, item["cumul"]), format_nombre="#,##0.00")
                 _cellule(ws.cell(ligne, 14, item["taux"]), format_nombre="0.00")
                 _cellule(ws.cell(ligne, 15, detail["mesure"]["ecart"]), format_nombre="0.00")
-            _cellule(ws.cell(ligne, 16, "Oui" if detail["mesure"]["en_retard"] else "Non"))
             if budget:
-                _cellule(ws.cell(ligne, 17, budget.montant_estime), format_nombre="#,##0.00")
-                _cellule(ws.cell(ligne, 18, budget.devise))
-                _cellule(ws.cell(ligne, 19, budget.financement_etat), format_nombre="#,##0")
-                _cellule(ws.cell(ligne, 20, budget.financement_ptf), format_nombre="#,##0")
-                _cellule(ws.cell(ligne, 21, budget.financement_autres), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 16, budget.montant_estime), format_nombre="#,##0.00")
+                _cellule(ws.cell(ligne, 17, budget.devise))
+                _cellule(ws.cell(ligne, 18, budget.financement_etat), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 19, budget.financement_ptf), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 20, budget.financement_autres), format_nombre="#,##0")
             ligne += 1
 
-    largeurs = [34, 30, 14, 12, 9, 9, 9, 9, 9, 9, 9, 9, 12, 10, 10, 10, 16, 8, 16, 16, 16]
+    largeurs = [34, 30, 14, 12, 9, 9, 9, 9, 9, 9, 9, 9, 12, 10, 10, 16, 8, 16, 16, 16]
     for colonne, largeur in enumerate(largeurs, start=1):
         ws.column_dimensions[get_column_letter(colonne)].width = largeur
-    ws.auto_filter.ref = f"A3:U{max(3, ligne - 1)}"
+    ws.auto_filter.ref = f"A3:T{max(3, ligne - 1)}"
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -268,7 +265,7 @@ def remplir_references(ws, service, exercice):
             ligne += 1
             for activite in objectif_specifique.activites.all():
                 _cellule(ws.cell(ligne, 1, "Activité"))
-                _cellule(ws.cell(ligne, 2, activite.code))
+                _cellule(ws.cell(ligne, 2, ""))
                 _cellule(ws.cell(ligne, 3, activite.libelle))
                 _cellule(ws.cell(ligne, 4, objectif_specifique.code))
                 ligne += 1
@@ -276,7 +273,13 @@ def remplir_references(ws, service, exercice):
                     _cellule(ws.cell(ligne, 1, "Indicateur"))
                     _cellule(ws.cell(ligne, 2, indicateur.code))
                     _cellule(ws.cell(ligne, 3, indicateur.libelle))
-                    _cellule(ws.cell(ligne, 4, activite.code))
+                    _cellule(
+                        ws.cell(
+                            ligne,
+                            4,
+                            f"{objectif_specifique.code} · {activite.libelle}",
+                        )
+                    )
                     ligne += 1
     for colonne, largeur in enumerate([18, 16, 50, 16], start=1):
         ws.column_dimensions[get_column_letter(colonne)].width = largeur
@@ -293,7 +296,6 @@ def statistiques_service(service, exercice):
     )
     terminees = sum(1 for activite in activites if activite.statut == Activite.Statut.TERMINE)
     annulees = sum(1 for activite in activites if activite.statut == Activite.Statut.ANNULE)
-    en_retard = sum(1 for activite in activites if detail_activite(activite, 4)["mesure"]["en_retard"])
     budget = totaux_budget(activites)
     par_devise = {ligne["devise"]: ligne["montant"] for ligne in budget["par_devise"]}
     return {
@@ -301,7 +303,6 @@ def statistiques_service(service, exercice):
         "activites": len(activites),
         "terminees": terminees,
         "annulees": annulees,
-        "en_retard": en_retard,
         "budget_usd": par_devise.get("USD"),
         "budget_eur": par_devise.get("EUR"),
         "budget_mga": par_devise.get("MGA"),
@@ -329,16 +330,16 @@ def exporter_consolide(exercice, services):
     classeur = Workbook()
     synthese = classeur.active
     synthese.title = "Synthèse"
-    _titre(synthese, f"SYNTHÈSE PTA {exercice.annee} — TOUS LES SERVICES", 12)
+    _titre(synthese, f"SYNTHÈSE PTA {exercice.annee} — TOUS LES SERVICES", 11)
     entetes = [
-        "Service", "Direction", "Activités", "Terminées", "Annulées", "En retard",
+        "Service", "Direction", "Activités", "Terminées", "Annulées",
         "Budget USD", "Budget EUR", "Budget MGA", "État (Ar)", "PTF (Ar)", "Autres (Ar)",
     ]
     for colonne, libelle in enumerate(entetes, start=1):
         _entete(synthese.cell(3, colonne, libelle))
     ligne = 4
     totaux = {
-        "activites": 0, "terminees": 0, "annulees": 0, "en_retard": 0,
+        "activites": 0, "terminees": 0, "annulees": 0,
         "budget_usd": Decimal("0"), "budget_eur": Decimal("0"), "budget_mga": Decimal("0"),
         "etat": Decimal("0"), "ptf": Decimal("0"), "autres": Decimal("0"),
     }
@@ -347,22 +348,22 @@ def exporter_consolide(exercice, services):
         stats = statistiques_service(service, exercice)
         valeurs = [
             service.code, service.direction.code, stats["activites"], stats["terminees"],
-            stats["annulees"], stats["en_retard"], stats["budget_usd"], stats["budget_eur"],
+            stats["annulees"], stats["budget_usd"], stats["budget_eur"],
             stats["budget_mga"], stats["etat"], stats["ptf"], stats["autres"],
         ]
         for colonne, valeur in enumerate(valeurs, start=1):
-            _cellule(synthese.cell(ligne, colonne, valeur), format_nombre="#,##0.00" if colonne >= 7 else None)
+            _cellule(synthese.cell(ligne, colonne, valeur), format_nombre="#,##0.00" if colonne >= 6 else None)
         for cle in totaux:
             valeur = stats.get(cle)
             if valeur is not None:
                 totaux[cle] += valeur
         ligne += 1
     _cellule(synthese.cell(ligne, 1, "TOTAL"), gras=True, fond=JAUNE)
-    for colonne, cle in ((3, "activites"), (4, "terminees"), (5, "annulees"), (6, "en_retard")):
+    for colonne, cle in ((3, "activites"), (4, "terminees"), (5, "annulees")):
         _cellule(synthese.cell(ligne, colonne, totaux[cle]), gras=True, fond=JAUNE)
-    for colonne, cle in ((7, "budget_usd"), (8, "budget_eur"), (9, "budget_mga"), (10, "etat"), (11, "ptf"), (12, "autres")):
+    for colonne, cle in ((6, "budget_usd"), (7, "budget_eur"), (8, "budget_mga"), (9, "etat"), (10, "ptf"), (11, "autres")):
         _cellule(synthese.cell(ligne, colonne, totaux[cle]), gras=True, fond=JAUNE, format_nombre="#,##0.00")
-    for colonne, largeur in enumerate([14, 12, 10, 10, 10, 10, 16, 16, 16, 18, 18, 18], start=1):
+    for colonne, largeur in enumerate([14, 12, 10, 10, 10, 16, 16, 16, 18, 18, 18], start=1):
         synthese.column_dimensions[get_column_letter(colonne)].width = largeur
     synthese.freeze_panes = "A4"
 

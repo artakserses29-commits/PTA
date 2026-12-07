@@ -6,11 +6,7 @@
 {% block content %}
 <div class="entete-page">
   <div>
-    <h2>Situation du PTA {{ exercice.annee }}</h2>
-    <p class="sous-titre">
-      {% if est_directeur %}Vue consolidée de tous les services{% elif est_chef %}Situation de votre service{% else %}Vue d'administration{% endif %}
-      · trimestre {{ trimestre }}
-    </p>
+    <h2>{% if service_affiche %}{{ service_affiche.nom }}{% else %}Tous les services{% endif %}</h2>
   </div>
   {% if est_chef %}
   <div class="actions-page">
@@ -47,16 +43,19 @@
       {% endfor %}
     </select>
   </div>
-  <div class="champ-filtre actions-filtre">
-    <button class="btn btn-primary btn-sm" type="submit">
-      <svg class="icone" aria-hidden="true"><use href="#i-filtre"/></svg>
-      Filtrer
-    </button>
-    <a href="{% url 'dashboard' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
+  <div class="champ-filtre">
+    <label for="statut">Statut</label>
+    <select name="statut" id="statut" class="form-select form-select-sm">
+      <option value="">Tous</option>
+      {% for code, libelle in statuts %}
+        <option value="{{ code }}" {% if filtres.statut == code %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
   </div>
-  <details class="filtres-avances" {% if filtres.direction or filtres.service or filtres.statut or filtres.q or filtres.retard %}open{% endif %}>
-    <summary>Plus de filtres</summary>
-    <div class="filtres-avances-corps">
+  <div class="champ-filtre">
+    <label for="q">Recherche</label>
+    <input type="search" name="q" id="q" class="form-control form-control-sm" value="{{ filtres.q }}" placeholder="Nom de l'activité…">
+  </div>
   {% if est_directeur or est_admin %}
   <div class="champ-filtre">
     <label for="direction">Direction</label>
@@ -77,29 +76,9 @@
     </select>
   </div>
   {% endif %}
-  <div class="champ-filtre">
-    <label for="statut">Statut</label>
-    <select name="statut" id="statut" class="form-select form-select-sm">
-      <option value="">Tous</option>
-      {% for code, libelle in statuts %}
-        <option value="{{ code }}" {% if filtres.statut == code %}selected{% endif %}>{{ libelle }}</option>
-      {% endfor %}
-    </select>
+  <div class="champ-filtre actions-filtre">
+    <a href="{% url 'dashboard' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
   </div>
-  <div class="champ-filtre">
-    <label for="q">Recherche</label>
-    <input type="search" name="q" id="q" class="form-control form-control-sm" value="{{ filtres.q }}" placeholder="Nom de l'activité…">
-  </div>
-  <div class="champ-filtre">
-    <label class="visually-hidden" for="retard">Filtrer les retards</label>
-    <div class="form-check">
-      <input type="hidden" name="retard" value="">
-      <input class="form-check-input" type="checkbox" name="retard" value="1" id="retard" {% if filtres.retard == "1" %}checked{% endif %}>
-      <label class="form-check-label" for="retard">En retard seulement</label>
-    </div>
-  </div>
-    </div>
-  </details>
 </form>
 
 <div class="grille-kpi">
@@ -108,186 +87,86 @@
       <span class="kpi-label">Activités</span>
     </div>
     <div class="kpi-valeur">{{ total }}</div>
-    <div class="kpi-note">dont {{ compteurs.pas_commence }} pas commencée{{ compteurs.pas_commence|pluralize:"s" }}{% if compteurs.annule %} · {{ compteurs.annule }} annulée{{ compteurs.annule|pluralize:"s" }}{% endif %}</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">En cours</span>
     </div>
     <div class="kpi-valeur">{{ compteurs.en_cours }}</div>
-    <div class="kpi-note">activité{{ compteurs.en_cours|pluralize:"s" }} en exécution</div>
-  </div>
-  <div class="kpi">
-    <div class="kpi-haut">
-      <span class="kpi-label">En retard</span>
-    </div>
-    <div class="kpi-valeur texte-danger">{{ en_retard }}</div>
-    <div class="kpi-note">{{ retard_pourcentage }} % des activités suivies</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Terminé</span>
     </div>
     <div class="kpi-valeur">{{ compteurs.termine }}</div>
-    <div class="kpi-note">sur {{ total }} activité{{ total|pluralize:"s" }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Annulé</span>
+    </div>
+    <div class="kpi-valeur">{{ compteurs.annule }}</div>
   </div>
 </div>
 
-<div class="grille-2">
-  <section class="carte-bloc carte-avancement" aria-labelledby="titre-avancement">
-    <div class="carte-entete">
-      <h2 id="titre-avancement">Avancement global</h2>
-      <span class="meta">Trimestre {{ trimestre }}</span>
-    </div>
-    <div class="avancement-grand">
-      <strong>{% if avancement is not None %}{{ avancement|floatformat:0 }}{% else %}—{% endif %}</strong>
-      <span>{% if avancement is not None %}%{% endif %}</span>
-      <span class="avancement-note">
-        Cible cumulée : {% if cible_moyenne is not None %}{{ cible_moyenne|floatformat:0 }} %{% else %}—{% endif %}
-      </span>
-    </div>
-    <div class="jauge" role="progressbar" aria-label="Avancement global" {% if avancement is not None %}aria-valuenow="{{ avancement|unlocalize }}"{% else %}aria-valuetext="Non mesurable"{% endif %} aria-valuemin="0" aria-valuemax="100">
-      <span style="width: {{ avancement|default_if_none:0|unlocalize }}%"></span>
-    </div>
-    <div class="legende">
-      <span><span class="pastille" style="background: var(--vert)"></span> Réalisé : <strong>{% if avancement is not None %}{{ avancement|floatformat:0 }} %{% else %}—{% endif %}</strong></span>
-      <span><span class="pastille" style="background: var(--bleu)"></span> Cible cumulée : <strong>{% if cible_moyenne is not None %}{{ cible_moyenne|floatformat:0 }} %{% else %}—{% endif %}</strong></span>
-      <span><span class="pastille" style="background: var(--rouge)"></span> {{ en_retard }} activité{{ en_retard|pluralize:"s" }} en retard</span>
-    </div>
-    <div class="pied-carte">
-      <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&trimestre={{ trimestre }}{% if filtres.service %}&service={{ filtres.service }}{% endif %}" class="btn btn-sm btn-outline-primary">
-        <svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg>
-        {% if est_chef and not exercice.est_cloture %}Saisir les réalisations du T{{ trimestre }}{% else %}Consulter le suivi du T{{ trimestre }}{% endif %}
-      </a>
-    </div>
-  </section>
-
-  <section class="carte-bloc" aria-labelledby="titre-priorites">
-    <div class="carte-entete">
-      <h2 id="titre-priorites">Priorités</h2>
-      {% if priorites %}
-        <a class="lien" href="?exercice={{ exercice.pk }}&trimestre={{ trimestre }}&retard=1{% if filtres.direction %}&direction={{ filtres.direction }}{% endif %}{% if filtres.service %}&service={{ filtres.service }}{% endif %}{% if filtres.statut %}&statut={{ filtres.statut }}{% endif %}{% if filtres.q %}&q={{ filtres.q|urlencode }}{% endif %}">Voir la liste complète</a>
-      {% endif %}
-    </div>
-    {% if priorites %}
-      <div class="liste-priorites">
-        {% for ligne in priorites %}
-          <div class="priorite">
-            <span class="marqueur" aria-hidden="true"></span>
-            <div class="priorite-corps">
-              <a class="priorite-nom" href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}">{{ ligne.activite.libelle }}</a>
-              <span class="priorite-meta">{{ ligne.service.code }} · {{ ligne.activite.code }}</span>
-            </div>
-            <span class="priorite-ecart">−{{ ligne.mesure.ecart|floatformat:0 }} pts</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="etat-vide" style="padding: 1.5rem 1rem; border: 0; background: transparent;">
-        <div class="etat-vide-icone teinte-vert"><svg class="icone" aria-hidden="true"><use href="#i-check"/></svg></div>
-        <h3>Aucune activité en retard</h3>
-        <p class="mb-0">Toutes les activités mesurables sont au niveau de leur cible cumulée.</p>
-      </div>
-    {% endif %}
-  </section>
-</div>
+<section class="carte-bloc carte-avancement mb-4" aria-labelledby="titre-avancement">
+  <div class="carte-entete">
+    <h2 id="titre-avancement">Avancement global</h2>
+  </div>
+  <div class="avancement-grand">
+    <strong>{% if avancement is not None %}{{ avancement|floatformat:"-2" }}{% else %}—{% endif %}</strong>
+    <span>{% if avancement is not None %}%{% endif %}</span>
+    <span class="avancement-note">
+      Cible cumulée : {% if cible_moyenne is not None %}{{ cible_moyenne|floatformat:0 }} %{% else %}—{% endif %}
+    </span>
+  </div>
+  <div class="jauge" role="progressbar" aria-label="Avancement global" {% if avancement is not None %}aria-valuenow="{{ avancement|unlocalize }}"{% else %}aria-valuetext="Non mesurable"{% endif %} aria-valuemin="0" aria-valuemax="100">
+    <span style="width: {{ avancement|default_if_none:0|unlocalize }}%"></span>
+  </div>
+</section>
 
 <div class="grille-3">
-  <section class="carte-bloc" aria-labelledby="titre-repartition">
+  <section class="carte-bloc" aria-labelledby="titre-financement-etat">
     <div class="carte-entete">
-      <h2 id="titre-repartition">Répartition des statuts</h2>
-      <span class="meta">{{ total }} activité{{ total|pluralize:"s" }}</span>
+      <h2 id="titre-financement-etat">Financement État</h2>
     </div>
-    <div class="anneau-bloc">
-      <div class="anneau-legende">
-        {% for item in repartition %}
-          <span>
-            <span class="pastille" style="background: var(--statut-{{ item.code }})"></span>
-            {{ item.libelle }}
-            <strong>{{ item.nombre }}</strong>
-          </span>
-        {% endfor %}
-      </div>
-    </div>
+    <div class="kpi-valeur">{{ budget.etat|floatformat:"0g" }} <small>Ar</small></div>
   </section>
 
-  <section class="carte-bloc" aria-labelledby="titre-budget">
+  <section class="carte-bloc" aria-labelledby="titre-financement-ptf">
     <div class="carte-entete">
-      <h2 id="titre-budget">Budget prévisionnel</h2>
-      <span class="meta">Par devise</span>
+      <h2 id="titre-financement-ptf">Financement PTF</h2>
     </div>
-    {% for ligne in budget.par_devise %}
-      <div class="ligne-budget">
-        <span class="libelle">Montant estimé</span>
-        <strong>{{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}</strong>
+    <div class="kpi-valeur">{{ budget.ptf|floatformat:"0g" }} <small>Ar</small></div>
+  </section>
+
+  <section class="carte-bloc" aria-labelledby="titre-financement-autres">
+    <div class="carte-entete">
+      <h2 id="titre-financement-autres">Financement Autres</h2>
+    </div>
+    <div class="kpi-valeur">{{ budget.autres|floatformat:"0g" }} <small>Ar</small></div>
+  </section>
+</div>
+
+{% if est_directeur or est_admin %}
+  <section class="carte-bloc mb-4" aria-labelledby="titre-services">
+    <div class="carte-entete">
+      <h2 id="titre-services">Avancement par service</h2>
+      <span class="meta">{{ avancement_services|length }} service{{ avancement_services|length|pluralize:"s" }}</span>
+    </div>
+    {% for item in avancement_services %}
+      <div class="ligne-service">
+        <span class="code">{{ item.code }}</span>
+        <span class="barre" aria-hidden="true">
+          <span class="{% if item.avancement is None %}basse{% elif item.avancement < 50 %}basse{% elif item.avancement >= 80 %}haute{% endif %}" style="width: {{ item.avancement|default_if_none:0|unlocalize }}%"></span>
+        </span>
+        <span class="valeur">{% if item.avancement is not None %}{{ item.avancement|floatformat:0 }} %{% else %}—{% endif %}</span>
       </div>
     {% empty %}
-      <p class="texte-doux petit mb-2">Aucun budget estimatif renseigné.</p>
+      <p class="texte-doux petit mb-0">Aucun service actif.</p>
     {% endfor %}
-    <div class="ligne-budget">
-      <span class="libelle">Financement État</span>
-      <strong>{{ budget.etat|floatformat:"0g" }} Ar</strong>
-    </div>
-    <div class="ligne-budget">
-      <span class="libelle">Financement PTF</span>
-      <strong>{{ budget.ptf|floatformat:"0g" }} Ar</strong>
-    </div>
-    <div class="ligne-budget">
-      <span class="libelle">Financement Autres</span>
-      <strong>{{ budget.autres|floatformat:"0g" }} Ar</strong>
-    </div>
+    <p class="tres-petit texte-doux mt-3 mb-0">Moyenne des taux de réalisation des activités mesurables, au T{{ trimestre }}.</p>
   </section>
-
-  {% if est_directeur or est_admin %}
-    <section class="carte-bloc" aria-labelledby="titre-services">
-      <div class="carte-entete">
-        <h2 id="titre-services">Avancement par service</h2>
-        <span class="meta">{{ avancement_services|length }} service{{ avancement_services|length|pluralize:"s" }}</span>
-      </div>
-      {% for item in avancement_services %}
-        <div class="ligne-service">
-          <span class="code">{{ item.code }}</span>
-          <span class="barre" aria-hidden="true">
-            <span class="{% if item.avancement is None %}basse{% elif item.avancement < 50 %}basse{% elif item.avancement >= 80 %}haute{% endif %}" style="width: {{ item.avancement|default_if_none:0|unlocalize }}%"></span>
-          </span>
-          <span class="valeur">{% if item.avancement is not None %}{{ item.avancement|floatformat:0 }} %{% else %}—{% endif %}</span>
-        </div>
-      {% empty %}
-        <p class="texte-doux petit mb-0">Aucun service actif.</p>
-      {% endfor %}
-      <p class="tres-petit texte-doux mt-3 mb-0">Moyenne des taux de réalisation des activités mesurables, au T{{ trimestre }}.</p>
-    </section>
-  {% else %}
-    <section class="carte-bloc" aria-labelledby="titre-reperes">
-      <div class="carte-entete">
-        <h2 id="titre-reperes">Points de repère</h2>
-        <span class="meta">T{{ trimestre }}</span>
-      </div>
-      <details class="detail-reperes">
-        <summary>Détail des indicateurs</summary>
-        <div class="ligne-budget">
-          <span class="libelle">Cible cumulée moyenne</span>
-          <strong>{% if cible_moyenne is not None %}{{ cible_moyenne|floatformat:0 }} %{% else %}—{% endif %}</strong>
-        </div>
-        <div class="ligne-budget">
-          <span class="libelle">Réalisé moyen</span>
-          <strong>{% if avancement is not None %}{{ avancement|floatformat:0 }} %{% else %}—{% endif %}</strong>
-        </div>
-        <div class="ligne-budget">
-          <span class="libelle">Activités en retard</span>
-          <strong class="texte-danger">{{ en_retard }} ({{ retard_pourcentage }} %)</strong>
-        </div>
-        <div class="ligne-budget">
-          <span class="libelle">Activités terminées</span>
-          <strong>{{ compteurs.termine }}</strong>
-        </div>
-        <p class="petit texte-doux mb-0 mt-2">
-          Le pourcentage de retard porte sur les activités mesurables non clôturées.
-        </p>
-      </details>
-    </section>
-  {% endif %}
-</div>
+{% endif %}
 
 {% if services_sans_plan %}
 <div class="alert alert-warning mb-4">
@@ -298,25 +177,15 @@
 {% endif %}
 
 <section class="carte-tableau" aria-labelledby="titre-activites">
-  <div class="carte-tableau-entete">
-    <div>
-      <h2 id="titre-activites">Activités du plan</h2>
-      <span class="petit texte-doux">{{ affichees }} affichée{{ affichees|pluralize:"s" }} sur {{ total }}</span>
-    </div>
-    {% if est_chef %}
-      <a href="{% url 'plan' %}" class="lien-section">Voir le plan</a>
-    {% endif %}
-  </div>
   <div class="table-scroll">
     <table class="table table-hover table-cartes">
       <thead>
         <tr>
           <th>Activité</th>
-          <th>Service</th>
+          {% if not service_affiche %}<th>Service</th>{% endif %}
           <th>Statut</th>
-          <th class="texte-end">Cible</th>
+          <th class="texte-end">Cible annuelle</th>
           <th class="texte-end">Réalisé</th>
-          <th class="texte-end">Écart</th>
           <th class="texte-end">Budget</th>
         </tr>
       </thead>
@@ -325,23 +194,19 @@
         <tr>
           <td class="cellule-principale" data-label="Activité">
             <a href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}">
-              <span class="meta">{{ ligne.activite.code }} · {{ ligne.activite.objectif_specifique.code }}</span>
+              <span class="meta">{{ ligne.activite.objectif_specifique.code }}</span>
               <strong>{{ ligne.activite.libelle }}</strong>
             </a>
           </td>
-          <td data-label="Service">{{ ligne.service.code }}</td>
+          {% if not service_affiche %}<td data-label="Service">{{ ligne.service.code }}</td>{% endif %}
           <td data-label="Statut">
             {% include "includes/statut.html" with statut=ligne.activite.statut libelle=ligne.activite.get_statut_display %}
-            {% if ligne.mesure.en_retard %}<span class="statut statut--retard">En retard</span>{% endif %}
           </td>
-          <td class="texte-end num" data-label="Cible">
-            {% if ligne.mesure.taux_cible is not None %}{{ ligne.mesure.taux_cible|floatformat:0 }} %{% else %}—{% endif %}
+          <td class="texte-end num" data-label="Cible annuelle">
+            {% if ligne.mesure.cible_annuelle is not None %}{{ ligne.mesure.cible_annuelle|floatformat:"-2" }}{% else %}—{% endif %}
           </td>
           <td class="texte-end num" data-label="Réalisé">
-            {% if ligne.mesure.taux_realise is not None %}{{ ligne.mesure.taux_realise|floatformat:0 }} %{% else %}—{% endif %}
-          </td>
-          <td class="texte-end num {% if ligne.mesure.en_retard %}texte-danger fw-semibold{% endif %}" data-label="Écart">
-            {% if ligne.mesure.ecart is not None %}{{ ligne.mesure.ecart|floatformat:0 }} pts{% else %}—{% endif %}
+            {% if ligne.mesure.realise is not None %}{{ ligne.mesure.realise|floatformat:"-2" }}{% else %}—{% endif %}
           </td>
           <td class="texte-end num" data-label="Budget">
             {% if ligne.budget and ligne.budget.montant_estime is not None %}
@@ -351,7 +216,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="7" class="cellule-vide texte-centre texte-doux" style="padding: 2.5rem 1rem;">
+          <td colspan="{% if service_affiche %}5{% else %}6{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 2.5rem 1rem;">
             <strong class="d-block mb-1">Aucune activité pour ces filtres</strong>
             <span class="petit">Modifiez les filtres ou réinitialisez la recherche.</span>
           </td>

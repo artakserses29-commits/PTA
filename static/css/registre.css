@@ -249,33 +249,12 @@ a:hover {
   box-shadow: inset 0 3px 0 var(--meteo-teal), 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
-.topbar-titre .fil {
-  color: var(--meteo-teal-fonce);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
 .topbar-titre h1 {
-  margin-top: 0.1rem;
+  margin-top: 0;
   color: var(--meteo-texte);
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-.pilule-contexte {
-  border: 1px solid var(--meteo-bordure);
-  border-radius: 999px;
-  background: var(--meteo-teal-fond);
-  color: var(--meteo-teal-fonce);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.pilule-contexte .point {
-  background: var(--meteo-teal);
 }
 
 .menu-utilisateur > summary {
@@ -316,7 +295,10 @@ a:hover {
   text-wrap: balance;
 }
 
-.entete-page h2::after,
+.entete-page h2 {
+  padding-bottom: 0;
+}
+
 .contenu > h1::after,
 .contenu > h2:first-child::after {
   content: "";
@@ -397,7 +379,6 @@ a:hover {
 .kpi {
   padding: 0.95rem 1.1rem 1rem;
   border: 1px solid var(--meteo-bordure);
-  border-top: 3px solid var(--meteo-teal);
   border-radius: 10px;
   background: var(--surface);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
@@ -484,7 +465,6 @@ a:hover {
   min-height: 38px;
 }
 
-.filtres-avances > summary,
 .detail-reperes > summary {
   padding: 0.45rem 0;
   color: var(--meteo-teal-fonce);

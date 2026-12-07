@@ -35,7 +35,7 @@
 
       {% if form.montant_estime %}
         <section class="section-formulaire">
-          <h2>Budget prévisionnel</h2>
+          <h2>Budget estimatif</h2>
           {% include "includes/champ.html" with field=form.montant_estime %}
           {% include "includes/champ.html" with field=form.devise %}
         </section>
@@ -47,6 +47,33 @@
           {% include "includes/champ.html" with field=form.financement_etat %}
           {% include "includes/champ.html" with field=form.financement_ptf %}
           {% include "includes/champ.html" with field=form.financement_autres %}
+        </section>
+
+      {% elif form.objectif_specifique %}
+        <section class="section-formulaire">
+          <h2>Rattachement</h2>
+          {% include "includes/champ.html" with field=form.objectif_specifique %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Identification</h2>
+          {% include "includes/champ.html" with field=form.libelle %}
+          {% include "includes/champ.html" with field=form.description %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Pilotage</h2>
+          {% include "includes/champ.html" with field=form.entites_impliquees %}
+          {% include "includes/champ.html" with field=form.impact_socio_economique %}
+          {% include "includes/champ.html" with field=form.statut %}
+          {% include "includes/champ.html" with field=form.trimestre %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Cibles de l'activité</h2>
+          {% include "includes/champ.html" with field=form.baseline %}
+          {% include "includes/champ.html" with field=form.cible_annuelle %}
+        </section>
+        <section class="section-formulaire">
+          <h2>Classement</h2>
+          {% include "includes/champ.html" with field=form.ordre %}
         </section>
 
       {% elif form.cible_annuelle %}
@@ -73,26 +100,7 @@
           {% include "includes/champ.html" with field=form.ordre %}
         </section>
 
-      {% elif form.objectif_specifique %}
-        <section class="section-formulaire">
-          <h2>Rattachement</h2>
-          {% include "includes/champ.html" with field=form.objectif_specifique %}
-        </section>
-        <section class="section-formulaire">
-          <h2>Identification</h2>
-          {% include "includes/champ.html" with field=form.code %}
-          {% include "includes/champ.html" with field=form.libelle %}
-          {% include "includes/champ.html" with field=form.description %}
-        </section>
-        <section class="section-formulaire">
-          <h2>Pilotage</h2>
-          {% include "includes/champ.html" with field=form.entites_impliquees %}
-          {% include "includes/champ.html" with field=form.impact_socio_economique %}
-          {% include "includes/champ.html" with field=form.statut %}
-          {% include "includes/champ.html" with field=form.ordre %}
-        </section>
-
-      {% elif form.code and form.libelle and not form.cible_annuelle %}
+      {% elif form.code and form.libelle %}
         <section class="section-formulaire">
           <h2>Identification</h2>
           {% include "includes/champ.html" with field=form.code %}

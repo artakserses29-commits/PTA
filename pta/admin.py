@@ -96,19 +96,21 @@ class ObjectifSpecifiqueAdmin(admin.ModelAdmin):
 
 @admin.register(Activite)
 class ActiviteAdmin(admin.ModelAdmin):
-    list_display = ("code", "libelle", "service", "statut", "ordre")
-    list_filter = ("statut", "objectif_specifique__objectif_global__service")
-    search_fields = ("code", "libelle")
+    list_display = ("libelle", "service", "statut", "trimestre", "baseline", "cible_annuelle", "ordre")
+    list_filter = ("statut", "trimestre", "objectif_specifique__objectif_global__service")
+    search_fields = ("libelle",)
     autocomplete_fields = ("objectif_specifique",)
     inlines = [IndicateurInline, BudgetInline]
     fields = (
         "objectif_specifique",
-        "code",
         "libelle",
         "description",
         "entites_impliquees",
         "impact_socio_economique",
         "statut",
+        "trimestre",
+        "baseline",
+        "cible_annuelle",
         "ordre",
     )
 
@@ -129,5 +131,5 @@ class IndicateurAdmin(admin.ModelAdmin):
 class BudgetAdmin(admin.ModelAdmin):
     list_display = ("activite", "montant_estime", "devise", "financement_etat", "financement_ptf")
     list_filter = ("devise",)
-    search_fields = ("activite__code", "activite__libelle")
+    search_fields = ("activite__libelle",)
     autocomplete_fields = ("activite",)

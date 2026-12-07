@@ -2,15 +2,11 @@
 {% load humanize %}
 {% block title %}Plan {{ service.code }} — PTA {{ exercice.annee }}{% endblock %}
 {% block fil %}Plan{% endblock %}
-{% block titre_page %}Plan de travail {{ exercice.annee }}{% endblock %}
+{% block titre_page %}Mon plan{% endblock %}
 {% block content %}
 <div class="entete-page">
   <div>
-    <h2>Plan {{ service.code }} — {{ exercice.annee }}</h2>
-    <p class="sous-titre">
-      {{ service.direction.code }} · {{ service.nom }}
-      {% if exercice.est_cloture %} · <span class="statut statut--annule">Exercice clôturé</span>{% endif %}
-    </p>
+    <h2>{{ service.nom }}</h2>
   </div>
   <div class="actions-page">
     {% if peut_modifier %}
@@ -45,8 +41,16 @@
     </select>
   </div>
   {% endif %}
+  <div class="champ-filtre">
+    <label for="trimestre">Trimestre prévisionnel</label>
+    <select name="trimestre" id="trimestre" class="form-select form-select-sm">
+      <option value="" {% if not trimestre %}selected{% endif %}>Tous</option>
+      {% for t in trimestres %}
+        <option value="{{ t }}" {% if t == trimestre %}selected{% endif %}>T{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
   <div class="champ-filtre actions-filtre">
-    <button class="btn btn-primary btn-sm" type="submit">Afficher</button>
     <a href="{% url 'plan' %}?reinitialiser=1" class="btn btn-outline-secondary btn-sm">Effacer les filtres</a>
   </div>
 </form>
@@ -57,53 +61,59 @@
       <span class="kpi-label">Objectifs globaux</span>
     </div>
     <div class="kpi-valeur">{{ objectifs|length }}</div>
-    <div class="kpi-note">{{ plan_total_os }} objectif{{ plan_total_os|pluralize:"s" }} spécifique{{ plan_total_os|pluralize:"s" }}</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Activités</span>
     </div>
     <div class="kpi-valeur">{{ plan_total_activites }}</div>
-    <div class="kpi-note">dans le plan {{ exercice.annee }}</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Statuts</span>
     </div>
     {% if plan_statuts %}
-      <div class="rangee" style="gap: 0.25rem;">
+      <div class="rangee" style="gap: 0.75rem;">
         {% for s in plan_statuts %}
-          <span class="statut statut--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
+          <span class="statut-texte statut-texte--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
         {% endfor %}
       </div>
     {% else %}
       <div class="kpi-valeur">—</div>
-      <div class="kpi-note">aucune activité</div>
     {% endif %}
   </div>
   <div class="kpi">
     <div class="kpi-haut">
-      <span class="kpi-label">Budget prévisionnel</span>
+      <span class="kpi-label">Budget estimatif</span>
     </div>
     {% for ligne in plan_budgets %}
-      <div class="fw-semibold num kpi-valeur--detail">{{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}</div>
+      <div class="fw-semibold num kpi-valeur--detail">
+        {{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}
+      </div>
     {% empty %}
       <div class="kpi-valeur">—</div>
     {% endfor %}
-    <div class="kpi-note">montants par devise, jamais additionnés</div>
   </div>
 </div>
 
 {% if not objectifs %}
   <div class="etat-vide">
     <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg></div>
-    <h2>Aucun objectif global pour ce service</h2>
-    <p>Le plan peut être saisi manuellement, objectif par objectif, ou importé depuis le canevas Excel officiel.</p>
-    {% if peut_modifier %}
+    {% if trimestre %}
+      <h2>Aucune activité prévue pour le T{{ trimestre }}</h2>
+      <p>Aucun objectif global ne comporte d'activité prévue pour ce trimestre.</p>
       <div class="actions-page">
-        <a href="{% url 'objectif_global_create' %}?exercice={{ exercice.pk }}" class="btn btn-primary">Créer le premier objectif</a>
-        <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">Importer un canevas</a>
+        <a href="{% url 'plan' %}?trimestre=" class="btn btn-primary">Afficher toutes les activités</a>
       </div>
+    {% else %}
+      <h2>Aucun objectif global pour ce service</h2>
+      <p>Le plan peut être saisi manuellement, objectif par objectif, ou importé depuis le canevas Excel officiel.</p>
+      {% if peut_modifier %}
+        <div class="actions-page">
+          <a href="{% url 'objectif_global_create' %}?exercice={{ exercice.pk }}" class="btn btn-primary">Créer le premier objectif</a>
+          <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">Importer un canevas</a>
+        </div>
+      {% endif %}
     {% endif %}
   </div>
 {% endif %}
@@ -120,9 +130,6 @@
           <span><strong>{{ og.nb_activites }}</strong> activité{{ og.nb_activites|pluralize:"s" }}</span>
           {% for ligne in og.budgets %}
             <span><strong>{{ ligne.montant|floatformat:"2g" }} {{ ligne.devise }}</strong></span>
-          {% endfor %}
-          {% for s in og.statuts %}
-            <span class="statut statut--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
           {% endfor %}
         </div>
       </div>
@@ -191,7 +198,9 @@
               <tr>
                 <th>Activité</th>
                 <th>Statut</th>
-                <th>Indicateurs</th>
+                <th>Trimestre</th>
+                <th class="texte-end">Baseline</th>
+                <th class="texte-end">Cible annuelle</th>
                 <th class="texte-end">Budget</th>
                 {% if peut_modifier %}<th class="texte-end">Actions</th>{% endif %}
               </tr>
@@ -200,37 +209,17 @@
               {% for activite in os.activites.all %}
               <tr>
                 <td class="cellule-principale" data-label="Activité">
-                  <strong><span class="meta">{{ activite.code }}</span> {{ activite.libelle }}</strong>
+                  <strong><a href="{% url 'activite_detail' activite.pk %}">{{ activite.libelle }}</a></strong>
                   {% if activite.entites_impliquees %}<span class="meta">{{ activite.entites_impliquees }}</span>{% endif %}
                 </td>
                 <td data-label="Statut">
                   {% include "includes/statut.html" with statut=activite.statut libelle=activite.get_statut_display %}
                 </td>
-                <td class="cellule-bloc" data-label="Indicateurs">
-                  {% for indicateur in activite.indicateurs.all %}
-                    <div class="petit" style="margin-bottom: 0.2rem;">
-                      <span class="texte-doux">{{ indicateur.code }}</span> {{ indicateur.libelle }}
-                      {% if peut_modifier %}
-                        <span class="rangee" style="gap: 0.15rem;">
-                          <a href="{% url 'indicateur_update' indicateur.pk %}" class="action-icon" aria-label="Modifier l'indicateur {{ indicateur.code }}" title="Modifier l'indicateur">
-                            <svg class="icone" aria-hidden="true"><use href="#i-crayon"/></svg>
-                          </a>
-                          <a href="{% url 'indicateur_delete' indicateur.pk %}" class="action-icon danger" aria-label="Supprimer l'indicateur {{ indicateur.code }}" title="Supprimer l'indicateur">
-                            <svg class="icone" aria-hidden="true"><use href="#i-poubelle"/></svg>
-                          </a>
-                        </span>
-                      {% endif %}
-                    </div>
-                  {% empty %}
-                    <span class="texte-doux petit">Aucun indicateur — activité non mesurable</span>
-                  {% endfor %}
-                  {% if peut_modifier %}
-                    <a href="{% url 'indicateur_create' activite.pk %}" class="btn btn-ghost btn-sm">
-                      <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
-                      Ajouter un indicateur
-                    </a>
-                  {% endif %}
+                <td data-label="Trimestre">
+                  {% if activite.trimestre %}<span class="statut-texte">T{{ activite.trimestre }}</span>{% else %}<span class="texte-doux">—</span>{% endif %}
                 </td>
+                <td class="texte-end num" data-label="Baseline">{{ activite.baseline }}</td>
+                <td class="texte-end num" data-label="Cible annuelle">{{ activite.cible_annuelle }}</td>
                 <td class="texte-end num" data-label="Budget">
                   <div class="montants-budget">
                     {% if activite.budget and activite.budget.montant_estime is not None %}
@@ -246,19 +235,26 @@
                 {% if peut_modifier %}
                 <td class="texte-end" data-label="Actions">
                   <div class="rangee" style="justify-content: flex-end;">
-                    <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&activite={{ activite.pk }}" class="btn btn-sm btn-outline-primary">Suivi</a>
                     <details class="menu">
-                      <summary aria-label="Actions sur l'activité {{ activite.code }}">
+                      <summary aria-label="Actions sur l'activité {{ activite.libelle }}">
                         <svg class="icone" aria-hidden="true"><use href="#i-points"/></svg>
                       </summary>
                       <div class="menu-panneau">
+                        <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&activite={{ activite.pk }}">
+                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-suivi"/></svg>
+                          Suivi
+                        </a>
+                        <a href="{% url 'activite_detail' activite.pk %}">
+                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-tableau"/></svg>
+                          Fiche et indicateurs
+                        </a>
                         <a href="{% url 'activite_update' activite.pk %}">
                           <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-crayon"/></svg>
                           Modifier l'activité
                         </a>
                         <a href="{% url 'budget_update' activite.pk %}">
                           <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-donnees"/></svg>
-                          Budget prévisionnel
+                          Budget estimatif
                         </a>
                         <a class="danger" href="{% url 'activite_delete' activite.pk %}">
                           <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-poubelle"/></svg>
@@ -272,8 +268,8 @@
               </tr>
               {% empty %}
               <tr>
-                <td colspan="{% if peut_modifier %}5{% else %}4{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
-                  Aucune activité pour cet objectif spécifique.
+                <td colspan="{% if peut_modifier %}7{% else %}6{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
+                  {% if trimestre %}Aucune activité prévue pour le T{{ trimestre }}.{% else %}Aucune activité pour cet objectif spécifique.{% endif %}
                 </td>
               </tr>
               {% endfor %}
@@ -282,7 +278,7 @@
         </div>
       </div>
       {% empty %}
-        <p class="texte-doux petit mb-0">Aucun objectif spécifique. Ajoutez-en un pour structurer le plan.</p>
+      <p class="texte-doux petit mb-0">Aucun objectif spécifique. Ajoutez-en un pour structurer le plan.</p>
       {% endfor %}
     </div>
   </details>

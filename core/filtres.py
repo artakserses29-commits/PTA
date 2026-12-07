@@ -14,7 +14,6 @@ CHAMPS = (
     "direction",
     "statut",
     "q",
-    "retard",
 )
 
 

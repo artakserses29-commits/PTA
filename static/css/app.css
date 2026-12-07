@@ -371,14 +371,6 @@ svg.icone circle[r="1.5"] {
   min-width: 0;
 }
 
-.topbar-titre .fil {
-  display: block;
-  margin-bottom: 0.05rem;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 .topbar-titre h1 {
   margin: 0;
   font-size: 1.02rem;
@@ -391,27 +383,6 @@ svg.icone circle[r="1.5"] {
 
 .topbar-espace {
   flex: 1;
-}
-
-.pilule-contexte {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--bordure);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--texte-doux);
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.pilule-contexte .point {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--vert);
 }
 
 .bouton-menu {
@@ -611,22 +582,6 @@ svg.icone circle[r="1.5"] {
   box-shadow: var(--ombre);
 }
 
-.filtres-avances {
-  flex: 1 1 100%;
-  min-width: 0;
-}
-
-.filtres-avances > summary {
-  width: fit-content;
-  padding: 0.15rem 0;
-  color: var(--bleu);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.filtres-avances > summary::marker { color: var(--bleu); }
-
 .detail-reperes > summary {
   width: fit-content;
   padding: 0.15rem 0;
@@ -637,14 +592,6 @@ svg.icone circle[r="1.5"] {
 }
 
 .detail-reperes > summary::marker { color: var(--bleu); }
-
-.filtres-avances-corps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  align-items: end;
-  gap: 0.7rem;
-  margin-top: 0.7rem;
-}
 
 .filtres .champ-filtre {
   flex: 0 1 170px;
@@ -1236,6 +1183,17 @@ svg.icone circle[r="1.5"] {
 .statut--retard { background: var(--rouge-clair); color: var(--rouge); }
 .statut--analyse { background: var(--orange-clair); color: var(--orange); }
 
+.statut-texte {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.statut-texte--en_cours { color: var(--bleu); }
+.statut-texte--termine { color: var(--vert); }
+.statut-texte--annule { color: var(--muted); }
+
 .meta {
   color: var(--muted);
   font-size: 0.78rem;
@@ -1730,7 +1688,6 @@ textarea.form-control { min-height: auto; }
 
 .os {
   padding: 0.15rem 0 0.35rem 1rem;
-  border-left: 3px solid #d5e1ec;
 }
 
 .os + .os {
@@ -1838,6 +1795,14 @@ textarea.form-control { min-height: auto; }
   border: 1px solid var(--bordure);
   border-radius: 10px;
   box-shadow: var(--ombre-haute);
+}
+
+/* Menu sorti du conteneur défilant pour ne pas être rogné par le tableau.
+   Le script de base calcule sa position à l'ouverture. */
+.menu-panneau--flottant {
+  position: fixed;
+  right: auto;
+  z-index: 50;
 }
 
 .menu-panneau a,
@@ -2566,7 +2531,6 @@ textarea.form-control { min-height: auto; }
   .anneau-legende { width: 100%; }
 
   .topbar-titre h1 { font-size: 0.92rem; }
-  .pilule-contexte { display: none; }
   .menu-utilisateur .resume-nom { display: none; }
   .espace-barre { height: 130px; }
 

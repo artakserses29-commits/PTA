@@ -33,7 +33,7 @@ class SuiviTests(TestCase):
             objectif_global=cls.og_smo, code="OS1.1", libelle="OS SMO"
         )
         cls.activite_smo = Activite.objects.create(
-            objectif_specifique=cls.os_smo, code="A1.1.1", libelle="Activité SMO"
+            objectif_specifique=cls.os_smo, libelle="Activité SMO"
         )
         cls.indicateur_smo = Indicateur.objects.create(
             activite=cls.activite_smo, code="I1.1.1.1", libelle="Indicateur SMO", cible_annuelle=Decimal("100")
@@ -46,7 +46,7 @@ class SuiviTests(TestCase):
             objectif_global=cls.og_scm, code="OS1.1", libelle="OS SCM"
         )
         cls.activite_scm = Activite.objects.create(
-            objectif_specifique=cls.os_scm, code="A1.1.1", libelle="Activité SCM"
+            objectif_specifique=cls.os_scm, libelle="Activité SCM"
         )
         cls.indicateur_scm = Indicateur.objects.create(
             activite=cls.activite_scm, code="I1.1.1.1", libelle="Indicateur SCM", cible_annuelle=Decimal("100")

@@ -94,7 +94,7 @@ def suivi(request):
             "objectif_specifique__objectif_global__ordre",
             "objectif_specifique__ordre",
             "ordre",
-            "code",
+            "libelle",
         )
     )
     activite_id = _entier(request.GET.get("activite"), None)

@@ -126,7 +126,7 @@ d'accent très légères.
 ### Tertiary
 
 -**Vert opérationnel** (#18794e) : statut « terminé » et confirmations.
--**Rouge d'alerte** (#b02a37) : statut « en retard », suppressions, erreurs.
+-**Rouge d'alerte** (#b02a37) : suppressions, erreurs.
 -**Orange d'attention** (#b54708) : avertissements.
 -**Jaune de notation** (#f0c000) : surlignage editorial, hors états.
 
@@ -178,8 +178,8 @@ d'icônes et les filets.
 ## Layout
 
 Grille d'application à barre latérale fixe de 248 px (`--largeur-sidebar`) et
-contenu principal fluide. La barre supérieure porte le fil d'Ariane et le titre
-de la vue ; les cartes et les KPI s'organisent en grilles qui s'adaptent en
+contenu principal fluide. La barre supérieure porte le titre de la page et le
+menu utilisateur ; les cartes et les KPI s'organisent en grilles qui s'adaptent en
 dessous de 1199,98 px, 991,98 px, 767,98 px et 479,98 px. Sur écran étroit, la
 barre latérale devient un tiroir : hors écran, elle est `inert` et ne reçoit pas
 le focus ; le focus est rendu au bouton d'ouverture à la fermeture.
@@ -232,10 +232,11 @@ pour les actions de tableau ; libellés courts et factuels.
 
 ### Chips et statuts
 
--**Style :** pastille en pilule, fond pale de la couleur sémantique
-(vert pâle, rouge pâle, orange pâle), texte de la couleur forte correspondante.
--**State :** les statuts nomment un état réel (pas commencé, en cours, terminé,
-en retard, annulé) ; aucun code couleur purement décoratif.
+-**Style :** les statuts d'activité et les trimestres sont en texte coloré,
+sans pastille ni point. Les badges de processus (imports, exercices) restent
+des pilules à fond pâle avec un point.
+-**State :** les statuts nomment un état réel (en cours, terminé, annulé) ;
+aucun code couleur purement décoratif.
 
 ### Cards / Containers
 
@@ -249,7 +250,7 @@ en retard, annulé) ; aucun code couleur purement décoratif.
 -**Style :** fond blanc, bordure `--bordure-forte`, rayon `--rayon-sm`,
 police système.
 -**Focus :** anneau 3 px `--bleu-moyen`, offset 2 px ; placeholder `--muted`.
--**Error / Disabled :** rouge d'alerte et gris `--statut-pas_commence`.
+-**Error / Disabled :** rouge d'alerte et gris `--muted`.
 
 ### Navigation
 
@@ -277,8 +278,8 @@ au bouton à la fermeture.
 -**Do** conserver des surfaces opaques sur les barres collantes.
 -**Do** respecter `prefers-reduced-motion` : supprimer les déplacements, garder
 un retour d'état bref (120 ms).
--**Do** replier les filtres secondaires derrière « Plus de filtres » pour ne
-laisser que trois décisions visibles au premier écran.
+-**Do** garder les filtres essentiels visibles sur une seule rangée, sans
+bouton de validation.
 
 ### Don't:
 

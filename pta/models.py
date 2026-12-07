@@ -129,10 +129,15 @@ class ObjectifSpecifique(TimeStampedModel):
 
 class Activite(TimeStampedModel):
     class Statut(models.TextChoices):
-        PAS_COMMENCE = "pas_commence", "Pas commencé"
         EN_COURS = "en_cours", "En cours"
         TERMINE = "termine", "Terminé"
         ANNULE = "annule", "Annulé"
+
+    class Trimestre(models.IntegerChoices):
+        T1 = 1, "T1"
+        T2 = 2, "T2"
+        T3 = 3, "T3"
+        T4 = 4, "T4"
 
     objectif_specifique = models.ForeignKey(
         ObjectifSpecifique,
@@ -140,7 +145,6 @@ class Activite(TimeStampedModel):
         related_name="activites",
         verbose_name="objectif spécifique",
     )
-    code = models.CharField(max_length=30, verbose_name="code")
     libelle = models.CharField(max_length=250, verbose_name="libellé")
     description = models.TextField(blank=True, verbose_name="description")
     entites_impliquees = models.CharField(
@@ -155,24 +159,30 @@ class Activite(TimeStampedModel):
     statut = models.CharField(
         max_length=20,
         choices=Statut.choices,
-        default=Statut.PAS_COMMENCE,
+        default=Statut.EN_COURS,
         verbose_name="statut",
+    )
+    trimestre = models.PositiveSmallIntegerField(
+        choices=Trimestre.choices,
+        null=True,
+        blank=True,
+        verbose_name="trimestre prévisionnel",
+        help_text="Trimestre d'achèvement prévu, indépendant du statut.",
+    )
+    baseline = models.PositiveIntegerField(default=0, verbose_name="baseline")
+    cible_annuelle = models.PositiveIntegerField(
+        default=0,
+        verbose_name="cible annuelle",
     )
     ordre = models.PositiveSmallIntegerField(default=0, verbose_name="ordre")
 
     class Meta:
-        ordering = ["objectif_specifique", "ordre", "code"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["objectif_specifique", "code"],
-                name="activite_code_unique_par_objectif_specifique",
-            )
-        ]
+        ordering = ["objectif_specifique", "ordre", "libelle"]
         verbose_name = "activité"
         verbose_name_plural = "activités"
 
     def __str__(self):
-        return f"{self.code} — {self.libelle}"
+        return self.libelle
 
     @property
     def exercice(self):
@@ -320,4 +330,4 @@ class Budget(TimeStampedModel):
         verbose_name_plural = "budgets"
 
     def __str__(self):
-        return f"Budget {self.activite.code}"
+        return f"Budget {self.activite.libelle}"

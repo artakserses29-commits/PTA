@@ -59,23 +59,29 @@ def dashboard(request):
         "service": valeur_filtre(request, "service", "") or "",
         "statut": valeur_filtre(request, "statut", "") or "",
         "q": valeur_filtre(request, "q", "") or "",
-        "retard": valeur_filtre(request, "retard", "") or "",
     }
     data = donnees_dashboard(request.user, exercice, trimestre, filtres_dashboard)
+
+    services = Service.objects.filter(actif=True).select_related("direction").order_by("code")
+    service_affiche = request.user.service
+    if request.user.acces_global:
+        service_affiche = None
+        service_id = _entier(filtres_dashboard["service"])
+        if service_id:
+            service_affiche = services.filter(pk=service_id).first()
 
     context = {
         **data,
         "exercices": Exercice.objects.order_by("-annee"),
         "directions": Direction.objects.filter(actif=True).order_by("code"),
-        "services": Service.objects.filter(actif=True)
-        .select_related("direction")
-        .order_by("code"),
+        "services": services,
         "statuts": Activite.Statut.choices,
         "trimestres": range(1, 5),
         "est_chef": request.user.est_chef_service,
         "est_directeur": request.user.est_directeur,
         "est_admin": request.user.est_admin,
         "filtres": filtres_dashboard,
+        "service_affiche": service_affiche,
     }
     return render(request, "dashboard/dashboard.html", context)
 

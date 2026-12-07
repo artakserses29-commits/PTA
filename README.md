@@ -8,11 +8,12 @@ l'administration gère la structure, les comptes et la clôture des exercices.
 ## Fonctionnalités
 
 - **Plan de travail** : objectifs globaux, objectifs spécifiques, activités,
-  indicateurs, budget prévisionnel et financements.
+  baseline et cible annuelle de l'activité, trimestre prévisionnel, indicateurs,
+  budget prévisionnel et financements.
 - **Suivi trimestriel** : réalisations T1 à T4, corrigeables jusqu'à la clôture
   annuelle, commentaires et taux de réalisation plafonné à 100 %.
-- **Dashboard** : statuts (pas commencé, en cours, en retard, terminé, annulé),
-  taux de réalisation, écart avec la cible cumulée, budgets par devise.
+- **Dashboard** : statuts (en cours, terminé, annulé), taux de réalisation,
+  écart avec la cible cumulée, budgets par devise.
 - **Import / export Excel** : canevas officiel d'un service, détection du service
   et de l'année, aperçu avant écriture, import tout ou rien, modes création,
   mise à jour et remplacement, export du canevas, feuille Suivi, feuille

@@ -1,9 +1,9 @@
 {% if statut == "en_cours" %}
-  <span class="statut statut--en_cours">{{ libelle }}</span>
+  <span class="statut-texte statut-texte--en_cours">{{ libelle }}</span>
 {% elif statut == "termine" %}
-  <span class="statut statut--termine">{{ libelle }}</span>
+  <span class="statut-texte statut-texte--termine">{{ libelle }}</span>
 {% elif statut == "annule" %}
-  <span class="statut statut--annule">{{ libelle }}</span>
+  <span class="statut-texte statut-texte--annule">{{ libelle }}</span>
 {% else %}
-  <span class="statut statut--pas_commence">{{ libelle }}</span>
+  <span class="statut-texte">{{ libelle }}</span>
 {% endif %}
