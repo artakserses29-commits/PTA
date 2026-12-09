@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load humanize l10n %}
 {% block title %}Suivi trimestriel — PTA {{ exercice.annee }}{% endblock %}
 {% block fil %}Suivi{% endblock %}
 {% block titre_page %}Suivi{% endblock %}
@@ -7,16 +6,6 @@
 <div class="entete-page">
   <div>
     <h2>{{ service.nom }}</h2>
-  </div>
-  <div class="actions-page">
-    <a href="{% url 'plan' %}?exercice={{ exercice.pk }}&service={{ service.pk }}" class="btn btn-outline-secondary">
-      <svg class="icone" aria-hidden="true"><use href="#i-plan"/></svg>
-      Voir le plan
-    </a>
-    <a href="{% url 'dashboard' %}?exercice={{ exercice.pk }}&trimestre={{ trimestre }}&service={{ service.pk }}" class="btn btn-outline-secondary">
-      <svg class="icone" aria-hidden="true"><use href="#i-retour"/></svg>
-      Tableau de bord
-    </a>
   </div>
 </div>
 
@@ -51,16 +40,6 @@
   </div>
 </form>
 
-{% if lignes %}
-{% if peut_saisir %}
-<form method="post" action="{% url 'suivi_enregistrer' %}" id="form-suivi" data-confirm="Enregistrer les réalisations du T{{ trimestre }} ?">
-  {% csrf_token %}
-  <input type="hidden" name="exercice" value="{{ exercice.pk }}">
-  <input type="hidden" name="trimestre" value="{{ trimestre }}">
-  {% if activite_filtree %}<input type="hidden" name="activite" value="{{ activite_filtree }}">{% endif %}
-{% endif %}
-{% endif %}
-
 {% for ligne in lignes %}
 <article class="carte-activite">
   <header class="carte-activite-entete">
@@ -69,12 +48,25 @@
         {{ ligne.activite.objectif_specifique.objectif_global.code }} · {{ ligne.activite.objectif_specifique.code }}
       </span>
       <h3 class="titre-activite">{{ ligne.activite.libelle }}</h3>
+      {% if ligne.activite.entites_impliquees or ligne.activite.impact_socio_economique %}
+      <div class="contexte-activite">
+        {% if ligne.activite.entites_impliquees %}
+          <span><strong>Entités impliquées :</strong> {{ ligne.activite.entites_impliquees }}</span>
+        {% endif %}
+        {% if ligne.activite.impact_socio_economique %}
+          <span><strong>Impact socio-économique :</strong> {{ ligne.activite.impact_socio_economique }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
+    {% if peut_saisir and ligne.indicateurs %}
     <div class="etiquettes">
-      {% include "includes/statut.html" with statut=ligne.activite.statut libelle=ligne.activite.get_statut_display %}
-      {% if ligne.activite.trimestre %}<span class="statut-texte">Prévision T{{ ligne.activite.trimestre }}</span>{% endif %}
-      <a href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}" class="btn btn-sm btn-outline-secondary">Détail</a>
+      <button type="button" class="btn btn-sm btn-primary" data-ouvrir-modale="modale-{{ ligne.activite.pk }}"
+              aria-label="Modifier la réalisation de {{ ligne.activite.libelle }}">
+        Modifier
+      </button>
     </div>
+    {% endif %}
   </header>
 
   <div class="table-scroll">
@@ -82,12 +74,10 @@
       <thead>
         <tr>
           <th>Indicateur</th>
+          <th class="texte-end">Baseline</th>
           <th class="texte-end">Cible annuelle</th>
-          <th class="texte-end">Cible T{{ trimestre }}</th>
-          <th class="texte-end">Cumul avant T{{ trimestre }}</th>
-          <th class="texte-end saisie">Saisie T{{ trimestre }}</th>
-          <th>Commentaire</th>
-          <th class="texte-end">Cumul à T{{ trimestre }}</th>
+          <th class="texte-end">Réalisé</th>
+          <th class="texte-end">Reste</th>
           <th class="texte-end">Taux</th>
         </tr>
       </thead>
@@ -96,44 +86,20 @@
         <tr>
           <td class="indicateur-nom" data-label="Indicateur">
             <strong>{{ item.indicateur.libelle }}</strong>
-            <span class="meta">
-              {{ item.indicateur.code }}{% if item.indicateur.unite_mesure %} · {{ item.indicateur.unite_mesure }}{% endif %}
-              {% if item.indicateur.baseline %} · référence initiale {{ item.indicateur.baseline }}{% endif %}
-            </span>
           </td>
-          <td class="texte-end num" data-label="Cible annuelle">{{ item.indicateur.cible_annuelle|floatformat:2 }}</td>
-          <td class="texte-end num" data-label="Cible T{{ trimestre }}">{{ item.courant.cible|floatformat:2 }}</td>
-          <td class="texte-end num" data-label="Cumul avant T{{ trimestre }}">{{ item.precedent|floatformat:2 }}</td>
-          <td class="texte-end saisie" data-label="Saisie T{{ trimestre }}">
-            {% if peut_saisir %}
-              <input type="number" step="0.01" min="0" inputmode="decimal"
-                     class="form-control form-control-sm text-end"
-                     name="valeur_{{ item.indicateur.pk }}"
-                     value="{{ item.courant.valeur|default_if_none:''|unlocalize }}"
-                     aria-label="Réalisé T{{ trimestre }} pour {{ item.indicateur.libelle }}">
-            {% else %}
-              {% if item.courant.valeur is not None %}{{ item.courant.valeur|floatformat:2 }}{% else %}<span class="texte-doux">—</span>{% endif %}
-            {% endif %}
+          <td class="texte-end num" data-label="Baseline">
+            {% if item.baseline_actuelle is not None %}{{ item.baseline_actuelle }}{% else %}{{ item.indicateur.baseline|default:"—" }}{% endif %}
           </td>
-          <td class="commentaire" data-label="Commentaire">
-            {% if peut_saisir %}
-              <input type="text" class="form-control form-control-sm"
-                     name="commentaire_{{ item.indicateur.pk }}"
-                     value="{{ item.courant.commentaire }}"
-                     maxlength="250" placeholder="Facultatif"
-                     aria-label="Commentaire pour {{ item.indicateur.libelle }}">
-            {% else %}
-              {{ item.courant.commentaire|default:"—" }}
-            {% endif %}
-          </td>
-          <td class="texte-end num fw-semibold" data-label="Cumul à T{{ trimestre }}">{{ item.cumul|floatformat:2 }}</td>
+          <td class="texte-end num" data-label="Cible annuelle">{{ item.cible_entier }}</td>
+          <td class="texte-end num" data-label="Réalisé">{{ item.cumul_entier }}</td>
+          <td class="texte-end num" data-label="Reste">{{ item.reste }}</td>
           <td class="texte-end num" data-label="Taux">
             {% if item.taux is not None %}<strong>{{ item.taux|floatformat:0 }} %</strong>{% else %}<span class="texte-doux petit">non mesurable</span>{% endif %}
           </td>
         </tr>
         {% empty %}
         <tr>
-          <td colspan="8" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
+          <td colspan="6" class="cellule-vide texte-centre texte-doux" style="padding: 1.5rem 1rem;">
             Aucun indicateur : cette activité est non mesurable.
           </td>
         </tr>
@@ -141,6 +107,51 @@
       </tbody>
     </table>
   </div>
+
+  {% if peut_saisir and ligne.indicateurs %}
+  <dialog class="modale-realisation" id="modale-{{ ligne.activite.pk }}" aria-labelledby="modale-titre-{{ ligne.activite.pk }}">
+    <form method="post" action="{% url 'suivi_enregistrer' %}" class="modale-realisation-carte">
+      {% csrf_token %}
+      <input type="hidden" name="exercice" value="{{ exercice.pk }}">
+      <input type="hidden" name="trimestre" value="{{ trimestre }}">
+      {% if activite_filtree %}<input type="hidden" name="activite" value="{{ activite_filtree }}">{% endif %}
+      <h2 id="modale-titre-{{ ligne.activite.pk }}">Modifier la réalisation</h2>
+      <p class="modale-sous-titre">{{ ligne.activite.libelle }}</p>
+
+      <div class="modale-indicateurs">
+        {% for item in ligne.indicateurs %}
+        <div class="modale-indicateur">
+          <div class="modale-champs">
+            <div class="modale-champ">
+              <label class="modale-etiquette" for="valeur-{{ item.indicateur.pk }}">Réalisé</label>
+              <input type="number" step="1" min="0" max="{{ item.cible_entier }}" inputmode="numeric"
+                     class="form-control form-control-sm"
+                     id="valeur-{{ item.indicateur.pk }}"
+                     name="valeur_{{ item.indicateur.pk }}"
+                     aria-label="Réalisé pour {{ item.indicateur.libelle }}"
+                     value="{{ item.cumul_entier }}" required>
+            </div>
+            <div class="modale-champ">
+              <label class="modale-etiquette" for="cible-{{ item.indicateur.pk }}">Cible annuelle</label>
+              <input type="number" step="1" min="0" inputmode="numeric"
+                     class="form-control form-control-sm"
+                     id="cible-{{ item.indicateur.pk }}"
+                     name="cible_{{ item.indicateur.pk }}"
+                     aria-label="Cible annuelle pour {{ item.indicateur.libelle }}"
+                     value="{{ item.cible_entier }}" required>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="modale-actions">
+        <button type="button" class="btn btn-outline-secondary" data-fermer-modale>Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
 </article>
 {% empty %}
 <div class="etat-vide">
@@ -152,50 +163,94 @@
   {% endif %}
 </div>
 {% endfor %}
-
-{% if lignes %}
-{% if peut_saisir %}
-  <div class="espace-barre" aria-hidden="true"></div>
-  <div class="barre-enregistrer" id="barre-enregistrer">
-    <p class="barre-note">
-      <span class="point-modif" aria-hidden="true"></span>
-      <span id="etat-saisie" role="status" aria-live="polite">Les valeurs déjà saisies peuvent être corrigées jusqu'à la clôture annuelle.</span>
-    </p>
-    <div class="barre-actions">
-      <button type="submit" class="btn btn-primary">
-        <svg class="icone" aria-hidden="true"><use href="#i-coche"/></svg>
-        Enregistrer le T{{ trimestre }}
-      </button>
-    </div>
-  </div>
-</form>
-{% endif %}
-{% endif %}
-
 <script>
   (function () {
-    var formulaire = document.getElementById("form-suivi");
-    var barre = document.getElementById("barre-enregistrer");
-    var etat = document.getElementById("etat-saisie");
-    if (!formulaire || !barre || !etat) return;
+    document.querySelectorAll("[data-ouvrir-modale]").forEach(function (bouton) {
+      bouton.addEventListener("click", function () {
+        var modale = document.getElementById(bouton.getAttribute("data-ouvrir-modale"));
+        if (modale && typeof modale.showModal === "function") {
+          modale.showModal();
+        }
+      });
+    });
 
-    var modifie = false;
-    function avertir(e) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-    function marquer() {
-      if (modifie) return;
-      modifie = true;
-      barre.classList.add("modifie");
-      etat.textContent = "Modifications non enregistrées — enregistrez avant de quitter cette page.";
-      window.addEventListener("beforeunload", avertir);
-    }
-    formulaire.addEventListener("input", marquer);
-    formulaire.addEventListener("change", marquer);
-    formulaire.addEventListener("submit", function () {
-      modifie = false;
-      window.removeEventListener("beforeunload", avertir);
+    document.querySelectorAll("[data-fermer-modale]").forEach(function (bouton) {
+      bouton.addEventListener("click", function () {
+        var modale = bouton.closest("dialog");
+        if (modale) modale.close();
+      });
+    });
+
+    document.querySelectorAll("dialog.modale-realisation").forEach(function (modale) {
+      modale.addEventListener("click", function (event) {
+        if (event.target === modale) modale.close();
+      });
+      modale.querySelectorAll(".modale-indicateur").forEach(function (bloc) {
+        var realise = bloc.querySelector('input[name^="valeur_"]');
+        var cible = bloc.querySelector('input[name^="cible_"]');
+        if (!realise || !cible) return;
+        function ajusterMax() {
+          if (cible.value === "") {
+            realise.removeAttribute("max");
+          } else {
+            realise.max = cible.value;
+          }
+        }
+        cible.addEventListener("input", ajusterMax);
+        ajusterMax();
+        [realise, cible].forEach(function (champ) {
+          var remplacer = false;
+          function selectionner() {
+            try {
+              champ.select();
+            } catch (erreur) {
+              /* Certains navigateurs refusent select() sur un champ numérique. */
+            }
+          }
+          function armer() {
+            remplacer = true;
+          }
+          champ.addEventListener("focus", function () {
+            armer();
+            window.setTimeout(function () {
+              if (document.activeElement === champ) selectionner();
+            }, 0);
+          });
+          champ.addEventListener("mousedown", function () {
+            armer();
+            window.setTimeout(selectionner, 0);
+          });
+          champ.addEventListener("click", function () {
+            armer();
+            window.setTimeout(selectionner, 0);
+          });
+          champ.addEventListener("keydown", function (event) {
+            if (!remplacer) return;
+            if (/^[0-9]$/.test(event.key)) {
+              /* La première touche remplace toute la valeur existante. */
+              champ.value = "";
+              remplacer = false;
+            } else if (
+              ["Backspace", "Delete", "Tab", "Enter", "Home", "End",
+               "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(event.key) !== -1
+            ) {
+              remplacer = false;
+            }
+          });
+          champ.addEventListener("blur", function () {
+            remplacer = false;
+          });
+        });
+      });
+      modale.addEventListener("close", function () {
+        var formulaire = modale.querySelector("form");
+        if (!formulaire) return;
+        formulaire.reset();
+        /* Le reset restaure les cibles initiales : on réajuste les maximums. */
+        formulaire.querySelectorAll('input[name^="cible_"]').forEach(function (champ) {
+          champ.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      });
     });
   })();
 </script>

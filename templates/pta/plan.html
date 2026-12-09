@@ -120,7 +120,7 @@
 
 <div class="accordeon-plan">
   {% for og in objectifs %}
-  <details class="og" {% if forloop.first %}open{% endif %}>
+  <details class="og">
     <summary>
       <svg class="chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
       <div class="og-resume">
@@ -209,7 +209,7 @@
               {% for activite in os.activites.all %}
               <tr>
                 <td class="cellule-principale" data-label="Activité">
-                  <strong><a href="{% url 'activite_detail' activite.pk %}">{{ activite.libelle }}</a></strong>
+                  <strong>{{ activite.libelle }}</strong>
                   {% if activite.entites_impliquees %}<span class="meta">{{ activite.entites_impliquees }}</span>{% endif %}
                 </td>
                 <td data-label="Statut">
@@ -243,10 +243,6 @@
                         <a href="{% url 'suivi' %}?exercice={{ exercice.pk }}&activite={{ activite.pk }}">
                           <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-suivi"/></svg>
                           Suivi
-                        </a>
-                        <a href="{% url 'activite_detail' activite.pk %}">
-                          <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-tableau"/></svg>
-                          Fiche et indicateurs
                         </a>
                         <a href="{% url 'activite_update' activite.pk %}">
                           <svg class="icone" width="15" height="15" aria-hidden="true"><use href="#i-crayon"/></svg>

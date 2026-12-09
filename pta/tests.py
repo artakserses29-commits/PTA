@@ -1,5 +1,7 @@
 """Tests des permissions et de la saisie du plan."""
 
+from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -190,6 +192,56 @@ class PermissionsPlanTests(TestCase):
         self.assertEqual(activite.trimestre, 4)
         self.assertEqual(activite.baseline, 12)
         self.assertEqual(activite.cible_annuelle, 30)
+
+    def test_chef_cree_une_activite_avec_indicateur(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("activite_create"),
+            {
+                "objectif_specifique": self.os_smo.pk,
+                "libelle": "Activité avec indicateur",
+                "description": "",
+                "entites_impliquees": "DGM",
+                "impact_socio_economique": "",
+                "statut": Activite.Statut.EN_COURS,
+                "trimestre": "2",
+                "baseline": "23",
+                "cible_annuelle": "30",
+                "ordre": "",
+                "indicateur_libelle": "Nombre de stations installées",
+            },
+        )
+        self.assertRedirects(response, reverse("plan"))
+        activite = Activite.objects.get(libelle="Activité avec indicateur")
+        indicateur = activite.indicateurs.get()
+        self.assertEqual(indicateur.libelle, "Nombre de stations installées")
+        self.assertEqual(indicateur.code, "IND1")
+        self.assertEqual(indicateur.baseline, "23")
+        self.assertEqual(indicateur.cible_annuelle, Decimal("30"))
+
+    def test_modification_activite_met_a_jour_l_indicateur(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("activite_update", args=[self.activite_smo.pk]),
+            {
+                "objectif_specifique": self.os_smo.pk,
+                "libelle": self.activite_smo.libelle,
+                "description": "",
+                "entites_impliquees": "DGM",
+                "impact_socio_economique": "",
+                "statut": Activite.Statut.EN_COURS,
+                "trimestre": "3",
+                "baseline": "5",
+                "cible_annuelle": "10",
+                "ordre": "",
+                "indicateur_libelle": "Indicateur mis à jour",
+            },
+        )
+        self.assertRedirects(response, reverse("plan"))
+        self.indicateur_smo.refresh_from_db()
+        self.assertEqual(self.indicateur_smo.libelle, "Indicateur mis à jour")
+        self.assertEqual(self.indicateur_smo.baseline, "5")
+        self.assertEqual(self.indicateur_smo.cible_annuelle, Decimal("10"))
 
     def test_statuts_disponibles(self):
         self.assertEqual(

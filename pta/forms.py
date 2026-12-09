@@ -77,6 +77,16 @@ class ObjectifSpecifiqueForm(BootstrapFormMixin, forms.ModelForm):
 
 
 class ActiviteForm(BootstrapFormMixin, forms.ModelForm):
+    indicateur_libelle = forms.CharField(
+        label="Indicateur",
+        required=False,
+        max_length=250,
+        help_text=(
+            "Libellé de l'indicateur suivi pour cette activité. "
+            "Il alimente la colonne Indicateur du suivi trimestriel."
+        ),
+    )
+
     class Meta:
         model = Activite
         fields = [
@@ -122,6 +132,39 @@ class ActiviteForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["objectif_specifique"].label_from_instance = (
             libelle_objectif_specifique
         )
+        if not self.is_bound and self.instance and self.instance.pk:
+            indicateur = self.instance.indicateurs.order_by("ordre", "pk").first()
+            if indicateur is not None:
+                self.initial["indicateur_libelle"] = indicateur.libelle
+
+    def save(self, commit=True):
+        activite = super().save(commit=commit)
+        if not commit:
+            return activite
+
+        libelle = (self.cleaned_data.get("indicateur_libelle") or "").strip()
+        if not libelle:
+            return activite
+
+        baseline = str(activite.baseline if activite.baseline is not None else "")
+        cible = Decimal(activite.cible_annuelle or 0)
+        indicateur = activite.indicateurs.order_by("ordre", "pk").first()
+        if indicateur is None:
+            Indicateur.objects.create(
+                activite=activite,
+                code="IND1",
+                libelle=libelle,
+                baseline=baseline,
+                unite_mesure="nombre",
+                cible_annuelle=cible,
+                ordre=1,
+            )
+        else:
+            indicateur.libelle = libelle
+            indicateur.baseline = baseline
+            indicateur.cible_annuelle = cible
+            indicateur.save(update_fields=["libelle", "baseline", "cible_annuelle"])
+        return activite
 
     def clean(self):
         cleaned = super().clean()

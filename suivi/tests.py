@@ -146,3 +146,334 @@ class SuiviTests(TestCase):
         self.client.force_login(self.directeur)
         response = self.client.get(reverse("suivi"))
         self.assertEqual(response.status_code, 200)
+
+    def test_suivi_calcule_baseline_actualisee_et_reste(self):
+        self.indicateur_smo.baseline = "23"
+        self.indicateur_smo.cible_annuelle = Decimal("100")
+        self.indicateur_smo.save()
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("1")
+        )
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=2, valeur=Decimal("2")
+        )
+
+        self.client.force_login(self.chef_smo)
+        response = self.client.get(reverse("suivi"), {"trimestre": 2})
+        self.assertEqual(response.status_code, 200)
+        ligne = next(
+            ligne
+            for ligne in response.context["lignes"]
+            if ligne["activite"] == self.activite_smo
+        )
+        item = next(
+            item
+            for item in ligne["indicateurs"]
+            if item["indicateur"] == self.indicateur_smo
+        )
+        self.assertEqual(item["cumul"], Decimal("3"))
+        self.assertEqual(item["baseline_actuelle"], Decimal("26"))
+        self.assertEqual(item["reste"], Decimal("97"))
+
+    def test_suivi_affiche_le_bouton_modifier_et_la_modale(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.get(reverse("suivi"))
+        self.assertContains(response, "Modifier")
+        self.assertContains(
+            response, f'data-ouvrir-modale="modale-{self.activite_smo.pk}"'
+        )
+        self.assertContains(
+            response, f'name="valeur_{self.indicateur_smo.pk}"'
+        )
+        self.assertContains(response, "Reste")
+        self.assertContains(response, 'step="1"')
+        self.assertContains(
+            response, f'name="cible_{self.indicateur_smo.pk}"'
+        )
+        self.assertContains(response, 'max="100"')
+        self.assertNotContains(
+            response, f'name="commentaire_{self.indicateur_smo.pk}"'
+        )
+        self.assertNotContains(response, "Réalisé T")
+        self.assertNotContains(response, "Cumul à T")
+        self.assertNotContains(response, "— T4")
+        self.assertNotContains(
+            response, "Le réalisé ne peut pas dépasser la cible annuelle."
+        )
+        self.assertNotContains(response, 'class="actions-page"')
+
+    def test_modification_cible_annuelle_synchronise_activite(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "3",
+                f"cible_{self.indicateur_smo.pk}": "10",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.indicateur_smo.refresh_from_db()
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.indicateur_smo.cible_annuelle, Decimal("10"))
+        self.assertEqual(self.activite_smo.cible_annuelle, 10)
+        self.assertEqual(
+            Realisation.objects.get(
+                indicateur=self.indicateur_smo, trimestre=2
+            ).valeur,
+            Decimal("3"),
+        )
+
+    def test_realise_superieur_a_la_cible_refuse(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "101",
+            },
+            follow=True,
+        )
+        self.assertContains(response, "ne peut pas dépasser")
+        self.assertFalse(
+            Realisation.objects.filter(
+                indicateur=self.indicateur_smo, trimestre=2
+            ).exists()
+        )
+
+    def test_cible_annuelle_decimale_refusee(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "1",
+                f"cible_{self.indicateur_smo.pk}": "2.5",
+            },
+            follow=True,
+        )
+        self.assertContains(response, "cible annuelle doit être un nombre entier")
+        self.assertFalse(
+            Realisation.objects.filter(
+                indicateur=self.indicateur_smo, trimestre=2
+            ).exists()
+        )
+
+    def test_saisie_cumulee_ajuste_le_trimestre(self):
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("2")
+        )
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "5",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            Realisation.objects.get(
+                indicateur=self.indicateur_smo, trimestre=2
+            ).valeur,
+            Decimal("3"),
+        )
+
+    def test_saisie_cumulee_refuse_un_nombre_decimal(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "3.5",
+            },
+            follow=True,
+        )
+        self.assertContains(response, "nombre entier")
+        self.assertFalse(
+            Realisation.objects.filter(
+                indicateur=self.indicateur_smo, trimestre=2
+            ).exists()
+        )
+
+    def test_saisie_cumulee_inferieure_au_precedent_ajuste_les_trimestres(self):
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("4")
+        )
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=2, valeur=Decimal("2")
+        )
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 3,
+                f"valeur_{self.indicateur_smo.pk}": "3",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        valeurs = {
+            realisation.trimestre: realisation.valeur
+            for realisation in Realisation.objects.filter(
+                indicateur=self.indicateur_smo
+            )
+        }
+        self.assertEqual(
+            valeurs,
+            {1: Decimal("3"), 2: Decimal("0"), 3: Decimal("0")},
+        )
+
+    def test_saisie_cumulee_a_zero_efface_les_trimestres_precedents(self):
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("4")
+        )
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=2, valeur=Decimal("2")
+        )
+        self.activite_smo.statut = Activite.Statut.TERMINE
+        self.activite_smo.save()
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 3,
+                f"valeur_{self.indicateur_smo.pk}": "0",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        valeurs = {
+            realisation.trimestre: realisation.valeur
+            for realisation in Realisation.objects.filter(
+                indicateur=self.indicateur_smo
+            )
+        }
+        self.assertEqual(
+            valeurs,
+            {1: Decimal("0"), 2: Decimal("0"), 3: Decimal("0")},
+        )
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.EN_COURS)
+
+    def test_saisie_cumulee_conserve_le_commentaire_existant(self):
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("2")
+        )
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo,
+            trimestre=2,
+            valeur=Decimal("1"),
+            commentaire="Commentaire existant",
+        )
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "4",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        realisation = Realisation.objects.get(
+            indicateur=self.indicateur_smo, trimestre=2
+        )
+        self.assertEqual(realisation.valeur, Decimal("2"))
+        self.assertEqual(realisation.commentaire, "Commentaire existant")
+
+    def test_reste_zero_passe_le_statut_a_termine(self):
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "10",
+                f"cible_{self.indicateur_smo.pk}": "10",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.TERMINE)
+
+    def test_cible_superieure_au_realise_repasse_le_statut_en_cours(self):
+        self.indicateur_smo.cible_annuelle = Decimal("10")
+        self.indicateur_smo.save()
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("10")
+        )
+        self.activite_smo.statut = Activite.Statut.TERMINE
+        self.activite_smo.save()
+        self.client.force_login(self.chef_smo)
+        response = self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "10",
+                f"cible_{self.indicateur_smo.pk}": "20",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.EN_COURS)
+
+    def test_statut_annule_conserve_malgre_le_reste_zero(self):
+        self.indicateur_smo.cible_annuelle = Decimal("10")
+        self.indicateur_smo.save()
+        self.activite_smo.statut = Activite.Statut.ANNULE
+        self.activite_smo.save()
+        self.client.force_login(self.chef_smo)
+        self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "10",
+            },
+        )
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.ANNULE)
+
+    def test_statut_termine_seulement_si_tous_les_indicateurs_sont_complets(self):
+        autre = Indicateur.objects.create(
+            activite=self.activite_smo,
+            code="I1.1.1.2",
+            libelle="Autre indicateur",
+            cible_annuelle=Decimal("5"),
+        )
+        self.client.force_login(self.chef_smo)
+        self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "10",
+                f"cible_{self.indicateur_smo.pk}": "10",
+                f"valeur_{autre.pk}": "2",
+            },
+        )
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.EN_COURS)
+
+        self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{autre.pk}": "5",
+            },
+        )
+        self.activite_smo.refresh_from_db()
+        self.assertEqual(self.activite_smo.statut, Activite.Statut.TERMINE)
+
+    def test_directeur_ne_voit_pas_le_bouton_modifier(self):
+        self.client.force_login(self.directeur)
+        response = self.client.get(reverse("suivi"))
+        self.assertNotContains(response, "data-ouvrir-modale=")

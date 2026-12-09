@@ -1312,45 +1312,6 @@ svg.icone circle[r="1.5"] {
   max-height: 62vh;
 }
 
-.detail-trimestres {
-  border-top: 1px solid var(--bordure);
-}
-
-.detail-trimestres > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.7rem 1.1rem;
-  color: var(--bleu);
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-
-.detail-trimestres > summary::-webkit-details-marker { display: none; }
-
-.detail-trimestres > summary::after {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.15s ease;
-}
-
-.detail-trimestres[open] > summary::after {
-  transform: rotate(-135deg);
-}
-
-.detail-trimestres .table-scroll {
-  max-height: none;
-  border-top: 1px solid var(--bordure);
-}
-
 /* ==========================================================================
    Formulaires
    ========================================================================== */
@@ -1870,6 +1831,21 @@ textarea.form-control { min-height: auto; }
   line-height: 1.4;
 }
 
+.carte-activite .contexte-activite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.carte-activite .contexte-activite strong {
+  color: var(--texte);
+  font-weight: 600;
+}
+
 .carte-activite .titre-activite .code {
   color: var(--muted);
   font-weight: 600;
@@ -1886,7 +1862,10 @@ textarea.form-control { min-height: auto; }
   font-size: 0.82rem;
 }
 
-.table-suivi thead th {
+.carte-activite .table-suivi thead th {
+  background: var(--surface);
+  border-bottom-color: var(--bordure);
+  color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.035em;
 }
@@ -1927,6 +1906,112 @@ textarea.form-control { min-height: auto; }
 
 .table-suivi .commentaire input {
   min-width: 150px;
+}
+
+/* --- Modification de la réalisation ------------------------------------- */
+
+.modale-realisation {
+  width: min(94vw, 560px);
+  max-height: 88vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: var(--texte);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+.modale-realisation::backdrop {
+  background: rgba(13, 42, 40, 0.46);
+  backdrop-filter: blur(2px);
+}
+
+.modale-realisation-carte {
+  max-height: 88vh;
+  margin: 0;
+  padding: 1.25rem 1.3rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  overflow-y: auto;
+}
+
+.modale-realisation h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.modale-realisation .modale-sous-titre {
+  margin: 0.15rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.modale-realisation .modale-indicateurs {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.modale-realisation .modale-indicateur {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.modale-realisation .modale-indicateur:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.modale-realisation input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.modale-realisation input[type="number"]::-webkit-outer-spin-button,
+.modale-realisation input[type="number"]::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.modale-realisation .modale-champs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.modale-realisation .modale-champ {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modale-realisation .modale-champ .form-control {
+  flex: 0 0 140px;
+  width: 140px;
+}
+
+.modale-realisation .modale-etiquette {
+  display: block;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.modale-realisation .modale-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.15rem;
+}
+
+@media (max-width: 575.98px) {
+  .modale-realisation .modale-champ .form-control {
+    flex-basis: 120px;
+    width: 120px;
+  }
 }
 
 /* ==========================================================================

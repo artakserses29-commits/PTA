@@ -115,9 +115,6 @@
   <div class="avancement-grand">
     <strong>{% if avancement is not None %}{{ avancement|floatformat:"-2" }}{% else %}—{% endif %}</strong>
     <span>{% if avancement is not None %}%{% endif %}</span>
-    <span class="avancement-note">
-      Cible cumulée : {% if cible_moyenne is not None %}{{ cible_moyenne|floatformat:0 }} %{% else %}—{% endif %}
-    </span>
   </div>
   <div class="jauge" role="progressbar" aria-label="Avancement global" {% if avancement is not None %}aria-valuenow="{{ avancement|unlocalize }}"{% else %}aria-valuetext="Non mesurable"{% endif %} aria-valuemin="0" aria-valuemax="100">
     <span style="width: {{ avancement|default_if_none:0|unlocalize }}%"></span>
@@ -193,10 +190,8 @@
         {% for ligne in lignes %}
         <tr>
           <td class="cellule-principale" data-label="Activité">
-            <a href="{% url 'activite_detail' ligne.activite.pk %}?trimestre={{ trimestre }}">
-              <span class="meta">{{ ligne.activite.objectif_specifique.code }}</span>
-              <strong>{{ ligne.activite.libelle }}</strong>
-            </a>
+            <span class="meta">{{ ligne.activite.objectif_specifique.code }}</span>
+            <strong>{{ ligne.activite.libelle }}</strong>
           </td>
           {% if not service_affiche %}<td data-label="Service">{{ ligne.service.code }}</td>{% endif %}
           <td data-label="Statut">

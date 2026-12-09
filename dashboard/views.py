@@ -1,6 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from core.filtres import (
@@ -11,7 +10,7 @@ from core.filtres import (
 from organisation.models import Direction, Service
 from pta.models import Activite, Exercice
 
-from .kpi import donnees_dashboard, detail_activite
+from .kpi import donnees_dashboard
 
 
 def trimestre_courant():
@@ -84,32 +83,3 @@ def dashboard(request):
         "service_affiche": service_affiche,
     }
     return render(request, "dashboard/dashboard.html", context)
-
-
-@login_required
-def activite_detail(request, pk):
-    activite = get_object_or_404(
-        Activite.objects.select_related(
-            "objectif_specifique",
-            "objectif_specifique__objectif_global",
-            "objectif_specifique__objectif_global__service",
-            "objectif_specifique__objectif_global__service__direction",
-            "budget",
-        ).prefetch_related("indicateurs__realisations"),
-        pk=pk,
-    )
-    if not request.user.acces_global and activite.service != request.user.service:
-        raise PermissionDenied
-
-    trimestre = _trimestre_depuis_requete(request)
-    data = detail_activite(activite, trimestre)
-    return render(
-        request,
-        "dashboard/activite_detail.html",
-        {
-            **data,
-            "exercice": activite.exercice,
-            "trimestres": range(1, 5),
-            "est_chef": request.user.est_chef_service,
-        },
-    )

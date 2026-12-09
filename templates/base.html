@@ -85,7 +85,7 @@
 
     <div class="nav-section">
       <p class="nav-section-titre">Suivi</p>
-      <a class="nav-lien {% if url_name == 'suivi' or url_name == 'activite_detail' %}actif{% endif %}" {% if url_name == 'suivi' or url_name == 'activite_detail' %}aria-current="page"{% endif %} href="{% url 'suivi' %}">
+      <a class="nav-lien {% if url_name == 'suivi' %}actif{% endif %}" {% if url_name == 'suivi' %}aria-current="page"{% endif %} href="{% url 'suivi' %}">
         <svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg>
         <span>Suivi trimestriel</span>
       </a>
