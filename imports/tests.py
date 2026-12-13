@@ -1,7 +1,9 @@
 """Tests du parseur, de l'application et de l'export du canevas."""
 
+from datetime import date
 from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
@@ -120,17 +122,75 @@ class ImportCanevasTests(TestCase):
         self.assertEqual(activite.baseline, 23)
         self.assertEqual(activite.cible_annuelle, 3)
 
-    def test_export_suivi_et_synthese_sans_retard(self):
+    @patch("pta.statuts.timezone.localdate", return_value=date(2025, 5, 15))
+    def test_export_colore_le_trimestre_sans_colonne_de_statut(self, _localdate):
         resultat = parse_canevas(construire_canevas())
         appliquer(resultat, self.service, self.exercice, "creation")
+        activite_jaune = Activite.objects.get(libelle="Activité 1")
+        activite_jaune.trimestre = 2
+        activite_jaune.save(update_fields=["trimestre"])
+        activite_rouge = Activite.objects.get(libelle="Activité 2")
+        activite_rouge.trimestre = 1
+        activite_rouge.save(update_fields=["trimestre"])
+        terminee = Activite.objects.create(
+            objectif_specifique=activite_jaune.objectif_specifique,
+            libelle="Activité terminée",
+            statut=Activite.Statut.TERMINE,
+            trimestre=3,
+        )
+        annulee = Activite.objects.create(
+            objectif_specifique=activite_jaune.objectif_specifique,
+            libelle="Activité annulée",
+            statut=Activite.Statut.ANNULE,
+            trimestre=4,
+        )
 
         classeur = exporter_service(self.service, self.exercice)
-        entetes_suivi = [cellule.value for cellule in classeur["Suivi"][3]]
-        self.assertNotIn("En retard", entetes_suivi)
+        pta = classeur[f"PTA {self.exercice.annee}"]
+
+        def case_trimestre(libelle, trimestre):
+            return next(
+                ligne[7 + trimestre - 1]
+                for ligne in pta.iter_rows(min_row=6)
+                if ligne[2].value == libelle
+            )
+
+        # T2 encore rattrapable le 15 mai : case en jaune.
+        self.assertTrue(
+            case_trimestre("Activité 1", 2)
+            .fill.fgColor.rgb.upper()
+            .endswith("FFF2CC")
+        )
+        # T1 dépassé : case en rouge.
+        self.assertTrue(
+            case_trimestre("Activité 2", 1)
+            .fill.fgColor.rgb.upper()
+            .endswith("FCE4D6")
+        )
+        # Les activités terminée et annulée gardent leur trimestre marqué.
+        for libelle, trimestre, couleur in (
+            ("Activité terminée", terminee.trimestre, "E2EFDA"),
+            ("Activité annulée", annulee.trimestre, "E7E6E6"),
+        ):
+            cellule = case_trimestre(libelle, trimestre)
+            self.assertTrue(cellule.fill.fgColor.rgb.upper().endswith(couleur))
+
+        suivi = classeur["Suivi"]
+        entetes_suivi = [cellule.value for cellule in suivi[3]]
+        self.assertNotIn("Statut", entetes_suivi)
+        valeurs_suivi = [
+            cellule.value
+            for ligne in suivi.iter_rows(min_row=4)
+            for cellule in ligne
+            if cellule.value is not None
+        ]
+        self.assertNotIn("En retard", valeurs_suivi)
+        self.assertNotIn("Trop tard", valeurs_suivi)
 
         consolide = exporter_consolide(self.exercice, [self.service])
         entetes_synthese = [cellule.value for cellule in consolide["Synthèse"][3]]
         self.assertNotIn("En retard", entetes_synthese)
+        self.assertNotIn("Trop tard", entetes_synthese)
 
     def test_cibles_vides_donnent_25_pourcent(self):
         resultat = parse_canevas(construire_canevas())
@@ -252,3 +312,23 @@ class PermissionsImportTests(TestCase):
         )
         self.lot.refresh_from_db()
         self.assertEqual(self.lot.statut, ImportBatch.Statut.ANNULE)
+
+    def test_export_sans_exercice_demande_le_choix(self):
+        self.client.force_login(self.chef)
+        response = self.client.get(reverse("export_canevas"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Choisissez l'exercice à exporter")
+        self.assertContains(
+            response, f"{reverse('export_canevas')}?exercice={self.exercice.pk}"
+        )
+
+    def test_export_avec_exercice_renvoie_le_classeur(self):
+        self.client.force_login(self.chef)
+        response = self.client.get(
+            reverse("export_canevas"), {"exercice": self.exercice.pk}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Content-Type"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )

@@ -6,6 +6,7 @@ sur les autres tant que l'utilisateur ne la modifie pas.
 """
 
 CLE_SESSION = "filtres_consultation"
+CLE_PONCTUEL = "filtre_ponctuel"
 
 CHAMPS = (
     "exercice",
@@ -55,6 +56,28 @@ def valeur_session_filtre(request, champ, defaut=None):
     return etat(request).get(champ, defaut)
 
 
+def memoriser_filtre_ponctuel(request, valeurs):
+    """Enregistre un filtre appliqué à la prochaine page, puis oublié.
+
+    Utilisé par les liens de notification : le tableau de bord s'ouvre filtré
+    sur l'activité, mais un rechargement retrouve les filtres habituels.
+    """
+    request.session[CLE_PONCTUEL] = {
+        champ: str(valeurs[champ])
+        for champ in CHAMPS
+        if champ in valeurs
+    }
+
+
+def consommer_filtre_ponctuel(request):
+    """Lit puis efface le filtre ponctuel."""
+    valeurs = request.session.pop(CLE_PONCTUEL, None)
+    if not isinstance(valeurs, dict):
+        return {}
+    return {champ: valeurs[champ] for champ in CHAMPS if champ in valeurs}
+
+
 def oublier_filtres(request):
     """Efface la mémoire des filtres pour revenir aux valeurs par défaut."""
     request.session.pop(CLE_SESSION, None)
+    request.session.pop(CLE_PONCTUEL, None)

@@ -52,7 +52,7 @@
         <li>Le filtre <strong>Trimestre prévisionnel</strong> de Mon plan masque les objectifs et activités non prévus pour le trimestre choisi.</li>
         <li>Renseignez le libellé de l'<strong>indicateur</strong> dans le formulaire de l'activité : sa baseline et sa cible annuelle sont reprises de l'activité.</li>
         <li>Renseignez le <strong>budget estimatif</strong> : montant et devise, puis financements État, PTF et Autres en Ariary.</li>
-        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : en cours, terminé ou annulé. Le trimestre prévisionnel reste indépendant du statut et peut être décalé.</li>
+        <li>Mettez à jour le <strong>statut de vie</strong> de l'activité : en cours, terminé ou annulé. Les statuts <strong>En retard</strong> et <strong>Trop tard</strong> sont calculés automatiquement. Le trimestre prévisionnel reste indépendant du statut et peut être décalé.</li>
       </ol>
       <div class="alert alert-info mb-0">
         Le directeur et l'administrateur consultent les plans en lecture seule. Seul le chef de service peut créer, modifier ou supprimer les éléments de son plan.
@@ -63,11 +63,19 @@
       <h2><span class="numero">3</span> Saisir les réalisations trimestrielles</h2>
       <ol>
         <li>Ouvrez <strong>Suivi trimestriel</strong> et choisissez l'exercice et le trimestre.</li>
+        <li>Le filtre Trimestre affiche les activités dont le <strong>trimestre prévisionnel</strong> correspond. Le réalisé affiché reste cumulé jusqu'à ce trimestre.</li>
         <li>Ouvrez la modale <strong>Modifier</strong> d'une activité et saisissez le <strong>réalisé cumulé</strong> et la <strong>cible annuelle</strong> de ses indicateurs.</li>
         <li>Enregistrez : les valeurs sont mises à jour et le statut de l'activité est recalculé.</li>
       </ol>
       <p>Une valeur déjà saisie peut être corrigée à tout moment <strong>jusqu'à la clôture annuelle</strong>. Après clôture, l'exercice passe en lecture seule.</p>
       <p class="texte-doux petit mb-0">Le réalisé saisi est un cumul : l'application ajuste les réalisations des trimestres pour respecter ce cumul.</p>
+      <p class="mt-3"><strong>Statut de retard</strong> : il est calculé automatiquement, avec deux niveaux.</p>
+      <ul>
+        <li><strong>En retard</strong> (jaune) : le cumul réalisé n'atteint pas la cible cumulée de la fin du trimestre précédent, et il reste plus de 7 jours avant la fin du trimestre prévisionnel. Le retard est encore rattrapable.</li>
+        <li><strong>Trop tard</strong> (rouge) : l'activité est encore en retard dans les 7 derniers jours du trimestre prévisionnel (J-7 inclus), ou le trimestre prévisionnel est dépassé, ou l'exercice est passé ou clôturé.</li>
+        <li>Une activité sans trimestre prévisionnel, terminée ou annulée n'est jamais en retard.</li>
+      </ul>
+      <p class="texte-doux petit mb-0">Le trimestre de référence est le trimestre du jour pour l'exercice courant, T4 pour un exercice passé encore ouvert, et le trimestre de clôture pour un exercice clôturé. Exemple pour un T3 se terminant le 30 septembre : jaune jusqu'au 22 septembre, rouge à partir du 23.</p>
     </section>
 
     <section class="guide-section" id="import">
@@ -90,10 +98,10 @@
 
     <section class="guide-section" id="export">
       <h2><span class="numero">5</span> Exporter un plan</h2>
-      <p>Depuis le plan ou la page Import / Export, cliquez sur <strong>Exporter</strong>. Le classeur contient :</p>
+      <p>Depuis le plan ou la page Import / Export, cliquez sur <strong>Exporter</strong> puis choisissez l'<strong>exercice</strong> à télécharger. Le classeur contient :</p>
       <ul>
-        <li>la feuille <strong>PTA</strong> au format officiel, avec les colonnes techniques masquées ;</li>
-        <li>la feuille <strong>Suivi</strong> : statut, cibles, réalisations, taux, écart et budget ;</li>
+        <li>la feuille <strong>PTA</strong> au format officiel, avec les colonnes techniques masquées ; la case du trimestre prévisionnel est colorée en <strong>jaune</strong> si l'activité est en retard et encore rattrapable, en <strong>rouge</strong> si elle est trop tard, en <strong>vert</strong> si elle est terminée et en <strong>gris</strong> si elle est annulée ;</li>
+        <li>la feuille <strong>Suivi</strong> : cible annuelle, cumul réalisé, reste, taux et budget ;</li>
         <li>la feuille <strong>Références</strong> : codes des objectifs et des indicateurs, libellés des activités.</li>
       </ul>
       <p class="mb-0">Le directeur peut exporter un classeur <strong>consolidé</strong> : une feuille Synthèse et une feuille par service.</p>
@@ -101,22 +109,21 @@
 
     <section class="guide-section" id="directeur">
       <h2><span class="numero">6</span> Directeur : consulter la synthèse</h2>
-      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche.</p>
-      <p class="mb-0">Le tableau présente la cible cumulée, le réalisé, l'écart en points et le budget. Les totaux budgétaires sont affichés <strong>par devise</strong> ; les financements État, PTF et Autres sont en Ariary.</p>
+      <p>Le directeur accède à tous les services, sans droit de modification. Le tableau de bord permet de filtrer par direction, service, statut, trimestre et recherche. L'option <strong>Tous</strong> du filtre Trimestre affiche toutes les activités de l'exercice et cumule les réalisations des quatre trimestres.</p>
+      <p class="mb-0">Le tableau présente, pour le trimestre sélectionné, les activités prévues avec leur cible annuelle, leur réalisé cumulé et leur budget. Les totaux budgétaires sont affichés <strong>par devise</strong> ; les financements État, PTF et Autres sont en Ariary.</p>
     </section>
 
     <section class="guide-section" id="admin">
       <h2><span class="numero">7</span> Administrateur : back-office</h2>
-      <p>L'administration métier est accessible depuis la section <strong>Administration</strong> de la barre latérale, réservée aux comptes administrateurs. Elle s'organise en six espaces :</p>
+      <p>L'administration métier est accessible depuis la section <strong>Administration</strong> de la barre latérale, réservée aux comptes administrateurs. Elle s'organise en cinq espaces :</p>
       <ul>
-        <li><strong>Vue d'ensemble</strong> : accès rapide aux cinq espaces de gestion.</li>
         <li><strong>Comptes &amp; accès</strong> : créer un compte, modifier son rôle ou son service, réinitialiser son mot de passe, le désactiver ou le réactiver. Un compte n'est jamais supprimé et le mot de passe généré n'est affiché qu'une seule fois.</li>
-        <li><strong>Exercices</strong> : créer une année, définir l'exercice courant, clôturer, réouvrir ou supprimer un exercice. La suppression exige de saisir l'année et reste bloquée si des imports y sont rattachés.</li>
+        <li><strong>Exercices</strong> : créer une année, définir l'exercice courant, clôturer, réouvrir ou supprimer un exercice. L'année d'un exercice n'est plus modifiable après sa création. La suppression exige de saisir l'année et reste bloquée si des imports y sont rattachés.</li>
         <li><strong>Structure</strong> : gérer les directions et leurs services. Une direction avec des services actifs, ou un service avec un chef actif, ne peut pas être désactivé ; la suppression n'est possible que sans dépendance.</li>
         <li><strong>Journal d'audit</strong> : consulter les actions sensibles (comptes, structure, exercices, plans, suivis, imports) avec le détail avant/après.</li>
         <li><strong>Imports</strong> : consulter l'historique, ouvrir l'aperçu et télécharger le fichier, en lecture seule.</li>
       </ul>
-      <p class="texte-doux petit mb-0">Les superusers disposent en bas de la vue d'ensemble d'un lien discret vers l'administration technique Django. L'administrateur métier ne saisit pas les plans : il prépare la structure, les comptes et les exercices.</p>
+      <p class="texte-doux petit mb-0">L'administration métier est le seul back-office : il n'existe pas d'interface technique Django séparée. L'administrateur ne saisit pas les plans : il prépare la structure, les comptes et les exercices.</p>
     </section>
 
     <section class="guide-section" id="regles">
@@ -129,9 +136,13 @@
           <tbody>
             <tr><td>Taux d'un indicateur</td><td>min(100 %, cumul réalisé ÷ cible annuelle)</td></tr>
             <tr><td>Taux d'une activité</td><td>moyenne des taux de ses indicateurs, chacun plafonné à 100 %</td></tr>
-            <tr><td>Cible cumulée</td><td>somme des cibles trimestrielles jusqu'au trimestre choisi</td></tr>
-            <tr><td>Écart</td><td>cible cumulée − réalisé cumulé</td></tr>
+            <tr><td>Périmètre du tableau de bord</td><td>avec un trimestre, seules les activités du trimestre prévisionnel sélectionné sont affichées et agrégées ; avec « Tous », toutes les activités de l'exercice et tous les trimestres sont pris en compte</td></tr>
+            <tr><td>Activité annulée</td><td>visible et comptée dans les statuts, mais exclue de l'avancement global, de l'avancement par service et de tous les totaux budgétaires</td></tr>
+            <tr><td>Périmètre du Suivi</td><td>seules les activités dont le trimestre prévisionnel correspond au trimestre sélectionné sont affichées ; les activités sans trimestre prévisionnel ne figurent dans aucun trimestre</td></tr>
             <tr><td>Trimestre prévisionnel</td><td>trimestre d'achèvement prévu, indépendant du statut de l'activité</td></tr>
+            <tr><td>Statut En retard (jaune)</td><td>cumul réalisé inférieur à la cible cumulée de la fin du trimestre précédent, avec plus de 7 jours avant la fin du trimestre prévisionnel : le retard est encore rattrapable</td></tr>
+            <tr><td>Statut Trop tard (rouge)</td><td>encore en retard dans les 7 derniers jours du trimestre prévisionnel, ou trimestre prévisionnel dépassé, ou exercice passé ou clôturé</td></tr>
+            <tr><td>Cloche de notifications</td><td>signale les activités En retard, Trop tard et Terminé non lues ; le badge compte ces trois alertes. Un clic marque l'activité comme lue et ouvre le tableau de bord sur un filtre temporaire, effacé au rechargement. « Marquer tout comme lu » vide le badge. L'état lu est conservé après déconnexion et reconnexion. Un chef voit son service ; un directeur ou un administrateur voit tous les services.</td></tr>
             <tr><td>Budget</td><td>totaux par devise, jamais additionnés entre devises</td></tr>
             <tr><td>Financements</td><td>État, PTF et Autres en Ariary uniquement</td></tr>
             <tr><td>Activité non mesurable</td><td>aucun indicateur avec une cible annuelle positive</td></tr>
@@ -145,6 +156,7 @@
       <p><strong>Pourquoi le bouton Modifier est-il absent ?</strong> Le compte est directeur ou administrateur, ou l'exercice est clôturé : la consultation est en lecture seule.</p>
       <p><strong>Pourquoi l'import refuse-t-il mon fichier ?</strong> Vérifiez que le service et l'exercice existent, que l'exercice est ouvert et que le fichier contient une feuille avec la ligne SERVICE et l'année.</p>
       <p><strong>Pourquoi deux budgets ne s'additionnent-ils pas ?</strong> Les montants estimatifs peuvent être en USD, EUR ou MGA. Additionner des devises différentes produirait un total faux.</p>
+      <p><strong>Que signifie le badge de la cloche ?</strong> Il compte toutes les notifications non lues : activités En retard, Trop tard et Terminé. Cliquer sur une notification la marque comme lue et la retire du badge ; l'état est conservé même après déconnexion. « Marquer tout comme lu » retire toutes les notifications non lues de l'exercice affiché.</p>
       <p class="mb-0"><strong>Comment corriger une réalisation ?</strong> Revenez sur le suivi du trimestre concerné, modifiez la valeur et enregistrez, tant que l'exercice n'est pas clôturé.</p>
     </section>
   </div>

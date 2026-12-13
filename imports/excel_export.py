@@ -6,14 +6,22 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from dashboard.kpi import detail_activite, totaux_budget
+from dashboard.kpi import arrondi, totaux_budget
 from pta.models import Activite, ObjectifGlobal, ObjectifSpecifique
+from pta.statuts import EN_RETARD, TROP_TARD, statuts_effectifs
 
 GRIS = "D9E2F3"
 BLEU = "1F4E79"
 VERT = "E2EFDA"
 JAUNE = "FFF2CC"
 ROUGE = "FCE4D6"
+GRIS_ANNULE = "E7E6E6"
+FONDS_TRIMESTRE = {
+    EN_RETARD: JAUNE,
+    TROP_TARD: ROUGE,
+    Activite.Statut.TERMINE: VERT,
+    Activite.Statut.ANNULE: GRIS_ANNULE,
+}
 BORDURE = Border(
     left=Side(style="thin", color="B4C6E7"),
     right=Side(style="thin", color="B4C6E7"),
@@ -125,7 +133,7 @@ def remplir_canevas(ws, service, exercice):
         ws.column_dimensions[get_column_letter(colonne)].width = largeur
     ws.freeze_panes = "A6"
 
-    objectifs = (
+    objectifs = list(
         ObjectifGlobal.objects.filter(exercice=exercice, service=service)
         .prefetch_related(
             "objectifs_specifiques__activites__indicateurs",
@@ -133,6 +141,13 @@ def remplir_canevas(ws, service, exercice):
         )
         .order_by("ordre", "code")
     )
+    activites = [
+        activite
+        for objectif in objectifs
+        for objectif_specifique in objectif.objectifs_specifiques.all()
+        for activite in objectif_specifique.activites.all()
+    ]
+    statuts = statuts_effectifs(activites, exercice)
     ligne = 6
     for objectif in objectifs:
         premier_og = True
@@ -141,6 +156,7 @@ def remplir_canevas(ws, service, exercice):
             for activite in objectif_specifique.activites.all():
                 indicateurs = list(activite.indicateurs.all())
                 budget = getattr(activite, "budget", None)
+                statut = statuts.get(activite.pk, activite.statut)
                 lignes_activite = indicateurs or [None]
                 for index, indicateur in enumerate(lignes_activite):
                     if premier_og:
@@ -174,6 +190,14 @@ def remplir_canevas(ws, service, exercice):
                         _cellule(ws.cell(ligne, 19, indicateur.code))
                     _cellule(ws.cell(ligne, 17, objectif.code))
                     _cellule(ws.cell(ligne, 18, objectif_specifique.code))
+                    if index == 0 and activite.trimestre:
+                        fond = FONDS_TRIMESTRE.get(statut)
+                        if fond:
+                            colonne_trimestre = 7 + activite.trimestre
+                            _cellule(
+                                ws.cell(ligne, colonne_trimestre),
+                                fond=fond,
+                            )
                     ligne += 1
 
     ws.print_title_rows = "1:5"
@@ -185,19 +209,17 @@ def remplir_canevas(ws, service, exercice):
 
 def remplir_suivi(ws, service, exercice):
     ws.sheet_view.showGridLines = False
-    _titre(ws, f"SUIVI DU PTA {exercice.annee} — {service.code}", 20)
+    _titre(ws, f"SUIVI DU PTA {exercice.annee} — {service.code}", 11)
     entetes = [
-        "Activité", "Indicateur", "Statut", "Cible annuelle",
-        "Cible T1", "Réalisé T1", "Cible T2", "Réalisé T2",
-        "Cible T3", "Réalisé T3", "Cible T4", "Réalisé T4",
-        "Cumul réalisé", "Taux (%)", "Écart (pts)",
+        "Activité", "Indicateur", "Cible annuelle",
+        "Cumul réalisé", "Reste", "Taux (%)",
         "Budget estimatif", "Devise", "État (Ar)", "PTF (Ar)", "Autres (Ar)",
     ]
     for colonne, libelle in enumerate(entetes, start=1):
         _entete(ws.cell(3, colonne, libelle))
     ws.freeze_panes = "A4"
 
-    activites = (
+    activites = list(
         Activite.objects.filter(
             objectif_specifique__objectif_global__exercice=exercice,
             objectif_specifique__objectif_global__service=service,
@@ -213,35 +235,43 @@ def remplir_suivi(ws, service, exercice):
     )
     ligne = 4
     for activite in activites:
-        detail = detail_activite(activite, 4)
         budget = getattr(activite, "budget", None)
-        indicateurs = detail["indicateurs"] or [None]
-        for item in indicateurs:
+        indicateurs = list(activite.indicateurs.all()) or [None]
+        for indicateur in indicateurs:
             _cellule(ws.cell(ligne, 1, activite.libelle))
-            _cellule(ws.cell(ligne, 3, activite.get_statut_display()))
-            if item:
-                indicateur = item["indicateur"]
+            if indicateur is not None:
+                cible = indicateur.cible_annuelle or Decimal("0")
+                cumul = sum(
+                    (
+                        realisation.valeur
+                        for realisation in indicateur.realisations.all()
+                        if realisation.trimestre <= 4
+                    ),
+                    Decimal("0"),
+                )
+                taux = (
+                    arrondi(min(Decimal("1"), cumul / cible) * Decimal("100"))
+                    if cible > 0
+                    else None
+                )
+                reste = max(cible - cumul, Decimal("0"))
                 _cellule(ws.cell(ligne, 2, indicateur.libelle))
-                _cellule(ws.cell(ligne, 4, indicateur.cible_annuelle), format_nombre="#,##0.00")
-                for numero in range(1, 5):
-                    valeur = next(t for t in item["trimestres"] if t["trimestre"] == numero)
-                    _cellule(ws.cell(ligne, 4 + (numero - 1) * 2 + 1, valeur["cible"]), format_nombre="#,##0.00")
-                    _cellule(ws.cell(ligne, 4 + (numero - 1) * 2 + 2, valeur["valeur"]), format_nombre="#,##0.00")
-                _cellule(ws.cell(ligne, 13, item["cumul"]), format_nombre="#,##0.00")
-                _cellule(ws.cell(ligne, 14, item["taux"]), format_nombre="0.00")
-                _cellule(ws.cell(ligne, 15, detail["mesure"]["ecart"]), format_nombre="0.00")
+                _cellule(ws.cell(ligne, 3, cible), format_nombre="#,##0.00")
+                _cellule(ws.cell(ligne, 4, cumul), format_nombre="#,##0.00")
+                _cellule(ws.cell(ligne, 5, reste), format_nombre="#,##0.00")
+                _cellule(ws.cell(ligne, 6, taux), format_nombre="0.00")
             if budget:
-                _cellule(ws.cell(ligne, 16, budget.montant_estime), format_nombre="#,##0.00")
-                _cellule(ws.cell(ligne, 17, budget.devise))
-                _cellule(ws.cell(ligne, 18, budget.financement_etat), format_nombre="#,##0")
-                _cellule(ws.cell(ligne, 19, budget.financement_ptf), format_nombre="#,##0")
-                _cellule(ws.cell(ligne, 20, budget.financement_autres), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 7, budget.montant_estime), format_nombre="#,##0.00")
+                _cellule(ws.cell(ligne, 8, budget.devise))
+                _cellule(ws.cell(ligne, 9, budget.financement_etat), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 10, budget.financement_ptf), format_nombre="#,##0")
+                _cellule(ws.cell(ligne, 11, budget.financement_autres), format_nombre="#,##0")
             ligne += 1
 
-    largeurs = [34, 30, 14, 12, 9, 9, 9, 9, 9, 9, 9, 9, 12, 10, 10, 16, 8, 16, 16, 16]
+    largeurs = [34, 30, 12, 12, 10, 10, 16, 8, 16, 16, 16]
     for colonne, largeur in enumerate(largeurs, start=1):
         ws.column_dimensions[get_column_letter(colonne)].width = largeur
-    ws.auto_filter.ref = f"A3:T{max(3, ligne - 1)}"
+    ws.auto_filter.ref = f"A3:K{max(3, ligne - 1)}"
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -294,8 +324,10 @@ def statistiques_service(service, exercice):
         .select_related("budget")
         .prefetch_related("indicateurs__realisations")
     )
-    terminees = sum(1 for activite in activites if activite.statut == Activite.Statut.TERMINE)
-    annulees = sum(1 for activite in activites if activite.statut == Activite.Statut.ANNULE)
+    statuts = statuts_effectifs(activites, exercice)
+    codes = [statuts.get(activite.pk, activite.statut) for activite in activites]
+    terminees = codes.count(Activite.Statut.TERMINE)
+    annulees = codes.count(Activite.Statut.ANNULE)
     budget = totaux_budget(activites)
     par_devise = {ligne["devise"]: ligne["montant"] for ligne in budget["par_devise"]}
     return {

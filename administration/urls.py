@@ -7,7 +7,6 @@ from . import views
 app_name = "administration"
 
 urlpatterns = [
-    path("", views.index, name="index"),
     # Comptes et accès
     path("comptes/", views.comptes, name="comptes"),
     path("comptes/nouveau/", views.compte_create, name="compte_create"),
@@ -78,11 +77,6 @@ urlpatterns = [
     # Exercices
     path("exercices/", views.exercices, name="exercices"),
     path("exercices/nouveau/", views.exercice_create, name="exercice_create"),
-    path(
-        "exercices/<int:pk>/modifier/",
-        views.exercice_update,
-        name="exercice_update",
-    ),
     path(
         "exercices/<int:pk>/courant/",
         views.exercice_courant,

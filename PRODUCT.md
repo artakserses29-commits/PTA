@@ -50,8 +50,8 @@ forte avant suppression d'un exercice et journal d'audit détaillé avant/après
 - Canevas Excel officiel d'un service : détection du service et de l'année,
   modes création, mise à jour et remplacement ; colonnes techniques masquées
   permettant un réimport en mise à jour sans duplication.
-- Back-office à `/administration/` ; interface technique Django à `/admin/`
-  pour les superusers, avec un lien discret depuis l'administration.
+- Back-office métier à `/administration/comptes/` ; aucune interface technique
+  Django distincte n'est exposée.
 - Guide utilisateur intégré à `/guide/` ; sonde de santé à `/healthz/`.
 
 ## Capabilities and Constraints

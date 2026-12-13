@@ -32,7 +32,8 @@
   --statut-en_cours: #12766f;
   --statut-termine: #1c7c3f;
   --statut-annule: #4f4f4f;
-  --statut-retard: #c9150b;
+  --statut-en_retard: #8a5a00;
+  --statut-trop_tard: #c9150b;
 
   /* Formes */
   --rayon: 10px;
@@ -703,6 +704,46 @@ svg.icone circle[r="1.5"] {
   margin-bottom: 1rem;
 }
 
+.grille-kpi.grille-kpi--dashboard {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@media (max-width: 1399.98px) {
+  .grille-kpi.grille-kpi--dashboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .grille-kpi.grille-kpi--dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kpi-valeur--en_cours { color: var(--statut-en_cours); }
+.kpi-valeur--en_retard { color: var(--statut-en_retard); }
+.kpi-valeur--trop_tard { color: var(--statut-trop_tard); }
+.kpi-valeur--termine { color: var(--statut-termine); }
+.kpi-valeur--annule { color: var(--statut-annule); }
+
+.rangee-statuts {
+  align-items: baseline;
+  gap: 0.9rem;
+}
+
+.statut-nombre {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statut-nombre--en_cours { color: var(--statut-en_cours); }
+.statut-nombre--en_retard { color: var(--statut-en_retard); }
+.statut-nombre--trop_tard { color: var(--statut-trop_tard); }
+.statut-nombre--termine { color: var(--statut-termine); }
+.statut-nombre--annule { color: var(--statut-annule); }
+
 .kpi {
   position: relative;
   padding: 1rem 1.05rem;
@@ -1193,6 +1234,8 @@ svg.icone circle[r="1.5"] {
 .statut-texte--en_cours { color: var(--bleu); }
 .statut-texte--termine { color: var(--vert); }
 .statut-texte--annule { color: var(--muted); }
+.statut-texte--en_retard { color: var(--statut-en_retard); }
+.statut-texte--trop_tard { color: var(--statut-trop_tard); }
 
 .meta {
   color: var(--muted);
@@ -1272,6 +1315,28 @@ svg.icone circle[r="1.5"] {
 .table .cellule-principale .meta {
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+.table .cellule-objectif {
+  max-width: 210px;
+  min-width: 150px;
+}
+
+.table .cellule-objectif .meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.table .cellule-objectif .objectif-libelle {
+  display: block;
+  overflow: hidden;
+  color: var(--texte-doux);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .table .texte-end { text-align: right; }
@@ -2007,6 +2072,41 @@ textarea.form-control { min-height: auto; }
   margin-top: 1.15rem;
 }
 
+.modale-exercice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--bordure);
+  border-radius: calc(var(--rayon) / 1.5);
+  background: var(--surface);
+  color: var(--texte);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.modale-exercice:hover,
+.modale-exercice:focus-visible {
+  border-color: var(--bleu);
+  background: var(--surface-2);
+  color: var(--bleu);
+  text-decoration: none;
+}
+
+.modale-exercice .badge-soft {
+  margin-left: 0.35rem;
+}
+
+.choix-exercices {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.choix-exercices .modale-exercice {
+  background: var(--surface-2);
+}
+
 @media (max-width: 575.98px) {
   .modale-realisation .modale-champ .form-control {
     flex-basis: 120px;
@@ -2675,6 +2775,17 @@ textarea.form-control { min-height: auto; }
 
   .table-cartes tbody td.cellule-principale { min-width: 0; }
 
+  .table-cartes tbody td.cellule-objectif {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .table-cartes tbody td.cellule-objectif .objectif-libelle {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
   .table-cartes tbody td.cellule-bloc {
     display: block;
     text-align: left;
@@ -2813,6 +2924,7 @@ textarea.form-control { min-height: auto; }
   }
 
   .grille-kpi { grid-template-columns: repeat(4, 1fr); }
+  .grille-kpi.grille-kpi--dashboard { grid-template-columns: repeat(6, 1fr); }
   .grille-2 { grid-template-columns: 1fr 1fr; }
 
   .table thead th {
@@ -3164,60 +3276,337 @@ textarea.form-control { min-height: auto; }
 }
 
 /* Journal d'audit ------------------------------------------------------- */
-.journal-detail {
-  display: inline-block;
-  max-width: 100%;
-  text-align: left;
-}
-
-.journal-detail > summary {
+.lien-detail {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--bleu);
   cursor: pointer;
+  font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
-  list-style: none;
   white-space: nowrap;
 }
 
-.journal-detail > summary::-webkit-details-marker {
-  display: none;
+.lien-detail:hover,
+.lien-detail:focus-visible {
+  text-decoration: underline;
 }
 
-.journal-detail > summary::after {
-  content: " ▾";
+.cellule-objet {
+  max-width: 24rem;
 }
 
-.journal-detail[open] > summary::after {
-  content: " ▴";
-}
-
-.journal-detail-table {
-  width: 100%;
-  margin-top: 0.6rem;
-  background: var(--surface-2);
-  border: 1px solid var(--bordure);
-  border-radius: 8px;
-  font-size: 0.76rem;
-}
-
-.journal-detail-table th,
-.journal-detail-table td {
-  padding: 0.4rem 0.5rem;
-  vertical-align: top;
-}
-
-.journal-detail-table td {
-  white-space: pre-wrap;
+.cellule-objet strong {
+  display: block;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.journal-detail-table .valeur-avant {
-  color: var(--muted);
+.cellule-objet .meta {
+  display: block;
+  margin-top: 0.1rem;
+  overflow-wrap: anywhere;
 }
 
-.journal-detail-table .valeur-apres {
+.journal-tiroir {
+  width: min(31rem, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
   color: var(--texte);
+  box-shadow: -18px 0 50px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.journal-tiroir[open] {
+  animation: journal-tiroir-entree 180ms ease-out;
+}
+
+.journal-tiroir::backdrop {
+  background: rgba(15, 23, 42, 0.32);
+  animation: journal-voile-entree 180ms ease-out;
+}
+
+@keyframes journal-tiroir-entree {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes journal-voile-entree {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.journal-tiroir-ouvert {
+  overflow: hidden;
+}
+
+.journal-tiroir-panneau {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.journal-tiroir-barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--bordure);
+  background: var(--surface);
+}
+
+.journal-tiroir-barre-titre {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.journal-tiroir-fermer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+.journal-tiroir-fermer:hover,
+.journal-tiroir-fermer:focus-visible {
+  border-color: var(--bordure-forte);
+  color: var(--texte);
+}
+
+.journal-tiroir-fermer .icone {
+  width: 1rem;
+  height: 1rem;
+}
+
+.journal-tiroir-corps {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.35rem 1.4rem 1.6rem;
+}
+
+.journal-tiroir-entete {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.journal-tiroir-surtitre {
+  margin: 0 0 0.35rem;
+  color: var(--bleu);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.journal-tiroir-titre {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.journal-tiroir-contexte {
+  margin: 0.35rem 0 0;
+  color: var(--texte-doux);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.journal-tiroir-meta {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.journal-tiroir-contenu {
+  margin-top: 1rem;
+}
+
+.journal-facture {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.journal-facture th {
+  padding: 0 0 0.5rem;
+  border-bottom: 1px solid var(--bordure-forte);
+  color: var(--muted);
+  font-size: 0.7rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.journal-facture td {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--bordure);
+  vertical-align: top;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.journal-facture tr:last-child td {
+  border-bottom: 0;
+}
+
+.journal-facture th + th,
+.journal-facture td + td {
+  padding-left: 0.9rem;
+}
+
+.journal-facture td:first-child {
+  color: var(--texte-doux);
+}
+
+.journal-facture td:last-child {
+  font-weight: 600;
+}
+
+.journal-colonne-champ {
+  width: 38%;
+}
+
+.journal-colonne-avant {
+  width: 26%;
+}
+
+.journal-colonne-apres {
+  width: 36%;
+}
+
+.journal-avant {
+  color: var(--texte-doux);
+}
+
+.journal-action {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.journal-lignes {
+  margin: 0.9rem 0 0;
+}
+
+.journal-ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.journal-ligne:last-child {
+  border-bottom: 0;
+}
+
+.journal-ligne dt {
+  color: var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+
+.journal-ligne dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.journal-phrases {
+  margin: 0;
+}
+
+.journal-phrase {
+  margin: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.journal-phrase:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .journal-tiroir {
+    width: 100vw;
+  }
+
+  .journal-tiroir-corps {
+    padding: 1.1rem 1rem 1.4rem;
+  }
+
+  .journal-facture {
+    font-size: 0.8rem;
+  }
+
+  .journal-facture th + th,
+  .journal-facture td + td {
+    padding-left: 0.5rem;
+  }
+
+  .journal-colonne-champ {
+    width: 34%;
+  }
+
+  .journal-colonne-avant {
+    width: 28%;
+  }
+
+  .journal-colonne-apres {
+    width: 38%;
+  }
+
+  .journal-ligne {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .journal-ligne dd {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-tiroir[open],
+  .journal-tiroir::backdrop {
+    animation: none;
+  }
 }
 
 /* Pagination ------------------------------------------------------------ */

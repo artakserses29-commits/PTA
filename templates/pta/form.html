@@ -89,15 +89,8 @@
           {% include "includes/champ.html" with field=form.baseline %}
         </section>
         <section class="section-formulaire">
-          <h2>Cibles</h2>
-          <div class="alert alert-info mb-3">
-            Les cibles T1 à T4 sont des incréments trimestriels. Si les quatre sont vides, la cible annuelle est répartie à 25 % par trimestre ; si au moins une est remplie, les trimestres vides valent zéro.
-          </div>
+          <h2>Cible</h2>
           {% include "includes/champ.html" with field=form.cible_annuelle %}
-          {% include "includes/champ.html" with field=form.cible_t1 %}
-          {% include "includes/champ.html" with field=form.cible_t2 %}
-          {% include "includes/champ.html" with field=form.cible_t3 %}
-          {% include "includes/champ.html" with field=form.cible_t4 %}
         </section>
         <section class="section-formulaire">
           <h2>Classement</h2>

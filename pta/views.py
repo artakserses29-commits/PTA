@@ -20,6 +20,7 @@ from organisation.models import Service
 
 from .forms import ActiviteForm, BudgetForm, IndicateurForm, ObjectifGlobalForm, ObjectifSpecifiqueForm
 from .models import Activite, Budget, Exercice, Indicateur, ObjectifGlobal, ObjectifSpecifique
+from .statuts import LIBELLES_STATUTS, STATUTS_EFFECTIFS, statuts_effectifs
 
 
 def exercice_courant():
@@ -31,6 +32,73 @@ def _entier(valeur, defaut=None):
         return int(valeur)
     except (TypeError, ValueError):
         return defaut
+
+
+def _etat_objectif_global(objectif):
+    return {
+        "code": objectif.code,
+        "libelle": objectif.libelle,
+        "ordre": objectif.ordre,
+    }
+
+
+def _etat_objectif_specifique(objectif):
+    return {
+        "code": objectif.code,
+        "libelle": objectif.libelle,
+        "ordre": objectif.ordre,
+    }
+
+
+def _etat_activite(activite):
+    return {
+        "libelle": activite.libelle,
+        "description": activite.description,
+        "entites_impliquees": activite.entites_impliquees,
+        "impact_socio_economique": activite.impact_socio_economique,
+        "statut": activite.get_statut_display(),
+        "trimestre": activite.trimestre,
+        "baseline": activite.baseline,
+        "cible_annuelle": activite.cible_annuelle,
+        "ordre": activite.ordre,
+    }
+
+
+def _valeur_decimal(valeur):
+    return str(valeur) if valeur is not None else ""
+
+
+def _etat_indicateur(indicateur):
+    return {
+        "code": indicateur.code,
+        "libelle": indicateur.libelle,
+        "baseline": indicateur.baseline,
+        "unite_mesure": indicateur.unite_mesure,
+        "cible_annuelle": _valeur_decimal(indicateur.cible_annuelle),
+        "cible_t1": _valeur_decimal(indicateur.cible_t1),
+        "cible_t2": _valeur_decimal(indicateur.cible_t2),
+        "cible_t3": _valeur_decimal(indicateur.cible_t3),
+        "cible_t4": _valeur_decimal(indicateur.cible_t4),
+        "ordre": indicateur.ordre,
+    }
+
+
+def _etat_budget(budget):
+    return {
+        "montant_estime": _valeur_decimal(budget.montant_estime),
+        "devise": budget.devise,
+        "financement_etat": _valeur_decimal(budget.financement_etat),
+        "financement_ptf": _valeur_decimal(budget.financement_ptf),
+        "financement_autres": _valeur_decimal(budget.financement_autres),
+    }
+
+
+def _changements_etat(avant, apres):
+    cles = [cle for cle in apres if avant.get(cle) != apres.get(cle)]
+    return (
+        {cle: avant.get(cle) for cle in cles},
+        {cle: apres.get(cle) for cle in cles},
+    )
 
 
 def exercice_depuis_requete(request):
@@ -126,10 +194,17 @@ def plan(request):
     )
 
     objectifs = list(objectifs)
+    toutes_activites = [
+        activite
+        for objectif in objectifs
+        for objectif_specifique in objectif.objectifs_specifiques.all()
+        for activite in objectif_specifique.activites.all()
+    ]
+    statuts = statuts_effectifs(toutes_activites, exercice)
     plan_total_os = 0
     plan_total_activites = 0
     plan_budgets = defaultdict(lambda: Decimal("0"))
-    plan_statuts = {code: 0 for code, _ in Activite.Statut.choices}
+    plan_statuts = {code: 0 for code, _ in STATUTS_EFFECTIFS}
     for objectif in objectifs:
         objectifs_specifiques = list(objectif.objectifs_specifiques.all())
         activites = [
@@ -140,10 +215,19 @@ def plan(request):
         budgets = defaultdict(lambda: Decimal("0"))
         for activite in activites:
             budget = getattr(activite, "budget", None)
-            if budget and budget.montant_estime is not None:
+            if (
+                budget
+                and budget.montant_estime is not None
+                and activite.statut != Activite.Statut.ANNULE
+            ):
                 budgets[budget.devise or "—"] += budget.montant_estime
                 plan_budgets[budget.devise or "—"] += budget.montant_estime
-            plan_statuts[activite.statut] += 1
+            statut_effectif = statuts.get(activite.pk, activite.statut)
+            activite.statut_effectif = statut_effectif
+            activite.statut_libelle = LIBELLES_STATUTS.get(
+                statut_effectif, statut_effectif
+            )
+            plan_statuts[statut_effectif] += 1
         objectif.nb_os = len(objectifs_specifiques)
         objectif.nb_activites = len(activites)
         objectif.budgets = [
@@ -171,7 +255,7 @@ def plan(request):
         ],
         "plan_statuts": [
             {"code": code, "libelle": libelle, "nombre": plan_statuts[code]}
-            for code, libelle in Activite.Statut.choices
+            for code, libelle in STATUTS_EFFECTIFS
             if plan_statuts[code]
         ],
     }
@@ -194,7 +278,7 @@ def objectif_global_create(request):
         objectif.exercice = exercice
         objectif.service = service
         objectif.save()
-        journaliser(request, "creation", "objectif_global", objectif.pk, apres={"code": objectif.code, "libelle": objectif.libelle})
+        journaliser(request, "creation", "objectif_global", objectif.pk, apres=_etat_objectif_global(objectif))
         messages.success(request, "Objectif global créé.")
         return redirect("plan")
     return render(
@@ -211,7 +295,7 @@ def objectif_global_update(request, pk):
         raise PermissionDenied
     if not verifier_ecriture(request, objectif.exercice):
         return redirect("plan")
-    avant = {"code": objectif.code, "libelle": objectif.libelle, "ordre": objectif.ordre}
+    avant = _etat_objectif_global(objectif)
     form = ObjectifGlobalForm(
         request.POST or None,
         instance=objectif,
@@ -220,7 +304,17 @@ def objectif_global_update(request, pk):
     )
     if form.is_valid():
         form.save()
-        journaliser(request, "modification", "objectif_global", objectif.pk, avant=avant)
+        apres = _etat_objectif_global(objectif)
+        avant_modifie, apres_modifie = _changements_etat(avant, apres)
+        if avant_modifie:
+            journaliser(
+                request,
+                "modification",
+                "objectif_global",
+                objectif.pk,
+                avant=avant_modifie,
+                apres=apres_modifie,
+            )
         messages.success(request, "Objectif global modifié.")
         return redirect("plan")
     return render(
@@ -238,9 +332,9 @@ def objectif_global_delete(request, pk):
     if not verifier_ecriture(request, objectif.exercice):
         return redirect("plan")
     if request.method == "POST":
-        libelle = str(objectif)
+        avant = _etat_objectif_global(objectif)
         objectif.delete()
-        journaliser(request, "suppression", "objectif_global", pk, avant={"libelle": libelle})
+        journaliser(request, "suppression", "objectif_global", pk, avant=avant)
         messages.success(request, "Objectif global supprimé.")
         return redirect("plan")
     return render(
@@ -276,7 +370,7 @@ def objectif_specifique_create(request):
         objectif = form.save(commit=False)
         objectif.objectif_global = objectif_global
         objectif.save()
-        journaliser(request, "creation", "objectif_specifique", objectif.pk, apres={"code": objectif.code})
+        journaliser(request, "creation", "objectif_specifique", objectif.pk, apres=_etat_objectif_specifique(objectif))
         messages.success(request, "Objectif spécifique créé.")
         return redirect("plan")
     return render(
@@ -298,6 +392,7 @@ def objectif_specifique_update(request, pk):
         raise PermissionDenied
     if not verifier_ecriture(request, objectif.objectif_global.exercice):
         return redirect("plan")
+    avant = _etat_objectif_specifique(objectif)
     form = ObjectifSpecifiqueForm(
         request.POST or None,
         instance=objectif,
@@ -305,7 +400,17 @@ def objectif_specifique_update(request, pk):
     )
     if form.is_valid():
         form.save()
-        journaliser(request, "modification", "objectif_specifique", objectif.pk)
+        apres = _etat_objectif_specifique(objectif)
+        avant_modifie, apres_modifie = _changements_etat(avant, apres)
+        if avant_modifie:
+            journaliser(
+                request,
+                "modification",
+                "objectif_specifique",
+                objectif.pk,
+                avant=avant_modifie,
+                apres=apres_modifie,
+            )
         messages.success(request, "Objectif spécifique modifié.")
         return redirect("plan")
     return render(
@@ -323,8 +428,9 @@ def objectif_specifique_delete(request, pk):
     if not verifier_ecriture(request, objectif.objectif_global.exercice):
         return redirect("plan")
     if request.method == "POST":
+        avant = _etat_objectif_specifique(objectif)
         objectif.delete()
-        journaliser(request, "suppression", "objectif_specifique", pk)
+        journaliser(request, "suppression", "objectif_specifique", pk, avant=avant)
         messages.success(request, "Objectif spécifique supprimé.")
         return redirect("plan")
     return render(
@@ -359,7 +465,7 @@ def activite_create(request):
     if form.is_valid():
         activite = form.save()
         Budget.objects.get_or_create(activite=activite)
-        journaliser(request, "creation", "activite", activite.pk, apres={"libelle": activite.libelle})
+        journaliser(request, "creation", "activite", activite.pk, apres=_etat_activite(activite))
         messages.success(request, "Activité créée.")
         return redirect("plan")
     return render(
@@ -376,10 +482,21 @@ def activite_update(request, pk):
         raise PermissionDenied
     if not verifier_ecriture(request, activite.exercice):
         return redirect("plan")
+    avant = _etat_activite(activite)
     form = ActiviteForm(request.POST or None, instance=activite, user=request.user, exercice=activite.exercice)
     if form.is_valid():
         form.save()
-        journaliser(request, "modification", "activite", activite.pk)
+        apres = _etat_activite(activite)
+        avant_modifie, apres_modifie = _changements_etat(avant, apres)
+        if avant_modifie:
+            journaliser(
+                request,
+                "modification",
+                "activite",
+                activite.pk,
+                avant=avant_modifie,
+                apres=apres_modifie,
+            )
         messages.success(request, "Activité modifiée.")
         return redirect("plan")
     return render(
@@ -403,8 +520,9 @@ def activite_delete(request, pk):
         )
         return redirect("plan")
     if request.method == "POST":
+        avant = _etat_activite(activite)
         activite.delete()
-        journaliser(request, "suppression", "activite", pk)
+        journaliser(request, "suppression", "activite", pk, avant=avant)
         messages.success(request, "Activité supprimée.")
         return redirect("plan")
     return render(
@@ -431,7 +549,7 @@ def indicateur_create(request, pk):
         indicateur = form.save(commit=False)
         indicateur.activite = activite
         indicateur.save()
-        journaliser(request, "creation", "indicateur", indicateur.pk, apres={"code": indicateur.code})
+        journaliser(request, "creation", "indicateur", indicateur.pk, apres=_etat_indicateur(indicateur))
         messages.success(request, "Indicateur créé.")
         return redirect("plan")
     return render(
@@ -448,6 +566,7 @@ def indicateur_update(request, pk):
         raise PermissionDenied
     if not verifier_ecriture(request, indicateur.activite.exercice):
         return redirect("plan")
+    avant = _etat_indicateur(indicateur)
     form = IndicateurForm(
         request.POST or None,
         instance=indicateur,
@@ -455,7 +574,17 @@ def indicateur_update(request, pk):
     )
     if form.is_valid():
         form.save()
-        journaliser(request, "modification", "indicateur", indicateur.pk)
+        apres = _etat_indicateur(indicateur)
+        avant_modifie, apres_modifie = _changements_etat(avant, apres)
+        if avant_modifie:
+            journaliser(
+                request,
+                "modification",
+                "indicateur",
+                indicateur.pk,
+                avant=avant_modifie,
+                apres=apres_modifie,
+            )
         messages.success(request, "Indicateur modifié.")
         return redirect("plan")
     return render(
@@ -477,8 +606,9 @@ def indicateur_delete(request, pk):
         return redirect("plan")
     if request.method == "POST":
         activite_pk = indicateur.activite_id
+        avant = _etat_indicateur(indicateur)
         indicateur.delete()
-        journaliser(request, "suppression", "indicateur", pk)
+        journaliser(request, "suppression", "indicateur", pk, avant=avant)
         messages.success(request, "Indicateur supprimé.")
         return redirect("plan")
     return render(
@@ -496,10 +626,21 @@ def budget_update(request, pk):
     if not verifier_ecriture(request, activite.exercice):
         return redirect("plan")
     budget, _ = Budget.objects.get_or_create(activite=activite)
+    avant = _etat_budget(budget)
     form = BudgetForm(request.POST or None, instance=budget)
     if form.is_valid():
         form.save()
-        journaliser(request, "modification", "budget", activite.pk)
+        apres = _etat_budget(budget)
+        avant_modifie, apres_modifie = _changements_etat(avant, apres)
+        if avant_modifie:
+            journaliser(
+                request,
+                "modification",
+                "budget",
+                activite.pk,
+                avant=avant_modifie,
+                apres=apres_modifie,
+            )
         messages.success(request, "Budget enregistré.")
         return redirect("plan")
     return render(

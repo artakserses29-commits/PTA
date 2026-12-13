@@ -93,6 +93,8 @@ Full: DESIGN.md
 
 `static/css/registre.css` est la couche finale, chargée après `app.css`. Elle transpose l'identité du site public : fond blanc cassé `#fbfbfb`, surfaces blanches, en-tête et navigation blancs, liens de navigation teal en capitales, logo officiel, accents jaune `#f4c910`, dégradé bleu `#009fe3 → #004f84` et cartes à 10 px avec ombre douce.
 
+La cloche de notifications reprend le style du menu utilisateur : bouton rond, badge rouge `#c9150b`, panneau blanc à ombre douce. Les groupes « Trop tard », « En retard » et « Terminé » utilisent les couleurs sémantiques des statuts ; le badge compte toutes les notifications non lues, y compris les activités terminées. Un clic marque l'activité comme lue et ouvre un filtre temporaire, effacé au rechargement ; le pied du panneau propose « Marquer tout comme lu ».
+
 La police Open Sans est auto-hébergée dans `static/fonts/` (400, 600, 700, 800). Aucun appel réseau n'est nécessaire au chargement. Les petites capitales éditoriales et la serif de l'ancienne couche « registre » ont disparu : l'interface est entièrement en Open Sans.
 
 ## Couleurs et contrastes
@@ -106,7 +108,7 @@ La police Open Sans est auto-hébergée dans `static/fonts/` (400, 600, 700, 800
 - Vert `#229b4e` : accent ; vert foncé `#1c7c3f` pour le texte (contraste accessible).
 - Texte `#333333`, texte doux `#4f4f4f`, muet `#6d6d6d`, bordure `#e8e8e8`.
 
-Les couleurs sémantiques des statuts sont conservées : en cours (teal), terminé (vert), annulé (gris foncé), en analyse (orange). Les statuts d'activité et les trimestres sont rendus en texte coloré, sans pastille ; les badges de processus (imports, exercices) restent des pilules avec un point.
+Les couleurs sémantiques des statuts sont conservées : en cours (teal), terminé (vert), annulé (gris foncé), en analyse (orange). Le retard calculé a deux niveaux : **En retard** en ambre `#8a5a00` (5,93:1 sur blanc, jaune lisible) et **Trop tard** en rouge `#c9150b`. Les statuts d'activité et les trimestres sont rendus en texte coloré, sans pastille ; les badges de processus (imports, exercices) restent des pilules avec un point. Dans l'export Excel, la case du trimestre prévisionnel de la première ligne de l'activité reste marquée quel que soit le statut : jaune `FFF2CC` pour « En retard », rouge `FCE4D6` pour « Trop tard », vert `E2EFDA` pour « Terminé » et gris `E7E6E6` pour « Annulé ».
 
 ## Composants
 

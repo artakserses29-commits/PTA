@@ -1,0 +1,54 @@
+<dialog class="modale-realisation" id="modale-export" aria-labelledby="modale-export-titre">
+  <div class="modale-realisation-carte">
+    <h2 id="modale-export-titre">Exporter le PTA</h2>
+    <p class="modale-sous-titre">Choisissez l'exercice à exporter au format Excel.</p>
+
+    <div class="modale-indicateurs">
+      {% for ex in exercices %}
+      <a class="modale-exercice" href="{% url 'export_canevas' %}?exercice={{ ex.pk }}">
+        <span>
+          <strong>Exercice {{ ex.annee }}</strong>
+          {% if ex.courant %}<span class="badge badge-soft">Courant</span>{% endif %}
+          {% if ex.est_cloture %}<span class="badge badge-soft">Clôturé</span>{% endif %}
+        </span>
+        <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
+      </a>
+      {% empty %}
+      <p class="texte-doux petit mb-0">Aucun exercice n'est disponible.</p>
+      {% endfor %}
+    </div>
+
+    <div class="modale-actions">
+      <button type="button" class="btn btn-outline-secondary" data-fermer-modale>Annuler</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    var modale = document.getElementById("modale-export");
+    if (!modale || typeof modale.showModal !== "function") return;
+
+    document.querySelectorAll('[data-ouvrir-modale="modale-export"]').forEach(function (bouton) {
+      bouton.addEventListener("click", function () {
+        modale.showModal();
+      });
+    });
+
+    modale.querySelectorAll("[data-fermer-modale]").forEach(function (bouton) {
+      bouton.addEventListener("click", function () {
+        modale.close();
+      });
+    });
+
+    modale.querySelectorAll(".modale-exercice").forEach(function (lien) {
+      lien.addEventListener("click", function () {
+        modale.close();
+      });
+    });
+
+    modale.addEventListener("click", function (event) {
+      if (event.target === modale) modale.close();
+    });
+  })();
+</script>

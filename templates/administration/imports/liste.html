@@ -86,12 +86,7 @@
           <td data-label="Service">{{ lot.service.code }}</td>
           <td data-label="Exercice">{{ lot.exercice.annee }}</td>
           <td data-label="Mode">{{ lot.get_mode_display }}</td>
-          <td data-label="Statut">
-            {% if lot.statut == 'applique' %}<span class="statut statut--termine">{{ lot.get_statut_display }}</span>
-            {% elif lot.statut == 'erreur' %}<span class="statut statut--retard">{{ lot.get_statut_display }}</span>
-            {% elif lot.statut == 'annule' %}<span class="statut statut--annule">{{ lot.get_statut_display }}</span>
-            {% else %}<span class="statut statut--analyse">{{ lot.get_statut_display }}</span>{% endif %}
-          </td>
+          <td data-label="Statut">{{ lot.get_statut_display }}</td>
           <td data-label="Créé par">{{ lot.cree_par.nom_complet|default:lot.cree_par.username|default:"—" }}</td>
           <td data-label="Actions" class="texte-end">
             <div class="tableau-actions">

@@ -26,6 +26,7 @@
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-chevron-bas" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-utilisateur" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
   <symbol id="i-cle" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M16 7l2 2M18 5l2 2"/></symbol>
   <symbol id="i-deconnexion" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
@@ -109,7 +110,7 @@
     {% if user.est_admin %}
     <div class="nav-section">
       <p class="nav-section-titre">Administration</p>
-      <a class="nav-lien {% if '/administration/' in request.path %}actif{% endif %}" {% if '/administration/' in request.path %}aria-current="page"{% endif %} href="{% url 'administration:index' %}">
+      <a class="nav-lien {% if '/administration/' in request.path %}actif{% endif %}" {% if '/administration/' in request.path %}aria-current="page"{% endif %} href="{% url 'administration:comptes' %}">
         <svg class="icone" aria-hidden="true"><use href="#i-admin"/></svg>
         <span>Administration</span>
       </a>
@@ -151,16 +152,67 @@
 
       <div class="topbar-espace"></div>
 
+      {% if notifications %}
+      <details class="menu-notifications">
+        <summary aria-label="Notifications{% if notifications.badge %} : {{ notifications.badge }} alerte{{ notifications.badge|pluralize }}{% else %} : aucune alerte{% endif %}" title="Notifications">
+          <svg class="icone" width="20" height="20" aria-hidden="true"><use href="#i-cloche"/></svg>
+          {% if notifications.badge %}
+            <span class="notification-badge" aria-hidden="true">{{ notifications.badge_affiche }}</span>
+          {% endif %}
+        </summary>
+        <div class="panneau-notifications">
+          <div class="notifications-entete">
+            <strong>Notifications</strong>
+            <span>Exercice {{ notifications.exercice.annee }}</span>
+          </div>
+
+          {% if notifications.total %}
+            {% for groupe in notifications.groupes %}
+              {% if groupe.nombre %}
+              <section class="notifications-groupe notifications-groupe--{{ groupe.code }}">
+                <div class="notifications-groupe-entete">
+                  <h2>{{ groupe.libelle }} <span class="notifications-compteur">{{ groupe.nombre }}</span></h2>
+                  {% if groupe.nombre > groupe.activites|length %}
+                    <a href="{% url 'notification_voir_tout' groupe.code %}">Voir tout</a>
+                  {% endif %}
+                </div>
+                <ul class="notifications-liste">
+                  {% for item in groupe.activites %}
+                  <li>
+                    <a class="notification-item" href="{% url 'notification_ouvrir' item.pk %}" title="{{ item.libelle }}">
+                      <span class="notification-item-titre">{{ item.libelle }}</span>
+                      <span class="notification-item-meta">
+                        {% if notifications.acces_global %}{{ item.service_code }} · {% endif %}
+                        {% if item.trimestre %}T{{ item.trimestre }}{% else %}Sans trimestre{% endif %}
+                      </span>
+                    </a>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </section>
+              {% endif %}
+            {% endfor %}
+
+            <form method="post" action="{% url 'notifications_marquer_tout_lu' %}" class="notifications-pied-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="notifications-pied">Marquer tout comme lu</button>
+            </form>
+          {% else %}
+            <p class="notifications-vide">Aucune notification non lue pour cet exercice.</p>
+          {% endif %}
+        </div>
+      </details>
+      {% endif %}
+
       <details class="menu-utilisateur">
         <summary aria-label="Menu de {{ user.nom_complet|default:user.username }}">
-          <span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span>
-          <span class="resume-nom">{{ user.nom_complet|default:user.username }}</span>
+          <span class="avatar" aria-hidden="true">{% if user.service %}{{ user.service.code }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}</span>
           <svg class="chevron-bas" width="14" height="14" aria-hidden="true"><use href="#i-chevron-bas"/></svg>
         </summary>
         <div class="panneau">
           <div class="panneau-entete">
-            <strong>{{ user.nom_complet|default:user.username }}</strong>
-            <span>{{ user.get_role_display }}{% if user.service %} · {{ user.service.code }}{% endif %}</span>
+            <span>{{ user.get_role_display }}{% if user.service %} {{ user.service.code }}{% endif %}</span>
           </div>
           <a href="{% url 'password_change' %}">
             <svg class="icone" aria-hidden="true"><use href="#i-cle"/></svg>
@@ -273,10 +325,20 @@
          après annulation, le déclencheur doit rester visible et reprendre
          le focus. */
       if (confirmation && (confirmation.contains(event.target) || event.target === confirmation)) return;
-      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open], details.menu-notifications[open]").forEach(function (details) {
         if (!details.contains(event.target)) {
           details.open = false;
         }
+      });
+    });
+
+    /* Un seul panneau de la barre supérieure reste ouvert à la fois. */
+    document.querySelectorAll("details.menu-utilisateur, details.menu-notifications").forEach(function (menu) {
+      menu.addEventListener("toggle", function () {
+        if (!menu.open) return;
+        document.querySelectorAll("details.menu-utilisateur[open], details.menu-notifications[open]").forEach(function (autre) {
+          if (autre !== menu) autre.open = false;
+        });
       });
     });
 
@@ -339,7 +401,7 @@
       if (confirmation && confirmation.open) return;
       var menuOuvert = !!(sidebar && sidebar.classList.contains("ouvert"));
       fermerMenu(menuOuvert);
-      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open]").forEach(function (details) {
+      document.querySelectorAll("details.menu[open], details.menu-utilisateur[open], details.menu-notifications[open]").forEach(function (details) {
         details.open = false;
       });
     });

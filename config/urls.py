@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
@@ -8,7 +7,6 @@ from accounts.views import ChangerMotDePasseView
 from core.views import guide, healthz
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
     path("healthz/", healthz, name="healthz"),
     path("guide/", guide, name="guide"),
     path("mot-de-passe/", ChangerMotDePasseView.as_view(), name="password_change"),

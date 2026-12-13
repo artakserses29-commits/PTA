@@ -30,7 +30,6 @@ class Realisation(TimeStampedModel):
         default=0,
         verbose_name="valeur réalisée",
     )
-    commentaire = models.CharField(max_length=250, blank=True, verbose_name="commentaire")
     modifie_par = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

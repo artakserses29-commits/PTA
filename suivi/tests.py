@@ -6,6 +6,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
+from core.models import AuditLog
 from organisation.models import Direction, Service
 from pta.models import Activite, Exercice, Indicateur, ObjectifGlobal, ObjectifSpecifique
 from suivi.models import Realisation
@@ -33,7 +34,7 @@ class SuiviTests(TestCase):
             objectif_global=cls.og_smo, code="OS1.1", libelle="OS SMO"
         )
         cls.activite_smo = Activite.objects.create(
-            objectif_specifique=cls.os_smo, libelle="Activité SMO"
+            objectif_specifique=cls.os_smo, libelle="Activité SMO", trimestre=2
         )
         cls.indicateur_smo = Indicateur.objects.create(
             activite=cls.activite_smo, code="I1.1.1.1", libelle="Indicateur SMO", cible_annuelle=Decimal("100")
@@ -60,13 +61,33 @@ class SuiviTests(TestCase):
                 "exercice": self.exercice.pk,
                 "trimestre": 2,
                 f"valeur_{self.indicateur_smo.pk}": "40",
-                f"commentaire_{self.indicateur_smo.pk}": "Saisie test",
             },
         )
         self.assertEqual(response.status_code, 302)
         realisation = Realisation.objects.get(indicateur=self.indicateur_smo, trimestre=2)
         self.assertEqual(realisation.valeur, Decimal("40"))
         self.assertEqual(realisation.modifie_par, self.chef_smo)
+
+    def test_journal_enregistre_la_valeur_avant_et_apres(self):
+        Realisation.objects.create(
+            indicateur=self.indicateur_smo,
+            trimestre=2,
+            valeur=Decimal("1"),
+            modifie_par=self.chef_smo,
+        )
+        self.client.force_login(self.chef_smo)
+        self.client.post(
+            reverse("suivi_enregistrer"),
+            {
+                "exercice": self.exercice.pk,
+                "trimestre": 2,
+                f"valeur_{self.indicateur_smo.pk}": "2",
+            },
+        )
+        entree = AuditLog.objects.get(action="saisie", entite="realisation")
+        cle = "Réalisé — Activité SMO — Indicateur SMO (T2)"
+        self.assertEqual(entree.avant[cle], 1)
+        self.assertEqual(entree.apres[cle], 2)
 
     def test_redirection_conserve_le_filtre_activite(self):
         self.client.force_login(self.chef_smo)
@@ -144,7 +165,7 @@ class SuiviTests(TestCase):
 
     def test_directeur_consulte_le_suivi(self):
         self.client.force_login(self.directeur)
-        response = self.client.get(reverse("suivi"))
+        response = self.client.get(reverse("suivi"), {"trimestre": 2})
         self.assertEqual(response.status_code, 200)
 
     def test_suivi_calcule_baseline_actualisee_et_reste(self):
@@ -175,9 +196,43 @@ class SuiviTests(TestCase):
         self.assertEqual(item["baseline_actuelle"], Decimal("26"))
         self.assertEqual(item["reste"], Decimal("97"))
 
+    def test_filtre_trimestre_affiche_uniquement_les_activites_prevues(self):
+        Activite.objects.create(
+            objectif_specifique=self.os_smo,
+            libelle="Activité prévue au T3",
+            trimestre=3,
+        )
+        self.client.force_login(self.chef_smo)
+
+        reponse_t2 = self.client.get(reverse("suivi"), {"trimestre": 2})
+        libelles_t2 = [
+            ligne["activite"].libelle for ligne in reponse_t2.context["lignes"]
+        ]
+        self.assertIn("Activité SMO", libelles_t2)
+        self.assertNotIn("Activité prévue au T3", libelles_t2)
+
+        reponse_t3 = self.client.get(reverse("suivi"), {"trimestre": 3})
+        libelles_t3 = [
+            ligne["activite"].libelle for ligne in reponse_t3.context["lignes"]
+        ]
+        self.assertIn("Activité prévue au T3", libelles_t3)
+        self.assertNotIn("Activité SMO", libelles_t3)
+
+    def test_activite_sans_trimestre_absente_du_suivi(self):
+        Activite.objects.create(
+            objectif_specifique=self.os_smo,
+            libelle="Activité sans trimestre",
+        )
+        self.client.force_login(self.chef_smo)
+        response = self.client.get(reverse("suivi"), {"trimestre": 2})
+        libelles = [
+            ligne["activite"].libelle for ligne in response.context["lignes"]
+        ]
+        self.assertNotIn("Activité sans trimestre", libelles)
+
     def test_suivi_affiche_le_bouton_modifier_et_la_modale(self):
         self.client.force_login(self.chef_smo)
-        response = self.client.get(reverse("suivi"))
+        response = self.client.get(reverse("suivi"), {"trimestre": 2})
         self.assertContains(response, "Modifier")
         self.assertContains(
             response, f'data-ouvrir-modale="modale-{self.activite_smo.pk}"'
@@ -194,6 +249,8 @@ class SuiviTests(TestCase):
         self.assertNotContains(
             response, f'name="commentaire_{self.indicateur_smo.pk}"'
         )
+        self.assertNotContains(response, "Le trimestre choisi cumule")
+        self.assertNotContains(response, "Prévu au T")
         self.assertNotContains(response, "Réalisé T")
         self.assertNotContains(response, "Cumul à T")
         self.assertNotContains(response, "— T4")
@@ -361,32 +418,6 @@ class SuiviTests(TestCase):
         self.activite_smo.refresh_from_db()
         self.assertEqual(self.activite_smo.statut, Activite.Statut.EN_COURS)
 
-    def test_saisie_cumulee_conserve_le_commentaire_existant(self):
-        Realisation.objects.create(
-            indicateur=self.indicateur_smo, trimestre=1, valeur=Decimal("2")
-        )
-        Realisation.objects.create(
-            indicateur=self.indicateur_smo,
-            trimestre=2,
-            valeur=Decimal("1"),
-            commentaire="Commentaire existant",
-        )
-        self.client.force_login(self.chef_smo)
-        response = self.client.post(
-            reverse("suivi_enregistrer"),
-            {
-                "exercice": self.exercice.pk,
-                "trimestre": 2,
-                f"valeur_{self.indicateur_smo.pk}": "4",
-            },
-        )
-        self.assertEqual(response.status_code, 302)
-        realisation = Realisation.objects.get(
-            indicateur=self.indicateur_smo, trimestre=2
-        )
-        self.assertEqual(realisation.valeur, Decimal("2"))
-        self.assertEqual(realisation.commentaire, "Commentaire existant")
-
     def test_reste_zero_passe_le_statut_a_termine(self):
         self.client.force_login(self.chef_smo)
         response = self.client.post(
@@ -475,5 +506,5 @@ class SuiviTests(TestCase):
 
     def test_directeur_ne_voit_pas_le_bouton_modifier(self):
         self.client.force_login(self.directeur)
-        response = self.client.get(reverse("suivi"))
+        response = self.client.get(reverse("suivi"), {"trimestre": 2})
         self.assertNotContains(response, "data-ouvrir-modale=")

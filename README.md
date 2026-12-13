@@ -79,11 +79,10 @@ réimport en mise à jour sans duplication.
 
 ## Administration
 
-Le back-office métier est accessible à `/administration/` pour les comptes
+Le back-office métier est accessible à `/administration/comptes/` pour les comptes
 administrateurs. Il couvre les comptes et accès, les exercices, la structure, le
-journal d'audit et l'historique des imports. L'interface technique Django reste
-disponible à `/admin/` pour les superusers, avec un lien discret depuis la vue
-d'ensemble de l'administration.
+journal d'audit et l'historique des imports. L'interface technique Django n'est
+plus exposée : toutes les opérations passent par ce back-office métier.
 
 ## Tests
 

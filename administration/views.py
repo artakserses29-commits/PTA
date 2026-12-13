@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from datetime import datetime
 
 from django.contrib import messages
@@ -64,7 +65,6 @@ ENTITES_AUDIT = {
 }
 
 SECTIONS_ADMIN = {
-    "vue": "Vue d'ensemble",
     "comptes": "Comptes & accès",
     "exercices": "Exercices",
     "structure": "Structure",
@@ -81,6 +81,22 @@ CHAMPS_AUDIT = {
     "actif": "Actif",
     "code": "Code",
     "nom": "Nom",
+    "libelle": "Libellé",
+    "ordre": "Ordre",
+    "description": "Description",
+    "entites_impliquees": "Entités impliquées",
+    "impact_socio_economique": "Impact socio-économique",
+    "baseline": "Baseline",
+    "unite_mesure": "Unité de mesure",
+    "cible_t1": "Cible T1",
+    "cible_t2": "Cible T2",
+    "cible_t3": "Cible T3",
+    "cible_t4": "Cible T4",
+    "montant_estime": "Montant estimé",
+    "devise": "Devise",
+    "financement_etat": "Financement État",
+    "financement_ptf": "Financement PTF",
+    "financement_autres": "Financement Autres",
     "direction": "Direction",
     "annee": "Année",
     "statut": "Statut",
@@ -89,6 +105,9 @@ CHAMPS_AUDIT = {
     "exercice_courant": "Exercice courant",
     "nouveau_courant": "Nouvel exercice courant",
     "mode": "Mode",
+    "valeur": "Valeur",
+    "cible_annuelle": "Cible annuelle",
+    "trimestre": "Trimestre",
     "objectifs_globaux_crees": "Objectifs globaux créés",
     "objectifs_globaux_mis_a_jour": "Objectifs globaux mis à jour",
     "objectifs_specifiques_crees": "Objectifs spécifiques créés",
@@ -100,6 +119,19 @@ CHAMPS_AUDIT = {
     "indicateurs_mis_a_jour": "Indicateurs mis à jour",
     "nombre_indicateurs": "Nombre d'indicateurs",
     "valeurs_effacees": "Valeurs effacées",
+    "cibles_modifiees": "Cibles modifiées",
+    "realisations_ajustees": "Réalisations ajustées",
+    "statuts_modifies": "Statuts mis à jour",
+    "statuts_activite": "Statuts d'activité mis à jour",
+}
+
+CHAMPS_RESUME_SUIVI = {
+    "nombre_indicateurs",
+    "valeurs_effacees",
+    "cibles_modifiees",
+    "realisations_ajustees",
+    "statuts_modifies",
+    "statuts_activite",
 }
 
 
@@ -197,10 +229,10 @@ def _blocage_desactivation_compte(
 
 
 def _contexte_confirmation(request, **extra):
-    section = extra.get("section_admin", "vue")
+    section = extra.get("section_admin", "comptes")
     contexte = {
         "fil_ariane": SECTIONS_ADMIN.get(section, "Administration"),
-        "retour_url": reverse("administration:index"),
+        "retour_url": reverse("administration:comptes"),
         "danger": False,
     }
     contexte.update(extra)
@@ -218,18 +250,50 @@ def _details_audit(log):
 
     details = []
     for cle in cles:
-        details.append(
-            {
-                "champ": CHAMPS_AUDIT.get(cle, cle.replace("_", " ").capitalize()),
-                "avant": _valeur_audit(avant[cle]) if cle in avant else "—",
-                "apres": _valeur_audit(apres[cle]) if cle in apres else "—",
-            }
-        )
+        libelle = CHAMPS_AUDIT.get(cle)
+        if libelle is None:
+            if "_" in cle or cle.islower():
+                libelle = cle.replace("_", " ").capitalize()
+            else:
+                libelle = cle
+        valeur_apres = apres[cle] if cle in apres else None
+        if (
+            log.entite == "plan"
+            and cle == "mode"
+            and isinstance(valeur_apres, str)
+        ):
+            valeur_apres = dict(ImportBatch.Mode.choices).get(
+                valeur_apres, valeur_apres
+            )
+        detail = {
+            "cle": cle,
+            "champ": libelle,
+            "avant": _valeur_audit(avant[cle]) if cle in avant else "—",
+            "apres": _valeur_audit(valeur_apres) if cle in apres else "—",
+            "a_avant": cle in avant,
+            "a_apres": cle in apres,
+        }
+        if (
+            log.entite == "plan"
+            and detail["avant"] == "—"
+            and detail["apres"] == "0"
+        ):
+            continue
+        valeur_groupe = apres.get(cle) if cle in apres else avant.get(cle)
+        if isinstance(valeur_groupe, dict):
+            detail["groupe"] = [
+                {
+                    "libelle": str(groupe_cle),
+                    "valeur": _valeur_audit(groupe_valeur),
+                }
+                for groupe_cle, groupe_valeur in valeur_groupe.items()
+            ]
+        details.append(detail)
     return details
 
 
 def _valeur_audit(valeur):
-    if valeur is None:
+    if valeur is None or valeur == "":
         return "—"
     if isinstance(valeur, bool):
         return "Oui" if valeur else "Non"
@@ -238,20 +302,359 @@ def _valeur_audit(valeur):
     return str(valeur)
 
 
+MOTIF_REALISATION = re.compile(
+    r"^Réalisation\s+(?P<code>[A-Za-z0-9._-]+)\s+—\s+T(?P<trimestre>[1-4])$"
+)
+MOTIF_CIBLE = re.compile(r"^Cible annuelle\s+(?P<code>[A-Za-z0-9._-]+)$")
+
+
+def _annee_trimestre(entite_id):
+    try:
+        annee, trimestre = (entite_id or "").split("-T")
+        return int(annee), int(trimestre)
+    except (AttributeError, TypeError, ValueError):
+        return None, None
+
+
+def _valeur_detail(details, *libelles):
+    for detail in details:
+        if detail["champ"] in libelles:
+            for valeur in (detail["apres"], detail["avant"]):
+                if valeur and valeur != "—":
+                    return valeur
+    return ""
+
+
+def _trouver_indicateur(code, annee, service_id):
+    if not annee:
+        return None
+    requete = Indicateur.objects.filter(
+        code=code,
+        activite__objectif_specifique__objectif_global__exercice__annee=annee,
+    ).select_related("activite")
+    if service_id:
+        requete = requete.filter(
+            activite__objectif_specifique__objectif_global__service_id=service_id
+        )
+    indicateurs = list(requete[:2])
+    return indicateurs[0] if len(indicateurs) == 1 else None
+
+
+def _libelle_champ_realisation(champ, annee, service_id, cache):
+    correspondance = MOTIF_REALISATION.match(champ)
+    if correspondance:
+        code = correspondance.group("code")
+        trimestre = correspondance.group("trimestre")
+        cle = (code, annee, service_id)
+        if cle not in cache:
+            cache[cle] = _trouver_indicateur(code, annee, service_id)
+        indicateur = cache[cle]
+        if indicateur:
+            return (
+                f"{indicateur.activite.libelle} — "
+                f"{indicateur.libelle} (T{trimestre})"
+            )
+        return f"Réalisation — T{trimestre}"
+
+    correspondance = MOTIF_CIBLE.match(champ)
+    if correspondance:
+        code = correspondance.group("code")
+        cle = (code, annee, service_id)
+        if cle not in cache:
+            cache[cle] = _trouver_indicateur(code, annee, service_id)
+        indicateur = cache[cle]
+        if indicateur:
+            return f"Cible annuelle — {indicateur.libelle}"
+        return "Cible annuelle"
+
+    return champ
+
+
+def _nettoyer_details_realisation(log, details, cache):
+    if log.entite != "realisation":
+        return
+    annee, _ = _annee_trimestre(log.entite_id)
+    service_id = log.utilisateur.service_id if log.utilisateur else None
+    for detail in details:
+        detail["champ"] = _libelle_champ_realisation(
+            detail["champ"], annee, service_id, cache
+        )
+
+
+def _objet_plan(entite_id):
+    identifiant = (entite_id or "").strip()
+    code, _, annee = identifiant.rpartition("-")
+    if not code:
+        code, annee = identifiant, ""
+    service = Service.objects.filter(code__iexact=code).first() if code else None
+    nom = f" — {service.nom}" if service else ""
+    if annee:
+        return f"Import {annee}{nom}", ""
+    return f"Import{nom}", ""
+
+
+class _ResolveurAudit:
+    """Retrouve les libellés métier des objets cités par le journal."""
+
+    def __init__(self, logs):
+        ids = {}
+        for log in logs:
+            if log.entite_id and log.entite_id.isdigit():
+                ids.setdefault(log.entite, set()).add(int(log.entite_id))
+        self.utilisateurs = User.objects.in_bulk(ids.get("utilisateur", set()))
+        self.directions = Direction.objects.in_bulk(ids.get("direction", set()))
+        self.services = Service.objects.select_related("direction").in_bulk(
+            ids.get("service", set())
+        )
+        self.exercices = Exercice.objects.in_bulk(ids.get("exercice", set()))
+        self.objectifs_globaux = ObjectifGlobal.objects.in_bulk(
+            ids.get("objectif_global", set())
+        )
+        self.objectifs_specifiques = ObjectifSpecifique.objects.select_related(
+            "objectif_global"
+        ).in_bulk(ids.get("objectif_specifique", set()))
+        self.activites = Activite.objects.in_bulk(
+            ids.get("activite", set()) | ids.get("budget", set())
+        )
+        self.indicateurs = Indicateur.objects.select_related("activite").in_bulk(
+            ids.get("indicateur", set())
+        )
+
+    def resoudre(self, log, details):
+        return self._resoudre(log, details)
+
+    def _resoudre(self, log, details):
+        entite = log.entite
+        identifiant = (log.entite_id or "").strip()
+        pk = int(identifiant) if identifiant.isdigit() else None
+        libelle_journal = _valeur_detail(
+            details, "Libellé", "Nom", "Nom complet"
+        )
+
+        if entite == "utilisateur":
+            utilisateur = self.utilisateurs.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and utilisateur:
+                libelle = utilisateur.nom_complet or utilisateur.username
+            contexte = f"@{utilisateur.username}" if utilisateur else ""
+            return libelle or "Compte", contexte
+
+        if entite == "direction":
+            direction = self.directions.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and direction:
+                libelle = direction.nom
+            contexte = direction.code if direction else ""
+            return libelle or "Direction", contexte
+
+        if entite == "service":
+            service = self.services.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and service:
+                libelle = service.nom
+            contexte = (
+                f"{service.direction.nom} · {service.code}" if service else ""
+            )
+            return libelle or "Service", contexte
+
+        if entite == "exercice":
+            exercice = self.exercices.get(pk) if pk is not None else None
+            if exercice:
+                return f"Exercice {exercice.annee}", exercice.get_statut_display()
+            annee = _valeur_detail(details, "Année")
+            return (f"Exercice {annee}" if annee else "Exercice"), ""
+
+        if entite == "objectif_global":
+            objectif = self.objectifs_globaux.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and objectif:
+                libelle = objectif.libelle
+            return libelle or "Objectif global", ""
+
+        if entite == "objectif_specifique":
+            objectif = self.objectifs_specifiques.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and objectif:
+                libelle = objectif.libelle
+            contexte = (
+                f"Objectif global : {objectif.objectif_global.libelle}"
+                if objectif
+                else "Objectif spécifique"
+            )
+            return libelle or "Objectif spécifique", contexte
+
+        if entite == "activite":
+            activite = self.activites.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and activite:
+                libelle = activite.libelle
+            return libelle or "Activité", ""
+
+        if entite == "indicateur":
+            indicateur = self.indicateurs.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and indicateur:
+                libelle = indicateur.libelle
+            contexte = (
+                f"Activité : {indicateur.activite.libelle}"
+                if indicateur
+                else "Indicateur"
+            )
+            return libelle or "Indicateur", contexte
+
+        if entite == "budget":
+            activite = self.activites.get(pk) if pk is not None else None
+            libelle = libelle_journal
+            if not libelle and activite:
+                libelle = activite.libelle
+            return libelle or "Budget", ""
+
+        if entite == "realisation":
+            annee, trimestre = _annee_trimestre(identifiant)
+            if annee and trimestre:
+                service = ""
+                if log.utilisateur and log.utilisateur.service:
+                    service = log.utilisateur.service.nom
+                return f"Suivi du T{trimestre} {annee}", service
+            return "Suivi de réalisations", ""
+
+        if entite == "plan":
+            return _objet_plan(identifiant)
+
+        return ENTITES_AUDIT.get(entite, "Événement"), ""
+
+
+def _mode_detail_audit(action):
+    if action == "import":
+        return "import"
+    if action == "creation":
+        return "creation"
+    if action == "suppression":
+        return "suppression"
+    if action == "saisie":
+        return "saisie"
+    if action == "modification":
+        return "modification"
+    return "action"
+
+
+PHRASES_ACTION = {
+    ("desactivation", "utilisateur"): "Le compte a été désactivé.",
+    ("desactivation", "direction"): "La direction a été désactivée.",
+    ("desactivation", "service"): "Le service a été désactivé.",
+    ("reactivation", "utilisateur"): "Le compte a été réactivé.",
+    ("reactivation", "direction"): "La direction a été réactivée.",
+    ("reactivation", "service"): "Le service a été réactivé.",
+    ("cloture", "exercice"): "L'exercice a été clôturé.",
+    ("reouverture", "exercice"): "L'exercice a été rouvert.",
+    ("changement_annee", "exercice"): "L'année de l'exercice a été modifiée.",
+    ("changement_courant", "exercice"): "L'exercice courant a été modifié.",
+    ("reinitialisation_mot_de_passe", "utilisateur"): (
+        "Le mot de passe a été réinitialisé."
+    ),
+}
+
+PHRASES_SUPPRESSION = {
+    "utilisateur": "Compte supprimé.",
+    "direction": "Direction supprimée.",
+    "service": "Service supprimé.",
+    "exercice": "Exercice supprimé.",
+    "objectif_global": "Objectif global supprimé.",
+    "objectif_specifique": "Objectif spécifique supprimé.",
+    "activite": "Activité supprimée.",
+    "indicateur": "Indicateur supprimé.",
+    "budget": "Budget supprimé.",
+}
+
+LIBELLES_IMPORT = {
+    "objectifs_globaux_crees": (
+        "objectif global",
+        "objectifs globaux",
+        "créé",
+        "créés",
+    ),
+    "objectifs_globaux_mis_a_jour": (
+        "objectif global",
+        "objectifs globaux",
+        "mis à jour",
+        "mis à jour",
+    ),
+    "objectifs_specifiques_crees": (
+        "objectif spécifique",
+        "objectifs spécifiques",
+        "créé",
+        "créés",
+    ),
+    "objectifs_specifiques_mis_a_jour": (
+        "objectif spécifique",
+        "objectifs spécifiques",
+        "mis à jour",
+        "mis à jour",
+    ),
+    "activites_creees": ("activité", "activités", "créée", "créées"),
+    "activites_mises_a_jour": (
+        "activité",
+        "activités",
+        "mise à jour",
+        "mises à jour",
+    ),
+    "indicateurs_crees": ("indicateur", "indicateurs", "créé", "créés"),
+    "indicateurs_mis_a_jour": (
+        "indicateur",
+        "indicateurs",
+        "mis à jour",
+        "mis à jour",
+    ),
+    "budgets_enregistres": ("budget", "budgets", "enregistré", "enregistrés"),
+}
+
+
+def _phrase_action(log):
+    phrase = PHRASES_ACTION.get((log.action, log.entite))
+    if phrase:
+        return phrase
+    return f"{ACTIONS_AUDIT.get(log.action, 'Action')} effectuée."
+
+
+def _phrase_suppression(log):
+    return PHRASES_SUPPRESSION.get(log.entite, "Élément supprimé.")
+
+
+def _resume_import(log):
+    apres = log.apres or {}
+    morceaux = []
+    for cle, libelles in LIBELLES_IMPORT.items():
+        singulier, pluriel, verbe_singulier, verbe_pluriel = libelles
+        try:
+            nombre = int(apres.get(cle) or 0)
+        except (TypeError, ValueError):
+            continue
+        if nombre <= 0:
+            continue
+        nom = singulier if nombre == 1 else pluriel
+        verbe = verbe_singulier if nombre == 1 else verbe_pluriel
+        morceaux.append(f"{nombre} {nom} {verbe}")
+
+    mode = apres.get("mode")
+    libelle_mode = dict(ImportBatch.Mode.choices).get(mode)
+    prefixe = (
+        f"Import terminé en mode « {libelle_mode} »"
+        if libelle_mode
+        else "Import terminé"
+    )
+    if not morceaux:
+        return f"{prefixe}."
+    contenu = ", ".join(morceaux[:-1])
+    if contenu:
+        contenu += " et "
+    contenu += morceaux[-1]
+    return f"{prefixe} : {contenu}."
+
+
 def _querystring_sans_page(request):
     parametres = request.GET.copy()
     parametres.pop("page", None)
     return parametres.urlencode()
-
-
-# ---------------------------------------------------------------------------
-# Vue d'ensemble
-# ---------------------------------------------------------------------------
-
-
-@admin_requis
-def index(request):
-    return render(request, "administration/index.html", {"section_admin": "vue"})
 
 
 # ---------------------------------------------------------------------------
@@ -938,76 +1341,6 @@ def exercice_create(request):
 
 
 @admin_requis
-def exercice_update(request, pk):
-    exercice = get_object_or_404(Exercice, pk=pk)
-    avant = _etat_exercice(exercice)
-    ancienne_annee = exercice.annee
-    form = ExerciceForm(request.POST if request.method == "POST" else None, instance=exercice)
-    if request.method == "POST" and form.is_valid():
-        nouvelle_annee = form.cleaned_data["annee"]
-        if (
-            ancienne_annee != nouvelle_annee
-            and request.POST.get("confirmer_annee") != "1"
-        ):
-            return render(
-                request,
-                "administration/confirmation.html",
-                _contexte_confirmation(
-                    request,
-                    section_admin="exercices",
-                    titre="Changer l'année de l'exercice ?",
-                    message=(
-                        "L'année de l'exercice sert au tableau de bord, au plan, au suivi "
-                        "et aux imports. Vérifiez qu'aucun import ne référence encore "
-                        "l'ancienne année avant de confirmer."
-                    ),
-                    objet=str(exercice),
-                    details=[
-                        {"label": "Année actuelle", "valeur": ancienne_annee},
-                        {"label": "Nouvelle année", "valeur": nouvelle_annee},
-                    ],
-                    avertissement=(
-                        "Le changement d'année est journalisé et visible dans le journal d'audit."
-                    ),
-                    action_label="Changer l'année",
-                    retour_url=reverse(
-                        "administration:exercice_update", args=[exercice.pk]
-                    ),
-                    confirmer_annee=True,
-                    annee=nouvelle_annee,
-                ),
-            )
-        exercice = form.save()
-        if ancienne_annee != exercice.annee:
-            # Le changement d'année est l'action critique : une seule entrée suffit.
-            journaliser(
-                request,
-                "changement_annee",
-                "exercice",
-                exercice.pk,
-                avant={"annee": ancienne_annee},
-                apres={"annee": exercice.annee},
-            )
-        else:
-            apres = _etat_exercice(exercice)
-            _journaliser_modification(request, "exercice", exercice.pk, avant, apres)
-        messages.success(request, f"L'exercice {exercice.annee} a été modifié.")
-        return redirect("administration:exercices")
-    return render(
-        request,
-        "administration/exercices/form.html",
-        {
-            "section_admin": "exercices",
-            "form": form,
-            "titre": "Modifier l'exercice",
-            "sous_titre": str(exercice),
-            "exercice": exercice,
-            "retour_url": reverse("administration:exercices"),
-        },
-    )
-
-
-@admin_requis
 def exercice_courant(request, pk):
     exercice = get_object_or_404(Exercice, pk=pk)
     if exercice.est_cloture:
@@ -1273,7 +1606,9 @@ def journal(request):
     debut = _date_filtre(request.GET.get("debut"))
     fin = _date_filtre(request.GET.get("fin"))
 
-    entrees = AuditLog.objects.select_related("utilisateur").order_by("-horodatage")
+    entrees = AuditLog.objects.select_related(
+        "utilisateur", "utilisateur__service"
+    ).order_by("-horodatage")
     if utilisateur_id:
         entrees = entrees.filter(utilisateur_id=utilisateur_id)
     if action in ACTIONS_AUDIT:
@@ -1287,20 +1622,67 @@ def journal(request):
 
     paginator = Paginator(entrees, 50)
     page = paginator.get_page(request.GET.get("page"))
-    lignes = [
-        {
-            "log": log,
-            "details": _details_audit(log),
-            "action_libelle": ACTIONS_AUDIT.get(log.action, log.action),
-            "entite_libelle": ENTITES_AUDIT.get(log.entite, log.entite),
-            "utilisateur_nom": (
-                (log.utilisateur.nom_complet or log.utilisateur.username)
-                if log.utilisateur
-                else "Système"
-            ),
-        }
-        for log in page.object_list
-    ]
+    logs = list(page.object_list)
+    resolveur = _ResolveurAudit(logs)
+    cache_indicateurs = {}
+    lignes = []
+    for log in logs:
+        details = _details_audit(log)
+        _nettoyer_details_realisation(log, details, cache_indicateurs)
+        objet, contexte = resolveur.resoudre(log, details)
+        mode_detail = _mode_detail_audit(log.action)
+        phrase_action = ""
+        resume_import = ""
+        if mode_detail == "suppression":
+            phrase_action = _phrase_suppression(log)
+        elif mode_detail == "action":
+            phrase_action = _phrase_action(log)
+        elif mode_detail == "import":
+            resume_import = _resume_import(log)
+        if mode_detail in {"creation", "import"}:
+            details = [detail for detail in details if detail["apres"] != "—"]
+        elif mode_detail == "suppression":
+            details = [detail for detail in details if detail["avant"] != "—"]
+        else:
+            details = [
+                detail
+                for detail in details
+                if not (
+                    detail["a_avant"]
+                    and detail["a_apres"]
+                    and detail["avant"] == detail["apres"]
+                )
+                and not (
+                    detail["avant"] == "—" and detail["apres"] == "—"
+                )
+            ]
+        if mode_detail == "saisie":
+            details = [
+                detail
+                for detail in details
+                if detail.get("groupe")
+                or detail["cle"] not in CHAMPS_RESUME_SUIVI
+            ]
+        lignes.append(
+            {
+                "log": log,
+                "details": details,
+                "a_detail": bool(details)
+                or mode_detail in {"suppression", "import", "action"},
+                "objet": objet,
+                "contexte": contexte,
+                "mode_detail": mode_detail,
+                "phrase_action": phrase_action,
+                "resume_import": resume_import,
+                "action_libelle": ACTIONS_AUDIT.get(log.action, log.action),
+                "entite_libelle": ENTITES_AUDIT.get(log.entite, log.entite),
+                "utilisateur_nom": (
+                    (log.utilisateur.nom_complet or log.utilisateur.username)
+                    if log.utilisateur
+                    else "Système"
+                ),
+            }
+        )
 
     return render(
         request,

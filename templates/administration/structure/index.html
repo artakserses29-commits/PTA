@@ -46,7 +46,7 @@
       <div class="direction-resume">
         <h3 class="direction-titre"><span class="code">{{ direction.code }}</span> {{ direction.nom }}</h3>
         <div class="direction-meta">
-          {% if direction.actif %}<span class="etat-actif">Active</span>{% else %}<span class="etat-inactif">Inactive</span>{% endif %}
+          {% if direction.actif %}<span class="etat-simple etat-simple--actif">Active</span>{% else %}<span class="etat-simple etat-simple--inactif">Inactive</span>{% endif %}
           <span>{{ direction.nb_services }} service{{ direction.nb_services|pluralize:"s" }}</span>
           <span>{{ direction.nb_services_actifs }} actif{{ direction.nb_services_actifs|pluralize:"s" }}</span>
         </div>
@@ -61,15 +61,13 @@
             Ajouter un service
           </a>
         {% else %}
-          <span class="badge-soft">Réactivez la direction pour ajouter un service</span>
+          <span class="texte-doux petit">Réactivez la direction pour ajouter un service</span>
         {% endif %}
         <div class="tableau-actions">
           <a href="{% url 'administration:direction_update' direction.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
           {% if direction.actif %}
             {% if direction.peut_desactiver %}
               <a href="{% url 'administration:direction_desactiver' direction.pk %}" class="btn btn-sm btn-outline-secondary">Désactiver</a>
-            {% else %}
-              <span class="badge-soft" title="Des services actifs sont encore rattachés">Désactivation bloquée</span>
             {% endif %}
           {% else %}
             <form method="post" action="{% url 'administration:direction_reactiver' direction.pk %}" data-confirm="Réactiver cette direction ?">
@@ -110,7 +108,7 @@
               <td data-label="Chef de service">
                 {% if service.chef %}
                   {{ service.chef.nom_complet|default:service.chef.username }}
-                  {% if not service.chef.is_active %}<span class="etat-inactif">Inactif</span>{% endif %}
+                  {% if not service.chef.is_active %}<span class="etat-simple etat-simple--inactif">Inactif</span>{% endif %}
                 {% else %}
                   <span class="texte-doux">Aucun</span>
                 {% endif %}
@@ -120,8 +118,8 @@
                 {% if exercice_courant %}<span class="meta">exercice {{ exercice_courant.annee }}</span>{% endif %}
               </td>
               <td data-label="Statut">
-                {% if service.actif %}<span class="etat-actif">Actif</span>
-                {% else %}<span class="etat-inactif">Inactif</span>{% endif %}
+                {% if service.actif %}<span class="etat-simple etat-simple--actif">Actif</span>
+                {% else %}<span class="etat-simple etat-simple--inactif">Inactif</span>{% endif %}
               </td>
               <td data-label="Actions" class="texte-end">
                 <div class="tableau-actions">
@@ -129,8 +127,6 @@
                   {% if service.actif %}
                     {% if service.peut_desactiver %}
                       <a href="{% url 'administration:service_desactiver' service.pk %}" class="btn btn-sm btn-outline-secondary">Désactiver</a>
-                    {% else %}
-                      <span class="badge-soft" title="Un chef de service actif est rattaché">Chef actif</span>
                     {% endif %}
                   {% else %}
                     <form method="post" action="{% url 'administration:service_reactiver' service.pk %}" data-confirm="Réactiver ce service ?">

@@ -17,7 +17,7 @@ from core.filtres import (
     valeur_filtre,
 )
 from core.models import AuditLog
-from dashboard.kpi import detail_activite
+from dashboard.kpi import arrondi
 from organisation.models import Service
 from pta.models import Activite, Exercice, Indicateur
 from suivi.models import Realisation
@@ -63,6 +63,17 @@ def _url_suivi(exercice, trimestre, activite=None):
 
 def _entier_arrondi(valeur):
     return int((valeur or Decimal("0")).to_integral_value(rounding=ROUND_HALF_UP))
+
+
+def _valeur_journal(valeur):
+    """Rend une valeur de suivi sérialisable et lisible dans le journal."""
+    if valeur is None:
+        return "—"
+    if isinstance(valeur, Decimal):
+        if valeur == valeur.to_integral_value():
+            return int(valeur)
+        return str(valeur)
+    return valeur
 
 
 def _ajuster_precedents(realisations, trimestre, cumul):
@@ -113,7 +124,7 @@ def _mettre_a_jour_statuts(activites):
     """
     activites = [activite for activite in activites if activite is not None]
     if not activites:
-        return 0
+        return {}
     indicateurs = list(
         Indicateur.objects.filter(activite__in=activites).only(
             "pk", "activite_id", "cible_annuelle"
@@ -131,7 +142,7 @@ def _mettre_a_jour_statuts(activites):
     for indicateur in indicateurs:
         par_activite.setdefault(indicateur.activite_id, []).append(indicateur)
 
-    modifies = 0
+    modifies = {}
     for activite in activites:
         if activite.statut == Activite.Statut.ANNULE:
             continue
@@ -149,9 +160,10 @@ def _mettre_a_jour_statuts(activites):
         )
         statut = Activite.Statut.TERMINE if termine else Activite.Statut.EN_COURS
         if activite.statut != statut:
+            ancien = activite.get_statut_display()
             activite.statut = statut
             activite.save(update_fields=["statut"])
-            modifies += 1
+            modifies[activite.libelle] = f"{ancien} → {Activite.Statut(statut).label}"
     return modifies
 
 
@@ -189,6 +201,7 @@ def suivi(request):
         Activite.objects.filter(
             objectif_specifique__objectif_global__exercice=exercice,
             objectif_specifique__objectif_global__service=service,
+            trimestre=trimestre,
         )
         .select_related(
             "objectif_specifique",
@@ -209,36 +222,52 @@ def suivi(request):
 
     lignes = []
     for activite in activites:
-        detail = detail_activite(activite, trimestre)
-        for ligne in detail["indicateurs"]:
-            courant = next(
-                (t for t in ligne["trimestres"] if t["trimestre"] == trimestre),
-                {"valeur": None, "cible": Decimal("0")},
-            )
-            precedent = sum(
-                (t["valeur"] or Decimal("0") for t in ligne["trimestres"] if t["trimestre"] < trimestre),
+        indicateurs = []
+        for indicateur in activite.indicateurs.all():
+            cible = indicateur.cible_annuelle or Decimal("0")
+            cumul = sum(
+                (
+                    realisation.valeur
+                    for realisation in indicateur.realisations.all()
+                    if realisation.trimestre <= trimestre
+                ),
                 Decimal("0"),
             )
-            ligne["courant"] = courant
-            ligne["precedent"] = precedent
-            baseline = _baseline(ligne["indicateur"].baseline)
-            cumul_entier = int(
-                ligne["cumul"].to_integral_value(rounding=ROUND_HALF_UP)
-            )
-            cible_entier = int(
-                (ligne["indicateur"].cible_annuelle or Decimal("0")).to_integral_value(
-                    rounding=ROUND_HALF_UP
-                )
-            )
-            ligne["cumul_entier"] = cumul_entier
-            ligne["cible_entier"] = cible_entier
-            ligne["baseline_actuelle"] = (
-                int(baseline.to_integral_value(rounding=ROUND_HALF_UP)) + cumul_entier
-                if baseline is not None
+            taux = (
+                arrondi(min(Decimal("1"), cumul / cible) * Decimal("100"))
+                if cible > 0
                 else None
             )
-            ligne["reste"] = max(cible_entier - cumul_entier, 0)
-        lignes.append(detail)
+            baseline = _baseline(indicateur.baseline)
+            cumul_entier = int(
+                cumul.to_integral_value(rounding=ROUND_HALF_UP)
+            )
+            cible_entier = int(
+                cible.to_integral_value(rounding=ROUND_HALF_UP)
+            )
+            indicateurs.append(
+                {
+                    "indicateur": indicateur,
+                    "cumul": cumul,
+                    "taux": taux,
+                    "cumul_entier": cumul_entier,
+                    "cible_entier": cible_entier,
+                    "baseline_actuelle": (
+                        int(baseline.to_integral_value(rounding=ROUND_HALF_UP))
+                        + cumul_entier
+                        if baseline is not None
+                        else None
+                    ),
+                    "reste": max(cible_entier - cumul_entier, 0),
+                }
+            )
+        lignes.append(
+            {
+                "activite": activite,
+                "indicateurs": indicateurs,
+                "budget": getattr(activite, "budget", None),
+            }
+        )
 
     peut_saisir = (
         request.user.est_chef_service
@@ -294,13 +323,24 @@ def suivi_enregistrer(request):
     cibles = {}
     suppressions = []
     ajustements = []
+    changements_avant = {}
+    changements_apres = {}
+
+    def noter_changement(champ, avant, apres):
+        avant = _valeur_journal(avant)
+        apres = _valeur_journal(apres)
+        if avant == apres:
+            return
+        changements_avant[champ] = avant
+        changements_apres[champ] = apres
+
     for indicateur in indicateurs:
         cle = f"valeur_{indicateur.pk}"
         if cle not in request.POST:
             continue
         brut = (request.POST.get(cle) or "").strip()
         realisations = list(indicateur.realisations.all())
-        courante = next(
+        realisation_courante = next(
             (realisation for realisation in realisations if realisation.trimestre == trimestre),
             None,
         )
@@ -346,6 +386,12 @@ def suivi_enregistrer(request):
                     f"la cible annuelle ({cible})."
                 )
                 continue
+            if realisation_courante is not None:
+                noter_changement(
+                    f"Réalisé — {indicateur.activite.libelle} — {indicateur.libelle} (T{trimestre})",
+                    realisation_courante.valeur,
+                    None,
+                )
             suppressions.append(indicateur.pk)
             continue
         try:
@@ -369,17 +415,31 @@ def suivi_enregistrer(request):
         if valeur < 0:
             # Le cumul saisi est inférieur au cumul précédent : on réduit les
             # trimestres antérieurs pour rester dans la plage 0..cible.
-            ajustements.extend(_ajuster_precedents(realisations, trimestre, cumul))
+            avant_ajustement = {
+                realisation.pk: realisation.valeur for realisation in realisations
+            }
+            ajustees = _ajuster_precedents(realisations, trimestre, cumul)
+            ajustements.extend(ajustees)
+            for realisation in ajustees:
+                noter_changement(
+                    f"Réalisé — {indicateur.activite.libelle} — {indicateur.libelle} (T{realisation.trimestre})",
+                    avant_ajustement[realisation.pk],
+                    realisation.valeur,
+                )
             valeur = 0
+        noter_changement(
+            f"Réalisé — {indicateur.activite.libelle} — {indicateur.libelle} (T{trimestre})",
+            realisation_courante.valeur if realisation_courante else None,
+            valeur,
+        )
         if cible != (indicateur.cible_annuelle or Decimal("0")):
+            noter_changement(
+                f"Cible annuelle — {indicateur.activite.libelle} — {indicateur.libelle}",
+                indicateur.cible_annuelle,
+                cible,
+            )
             cibles[indicateur.pk] = (cible, indicateur)
-        if f"commentaire_{indicateur.pk}" in request.POST:
-            commentaire = (
-                request.POST.get(f"commentaire_{indicateur.pk}") or ""
-            ).strip()
-        else:
-            commentaire = courante.commentaire if courante else ""
-        valeurs[indicateur.pk] = (valeur, commentaire)
+        valeurs[indicateur.pk] = valeur
 
     if erreurs:
         for erreur in erreurs:
@@ -387,13 +447,12 @@ def suivi_enregistrer(request):
         return redirect(_url_suivi(exercice, trimestre, activite_id))
 
     with transaction.atomic():
-        for indicateur_pk, (valeur, commentaire) in valeurs.items():
+        for indicateur_pk, valeur in valeurs.items():
             Realisation.objects.update_or_create(
                 indicateur_id=indicateur_pk,
                 trimestre=trimestre,
                 defaults={
                     "valeur": valeur,
-                    "commentaire": commentaire,
                     "modifie_par": request.user,
                 },
             )
@@ -419,19 +478,17 @@ def suivi_enregistrer(request):
             for pk in set(valeurs) | set(cibles) | set(suppressions)
         }
         statuts_modifies = _mettre_a_jour_statuts(activites_touchees)
-        AuditLog.objects.create(
-            utilisateur=request.user,
-            action="saisie",
-            entite="realisation",
-            entite_id=f"{exercice.annee}-T{trimestre}",
-            apres={
-                "nombre_indicateurs": len(valeurs),
-                "valeurs_effacees": supprimees,
-                "cibles_modifiees": len(cibles),
-                "realisations_ajustees": len(ajustements),
-                "statuts_modifies": statuts_modifies,
-            },
-        )
+        if statuts_modifies:
+            changements_apres["statuts_activite"] = statuts_modifies
+        if changements_avant or changements_apres:
+            AuditLog.objects.create(
+                utilisateur=request.user,
+                action="saisie",
+                entite="realisation",
+                entite_id=f"{exercice.annee}-T{trimestre}",
+                avant=changements_avant or None,
+                apres=changements_apres or None,
+            )
 
     if valeurs or supprimees or cibles:
         morceaux = []
@@ -446,7 +503,7 @@ def suivi_enregistrer(request):
         if cibles:
             morceaux.append(f"{len(cibles)} cible(s) modifiée(s)")
         if statuts_modifies:
-            morceaux.append(f"{statuts_modifies} statut(s) mis à jour")
+            morceaux.append(f"{len(statuts_modifies)} statut(s) mis à jour")
         messages.success(
             request, f"{' et '.join(morceaux)} pour le T{trimestre}."
         )

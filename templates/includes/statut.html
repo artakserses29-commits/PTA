@@ -4,6 +4,10 @@
   <span class="statut-texte statut-texte--termine">{{ libelle }}</span>
 {% elif statut == "annule" %}
   <span class="statut-texte statut-texte--annule">{{ libelle }}</span>
+{% elif statut == "en_retard" %}
+  <span class="statut-texte statut-texte--en_retard">{{ libelle }}</span>
+{% elif statut == "trop_tard" %}
+  <span class="statut-texte statut-texte--trop_tard">{{ libelle }}</span>
 {% else %}
   <span class="statut-texte">{{ libelle }}</span>
 {% endif %}

@@ -8,22 +8,6 @@
   <div>
     <h2>{% if service_affiche %}{{ service_affiche.nom }}{% else %}Tous les services{% endif %}</h2>
   </div>
-  {% if est_chef %}
-  <div class="actions-page">
-    <a href="{% url 'activite_create' %}" class="btn btn-primary">
-      <svg class="icone" aria-hidden="true"><use href="#i-plus"/></svg>
-      Ajouter une activité
-    </a>
-    <a href="{% url 'import_canevas' %}" class="btn btn-outline-secondary">
-      <svg class="icone" aria-hidden="true"><use href="#i-televerser"/></svg>
-      Importer
-    </a>
-    <a href="{% url 'export_canevas' %}" class="btn btn-outline-secondary">
-      <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
-      Exporter
-    </a>
-  </div>
-  {% endif %}
 </div>
 
 <form method="get" class="filtres" aria-label="Filtres du tableau de bord">
@@ -38,6 +22,7 @@
   <div class="champ-filtre">
     <label for="trimestre">Trimestre</label>
     <select name="trimestre" id="trimestre" class="form-select form-select-sm">
+      <option value="tous" {% if trimestre is None %}selected{% endif %}>Tous</option>
       {% for t in trimestres %}
         <option value="{{ t }}" {% if t == trimestre %}selected{% endif %}>T{{ t }}</option>
       {% endfor %}
@@ -81,7 +66,7 @@
   </div>
 </form>
 
-<div class="grille-kpi">
+<div class="grille-kpi grille-kpi--dashboard">
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Activités</span>
@@ -92,19 +77,31 @@
     <div class="kpi-haut">
       <span class="kpi-label">En cours</span>
     </div>
-    <div class="kpi-valeur">{{ compteurs.en_cours }}</div>
+    <div class="kpi-valeur kpi-valeur--en_cours">{{ compteurs.en_cours }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">En retard</span>
+    </div>
+    <div class="kpi-valeur kpi-valeur--en_retard">{{ compteurs.en_retard }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-haut">
+      <span class="kpi-label">Trop tard</span>
+    </div>
+    <div class="kpi-valeur kpi-valeur--trop_tard">{{ compteurs.trop_tard }}</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Terminé</span>
     </div>
-    <div class="kpi-valeur">{{ compteurs.termine }}</div>
+    <div class="kpi-valeur kpi-valeur--termine">{{ compteurs.termine }}</div>
   </div>
   <div class="kpi">
     <div class="kpi-haut">
       <span class="kpi-label">Annulé</span>
     </div>
-    <div class="kpi-valeur">{{ compteurs.annule }}</div>
+    <div class="kpi-valeur kpi-valeur--annule">{{ compteurs.annule }}</div>
   </div>
 </div>
 
@@ -161,16 +158,8 @@
     {% empty %}
       <p class="texte-doux petit mb-0">Aucun service actif.</p>
     {% endfor %}
-    <p class="tres-petit texte-doux mt-3 mb-0">Moyenne des taux de réalisation des activités mesurables, au T{{ trimestre }}.</p>
+    <p class="tres-petit texte-doux mt-3 mb-0">Moyenne des taux de réalisation des activités mesurables{% if trimestre %}, au T{{ trimestre }}{% else %}, tous trimestres confondus{% endif %}.</p>
   </section>
-{% endif %}
-
-{% if services_sans_plan %}
-<div class="alert alert-warning mb-4">
-  <strong>Services sans plan saisi :</strong>
-  {% for service in services_sans_plan %}{{ service.code }}{% if not forloop.last %}, {% endif %}{% endfor %}
-  <span class="d-block petit mt-1">Ces services doivent créer ou importer leur plan pour apparaître dans la consolidation.</span>
-</div>
 {% endif %}
 
 <section class="carte-tableau" aria-labelledby="titre-activites">
@@ -179,6 +168,8 @@
       <thead>
         <tr>
           <th>Activité</th>
+          <th>Objectif global</th>
+          <th>Objectif spécifique</th>
           {% if not service_affiche %}<th>Service</th>{% endif %}
           <th>Statut</th>
           <th class="texte-end">Cible annuelle</th>
@@ -190,12 +181,17 @@
         {% for ligne in lignes %}
         <tr>
           <td class="cellule-principale" data-label="Activité">
-            <span class="meta">{{ ligne.activite.objectif_specifique.code }}</span>
             <strong>{{ ligne.activite.libelle }}</strong>
+          </td>
+          <td class="cellule-objectif" data-label="Objectif global">
+            <span class="objectif-libelle" title="{{ ligne.activite.objectif_specifique.objectif_global.libelle }}">{{ ligne.activite.objectif_specifique.objectif_global.libelle }}</span>
+          </td>
+          <td class="cellule-objectif" data-label="Objectif spécifique">
+            <span class="objectif-libelle" title="{{ ligne.activite.objectif_specifique.libelle }}">{{ ligne.activite.objectif_specifique.libelle }}</span>
           </td>
           {% if not service_affiche %}<td data-label="Service">{{ ligne.service.code }}</td>{% endif %}
           <td data-label="Statut">
-            {% include "includes/statut.html" with statut=ligne.activite.statut libelle=ligne.activite.get_statut_display %}
+            {% include "includes/statut.html" with statut=ligne.statut_effectif libelle=ligne.statut_libelle %}
           </td>
           <td class="texte-end num" data-label="Cible annuelle">
             {% if ligne.mesure.cible_annuelle is not None %}{{ ligne.mesure.cible_annuelle|floatformat:"-2" }}{% else %}—{% endif %}
@@ -211,9 +207,9 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="{% if service_affiche %}5{% else %}6{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 2.5rem 1rem;">
-            <strong class="d-block mb-1">Aucune activité pour ces filtres</strong>
-            <span class="petit">Modifiez les filtres ou réinitialisez la recherche.</span>
+          <td colspan="{% if service_affiche %}7{% else %}8{% endif %}" class="cellule-vide texte-centre texte-doux" style="padding: 2.5rem 1rem;">
+            <strong class="d-block mb-1">Aucune activité pour ces filtres{% if trimestre %} au T{{ trimestre }}{% endif %}</strong>
+            <span class="petit">{% if trimestre %}Choisissez « Tous » ou un autre trimestre, ou modifiez les filtres.{% else %}Modifiez les filtres pour élargir la recherche.{% endif %}</span>
           </td>
         </tr>
         {% endfor %}

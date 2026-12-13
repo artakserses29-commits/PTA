@@ -14,7 +14,7 @@ from accounts.models import User
 from core.models import AuditLog
 from imports.models import ImportBatch
 from organisation.models import Direction, Service
-from pta.models import Exercice
+from pta.models import Activite, Exercice, ObjectifGlobal, ObjectifSpecifique
 
 MOT_DE_PASSE_SOLIDE = "MotDePasseSolide2026!"
 
@@ -45,7 +45,7 @@ class AccesAdministrationTests(TestCase):
         cls.chef = creer_utilisateur("smo", service=cls.service)
 
     def test_anonyme_redirige_vers_la_connexion(self):
-        response = self.client.get(reverse("administration:index"))
+        response = self.client.get(reverse("administration:comptes"))
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
 
@@ -53,7 +53,6 @@ class AccesAdministrationTests(TestCase):
         for utilisateur in (self.directeur, self.chef):
             self.client.force_login(utilisateur)
             for url in (
-                reverse("administration:index"),
                 reverse("administration:comptes"),
                 reverse("administration:structure"),
                 reverse("administration:exercices"),
@@ -65,7 +64,6 @@ class AccesAdministrationTests(TestCase):
     def test_admin_accede_a_toutes_les_sections(self):
         self.client.force_login(self.admin)
         for url in (
-            reverse("administration:index"),
             reverse("administration:comptes"),
             reverse("administration:compte_create"),
             reverse("administration:structure"),
@@ -80,7 +78,7 @@ class AccesAdministrationTests(TestCase):
 
     def test_superuser_accede_a_l_administration_metier(self):
         self.client.force_login(self.superuser)
-        self.assertEqual(self.client.get(reverse("administration:index")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("administration:comptes")).status_code, 200)
 
 
 class NavigationAdministrationTests(TestCase):
@@ -99,40 +97,32 @@ class NavigationAdministrationTests(TestCase):
     def test_lien_administration_visible_pour_admin_seulement(self):
         self.client.force_login(self.admin)
         contenu = self.client.get(reverse("dashboard")).content.decode()
-        self.assertIn(reverse("administration:index"), contenu)
+        self.assertIn(reverse("administration:comptes"), contenu)
 
         self.client.force_login(self.chef)
         contenu = self.client.get(reverse("dashboard")).content.decode()
-        self.assertNotIn(reverse("administration:index"), contenu)
+        self.assertNotIn(reverse("administration:comptes"), contenu)
 
     def test_ancien_lien_admin_absent_de_la_barre_laterale(self):
         self.client.force_login(self.superuser)
         contenu = self.client.get(reverse("dashboard")).content.decode()
         self.assertNotIn('href="/admin/"', contenu)
 
-    def test_page_accueil_propose_cinq_destinations(self):
+    def test_accueil_administration_supprime(self):
         self.client.force_login(self.admin)
-        contenu = self.client.get(reverse("administration:index")).content.decode()
-        self.assertIn("admin-groupes", contenu)
-        self.assertIn("Données", contenu)
-        self.assertIn("Comptes et sécurité", contenu)
-        for destination in (
-            "administration:comptes",
-            "administration:exercices",
-            "administration:structure",
-            "administration:journal",
-            "administration:imports",
-        ):
-            self.assertIn(reverse(destination), contenu)
+        self.assertEqual(self.client.get("/administration/").status_code, 404)
 
-    def test_lien_technique_reserve_aux_superusers(self):
+    def test_menu_admin_sans_vue_ensemble(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("administration:comptes"))
+        self.assertNotContains(response, "Vue d'ensemble")
+
+    def test_interface_technique_django_supprimee(self):
         self.client.force_login(self.superuser)
-        response = self.client.get(reverse("administration:index"))
-        self.assertContains(response, "Administration technique Django")
-
-        self.client.force_login(self.admin)
-        response = self.client.get(reverse("administration:index"))
-        self.assertNotContains(response, "Administration technique Django")
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+        contenu = self.client.get(reverse("administration:comptes")).content.decode()
+        self.assertNotIn("Administration technique Django", contenu)
+        self.assertNotIn('href="/admin/"', contenu)
 
 
 class ComptesTests(TestCase):
@@ -150,6 +140,15 @@ class ComptesTests(TestCase):
 
     def setUp(self):
         self.client.force_login(self.admin)
+
+    def test_tableau_comptes_en_ecriture_simple(self):
+        inactif = creer_utilisateur("inactif", service=self.autre_service)
+        inactif.is_active = False
+        inactif.save(update_fields=["is_active"])
+        response = self.client.get(reverse("administration:comptes"))
+        self.assertContains(response, "etat-simple--actif")
+        self.assertContains(response, "etat-simple--inactif")
+        self.assertNotContains(response, "badge-soft")
 
     def test_creation_compte_chef_avec_mot_de_passe_chiffre(self):
         response = self.client.post(
@@ -440,6 +439,14 @@ class StructureTests(TestCase):
     def setUp(self):
         self.client.force_login(self.admin)
 
+    def test_tableau_structure_en_ecriture_simple(self):
+        creer_utilisateur("chef", service=self.service)
+        response = self.client.get(reverse("administration:structure"))
+        self.assertContains(response, "etat-simple--actif")
+        self.assertNotContains(response, "Chef actif")
+        self.assertNotContains(response, "Désactivation bloquée")
+        self.assertNotContains(response, "badge-soft")
+
     def test_creation_direction_normalise_le_code(self):
         response = self.client.post(
             reverse("administration:direction_create"),
@@ -642,43 +649,12 @@ class ExercicesTests(TestCase):
             ).exists()
         )
 
-    def test_changement_annee_journalise_une_seule_fois(self):
+    def test_liste_exercices_ne_propose_pas_de_modification(self):
         exercice = Exercice.objects.create(annee=2025)
-        url = reverse("administration:exercice_update", args=[exercice.pk])
-
-        response = self.client.post(url, {"annee": 2026})
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Nouvelle année")
-        self.assertContains(response, 'name="annee" value="2026"')
-        self.assertContains(response, 'name="confirmer_annee" value="1"')
-        exercice.refresh_from_db()
-        self.assertEqual(exercice.annee, 2025)
-        self.assertFalse(
-            AuditLog.objects.filter(entite="exercice", entite_id=str(exercice.pk)).exists()
-        )
-
-        response = self.client.post(url, {"annee": 2026, "confirmer_annee": "1"})
-        self.assertRedirects(response, reverse("administration:exercices"))
-        exercice.refresh_from_db()
-        self.assertEqual(exercice.annee, 2026)
-
-        entrees = AuditLog.objects.filter(
-            entite="exercice", entite_id=str(exercice.pk)
-        )
-        self.assertEqual(entrees.filter(action="changement_annee").count(), 1)
-        self.assertEqual(entrees.filter(action="modification").count(), 0)
-
-    def test_modification_sans_changement_n_ecrit_pas_dans_le_journal(self):
-        exercice = Exercice.objects.create(annee=2025)
-        self.client.post(
-            reverse("administration:exercice_update", args=[exercice.pk]),
-            {"annee": 2025},
-        )
-        self.assertFalse(
-            AuditLog.objects.filter(
-                entite="exercice", entite_id=str(exercice.pk)
-            ).exists()
-        )
+        response = self.client.get(reverse("administration:exercices"))
+        self.assertContains(response, "Exercice 2025")
+        self.assertNotContains(response, f"/administration/exercices/{exercice.pk}/modifier/")
+        self.assertContains(response, "Nouvel exercice")
 
     def test_definir_exercice_courant(self):
         ancien = Exercice.objects.create(annee=2025, courant=True)
@@ -889,6 +865,249 @@ class JournalTests(TestCase):
         self.assertContains(response, "Ancien Nom")
         self.assertContains(response, "Nouveau Nom")
         self.assertContains(response, "Nom complet")
+
+    def test_detail_modification_masque_les_champs_inchanges(self):
+        self._entree(
+            action="modification",
+            entite="utilisateur",
+            avant={
+                "nom_complet": "Nom inchangé",
+                "email": "ancien@example.org",
+            },
+            apres={
+                "nom_complet": "Nom inchangé",
+                "email": "nouveau@example.org",
+            },
+        )
+        response = self.client.get(reverse("administration:journal"))
+        details = response.context["lignes"][0]["details"]
+        champs = [detail["champ"] for detail in details]
+        self.assertNotIn("Nom complet", champs)
+        self.assertIn("Adresse email", champs)
+        self.assertEqual(len(details), 1)
+        self.assertContains(response, "Nom inchangé")
+
+    def test_objet_activite_affiche_le_libelle_et_les_champs_modifies(self):
+        direction = Direction.objects.create(code="DGM", nom="Direction Générale")
+        service = Service.objects.create(
+            direction=direction, code="SMO", nom="Météorologie Opérationnelle"
+        )
+        exercice = Exercice.objects.create(annee=2025, courant=True)
+        objectif_global = ObjectifGlobal.objects.create(
+            exercice=exercice,
+            service=service,
+            code="OG1",
+            libelle="Objectif global",
+        )
+        objectif_specifique = ObjectifSpecifique.objects.create(
+            objectif_global=objectif_global,
+            code="OS1",
+            libelle="Objectif spécifique",
+        )
+        activite = Activite.objects.create(
+            objectif_specifique=objectif_specifique,
+            libelle="Former les agents à la maintenance des stations",
+            trimestre=2,
+        )
+        self._entree(
+            action="modification",
+            entite="activite",
+            entite_id=str(activite.pk),
+            avant={"statut": "En cours", "cible_annuelle": 100},
+            apres={"statut": "Terminé", "cible_annuelle": 120},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(
+            response, "Former les agents à la maintenance des stations"
+        )
+        self.assertContains(response, "Statut")
+        self.assertContains(response, "En cours")
+        self.assertContains(response, "Terminé")
+        self.assertContains(response, "Cible annuelle")
+        self.assertContains(response, "100")
+        self.assertContains(response, "120")
+        self.assertNotContains(response, f"Activité #{activite.pk}")
+
+    def test_detail_conserve_le_libelle_metier(self):
+        cle = "Réalisé — Activité SMO — Indicateur SMO (T2)"
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            avant={cle: 1},
+            apres={cle: 2},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, cle)
+        self.assertContains(response, "Suivi du T2 2025")
+
+    def test_suivi_affiche_le_service_de_chaque_utilisateur(self):
+        direction = Direction.objects.create(code="DGM2", nom="Direction Test")
+        service = Service.objects.create(
+            direction=direction, code="SMO2", nom="Service de saisie"
+        )
+        agent = creer_utilisateur("agent", service=service)
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            utilisateur=self.admin,
+        )
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            utilisateur=agent,
+        )
+        response = self.client.get(reverse("administration:journal"))
+        contextes = [ligne["contexte"] for ligne in response.context["lignes"]]
+        self.assertIn("Service de saisie", contextes)
+        self.assertIn("", contextes)
+
+    def test_titre_utilise_le_libelle_stocke_dans_chaque_entree(self):
+        for libelle in ("Premier nom", "Second nom"):
+            self._entree(
+                action="modification",
+                entite="activite",
+                entite_id="987654",
+                avant={"libelle": libelle},
+                apres={"libelle": libelle, "statut": "En cours"},
+            )
+        response = self.client.get(reverse("administration:journal"))
+        objets = [ligne["objet"] for ligne in response.context["lignes"]]
+        self.assertIn("Premier nom", objets)
+        self.assertIn("Second nom", objets)
+        self.assertContains(response, "Premier nom")
+        self.assertContains(response, "Second nom")
+
+    def test_detail_ne_montre_pas_les_codes_techniques(self):
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            avant={"Réalisation I1.1.1.1 — T2": 1},
+            apres={"Réalisation I1.1.1.1 — T2": 2},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertNotContains(response, "I1.1.1.1")
+        self.assertContains(response, "Réalisation — T2")
+
+    def test_detail_creation_affiche_les_valeurs_enregistrees(self):
+        self._entree(
+            action="creation",
+            entite="activite",
+            apres={"libelle": "Nouvelle activité", "statut": "En cours"},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "journal-facture")
+        self.assertContains(response, "Champ")
+        self.assertContains(response, "Valeur")
+        self.assertContains(response, "Nouvelle activité")
+        self.assertContains(response, "En cours")
+        self.assertNotContains(response, "Avant")
+
+    def test_detail_suppression_informe_l_action_et_les_valeurs(self):
+        self._entree(
+            action="suppression",
+            entite="activite",
+            avant={"libelle": "Ancienne activité", "statut": "En cours"},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "Activité supprimée.")
+        self.assertContains(response, "Ancienne activité")
+        self.assertContains(response, "En cours")
+        self.assertNotContains(response, "Valeurs supprimées")
+        self.assertNotContains(response, "Après")
+
+    def test_suppression_sans_valeurs_informe_simplement_l_action(self):
+        self._entree(action="suppression", entite="activite")
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "Activité supprimée.")
+        self.assertContains(response, "Voir le détail")
+
+    def test_detail_statuts_activite_affiches_en_phrases(self):
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            apres={
+                "statuts_activite": {
+                    "Activité A": "En cours → Terminé",
+                    "Activité B": "En cours → Terminé",
+                }
+            },
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "Activité A : En cours → Terminé.")
+        self.assertContains(response, "Activité B : En cours → Terminé.")
+        self.assertNotContains(response, "Statuts d'activité")
+
+    def test_saisie_affichee_en_phrases_de_changement(self):
+        cle = "Réalisé — Activité SMO — Indicateur SMO (T2)"
+        self._entree(
+            action="saisie",
+            entite="realisation",
+            entite_id="2025-T2",
+            avant={cle: 1},
+            apres={cle: 2},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, f"{cle} : 1 → 2.")
+
+    def test_action_desactivation_affichee_en_phrase(self):
+        self._entree(
+            action="desactivation",
+            entite="utilisateur",
+            apres={"actif": "Non"},
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "Le compte a été désactivé.")
+        self.assertNotContains(response, "Actif")
+
+    def test_detail_import_masque_les_compteurs_nuls_et_libelle_mode(self):
+        self._entree(
+            action="import",
+            entite="plan",
+            entite_id="SMO-2025",
+            apres={
+                "objectifs_globaux_crees": 0,
+                "objectifs_globaux_mis_a_jour": 3,
+                "activites_creees": 0,
+                "activites_mises_a_jour": 6,
+                "mode": "mise_a_jour",
+            },
+        )
+        response = self.client.get(reverse("administration:journal"))
+        champs = {
+            detail["champ"]: detail
+            for detail in response.context["lignes"][0]["details"]
+        }
+        self.assertNotIn("Objectifs globaux créés", champs)
+        self.assertNotIn("Activités créées", champs)
+        self.assertEqual(champs["Objectifs globaux mis à jour"]["apres"], "3")
+        self.assertEqual(champs["Activités mises à jour"]["apres"], "6")
+        self.assertEqual(champs["Mode"]["apres"], "Mise à jour")
+        self.assertContains(
+            response,
+            "Import terminé en mode « Mise à jour » : "
+            "3 objectifs globaux mis à jour et 6 activités mises à jour.",
+        )
+        self.assertNotContains(response, "mise_a_jour")
+
+    def test_resume_import_respecte_les_accords(self):
+        self._entree(
+            action="import",
+            entite="plan",
+            entite_id="SMO-2025",
+            apres={
+                "objectifs_globaux_crees": 1,
+                "activites_creees": 1,
+                "mode": "creation",
+            },
+        )
+        response = self.client.get(reverse("administration:journal"))
+        self.assertContains(response, "1 objectif global créé")
+        self.assertContains(response, "1 activité créée")
 
     def test_pagination_par_cinquante(self):
         for index in range(51):

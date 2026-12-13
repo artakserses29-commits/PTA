@@ -1,9 +1,24 @@
 from django.urls import path
 
-from . import views
+from . import notification_views, views
 
 urlpatterns = [
     path("", views.plan, name="plan"),
+    path(
+        "notifications/<int:pk>/ouvrir/",
+        notification_views.notification_ouvrir,
+        name="notification_ouvrir",
+    ),
+    path(
+        "notifications/voir-tout/<str:code>/",
+        notification_views.notification_voir_tout,
+        name="notification_voir_tout",
+    ),
+    path(
+        "notifications/marquer-tout-lu/",
+        notification_views.notifications_marquer_tout_lu,
+        name="notifications_marquer_tout_lu",
+    ),
     path("objectifs/creer/", views.objectif_global_create, name="objectif_global_create"),
     path("objectifs/<int:pk>/modifier/", views.objectif_global_update, name="objectif_global_update"),
     path("objectifs/<int:pk>/supprimer/", views.objectif_global_delete, name="objectif_global_delete"),

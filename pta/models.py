@@ -6,6 +6,7 @@ Le budget est porté par l'activité.
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import models
 
 from core.models import TimeStampedModel
@@ -199,6 +200,44 @@ class Activite(TimeStampedModel):
     @property
     def est_annulee(self):
         return self.statut == self.Statut.ANNULE
+
+
+class NotificationLue(TimeStampedModel):
+    """État de lecture d'une alerte, propre à chaque utilisateur.
+
+    La clé inclut le statut effectif : une activité lue comme « En retard »
+    peut réapparaître si elle passe « Trop tard », et une activité qui vient
+    d'être terminée est signalée comme une nouveauté. Une fois lue sous un
+    statut donné, elle reste lue après déconnexion et reconnexion.
+    """
+
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications_lues",
+        verbose_name="utilisateur",
+    )
+    activite = models.ForeignKey(
+        Activite,
+        on_delete=models.CASCADE,
+        related_name="lectures_notification",
+        verbose_name="activité",
+    )
+    statut = models.CharField(max_length=20, verbose_name="statut lu")
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "notification lue"
+        verbose_name_plural = "notifications lues"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["utilisateur", "activite", "statut"],
+                name="notification_lue_unique_par_utilisateur_activite_statut",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.utilisateur} — {self.activite} ({self.statut})"
 
 
 class Indicateur(TimeStampedModel):

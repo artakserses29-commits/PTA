@@ -70,12 +70,10 @@
             <span class="meta">{{ exercice.nb_activites }} activité{{ exercice.nb_activites|pluralize:"s" }} · {{ exercice.nb_imports }} import{{ exercice.nb_imports|pluralize:"s" }}</span>
           </td>
           <td data-label="Statut">
-            {% if exercice.statut == 'ouvert' %}<span class="statut statut--ouvert">Ouvert</span>
-            {% else %}<span class="statut statut--cloture">Clôturé</span>{% endif %}
+            {% if exercice.statut == 'ouvert' %}Ouvert{% else %}Clôturé{% endif %}
           </td>
           <td data-label="Courant">
-            {% if exercice.courant %}<span class="badge-soft">Courant</span>
-            {% else %}<span class="texte-doux">—</span>{% endif %}
+            {% if exercice.courant %}Oui{% else %}<span class="texte-doux">—</span>{% endif %}
           </td>
           <td data-label="Clôturé le">{{ exercice.cloture_le|date:"d/m/Y H:i"|default:"—" }}</td>
           <td data-label="Plans" class="texte-end">
@@ -84,7 +82,6 @@
           </td>
           <td data-label="Actions" class="texte-end">
             <div class="tableau-actions">
-              <a href="{% url 'administration:exercice_update' exercice.pk %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
               <details class="menu">
                 <summary aria-label="Autres actions pour l'exercice {{ exercice.annee }}">…</summary>
                 <div class="menu-panneau">

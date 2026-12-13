@@ -73,9 +73,9 @@
       <span class="kpi-label">Statuts</span>
     </div>
     {% if plan_statuts %}
-      <div class="rangee" style="gap: 0.75rem;">
+      <div class="rangee rangee-statuts">
         {% for s in plan_statuts %}
-          <span class="statut-texte statut-texte--{{ s.code }}">{{ s.libelle }} {{ s.nombre }}</span>
+          <span class="statut-nombre statut-nombre--{{ s.code }}" title="{{ s.libelle }} : {{ s.nombre }}" aria-label="{{ s.libelle }} : {{ s.nombre }}">{{ s.nombre }}</span>
         {% endfor %}
       </div>
     {% else %}
@@ -213,7 +213,7 @@
                   {% if activite.entites_impliquees %}<span class="meta">{{ activite.entites_impliquees }}</span>{% endif %}
                 </td>
                 <td data-label="Statut">
-                  {% include "includes/statut.html" with statut=activite.statut libelle=activite.get_statut_display %}
+                  {% include "includes/statut.html" with statut=activite.statut_effectif libelle=activite.statut_libelle %}
                 </td>
                 <td data-label="Trimestre">
                   {% if activite.trimestre %}<span class="statut-texte">T{{ activite.trimestre }}</span>{% else %}<span class="texte-doux">—</span>{% endif %}

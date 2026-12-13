@@ -92,6 +92,8 @@
   --statut-termine: #1c7c3f;
   --statut-annule: #4f4f4f;
   --statut-retard: #c9150b;
+  --statut-en_retard: #8a5a00;
+  --statut-trop_tard: #c9150b;
 }
 
 /* --- Fondation typographique --------------------------------------------- */
@@ -254,7 +256,8 @@ a:hover {
   color: var(--meteo-texte);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .menu-utilisateur > summary {
@@ -272,6 +275,244 @@ a:hover {
 .menu-utilisateur .panneau {
   border-radius: 10px;
   box-shadow: var(--ombre-haute);
+}
+
+.menu-utilisateur .panneau-entete span {
+  color: var(--meteo-texte);
+  font-weight: 700;
+}
+
+/* --- Cloche de notifications --------------------------------------------- */
+
+.menu-notifications {
+  position: relative;
+}
+
+.menu-notifications > summary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: var(--texte-doux);
+  cursor: pointer;
+  list-style: none;
+}
+
+.menu-notifications > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-notifications > summary:hover,
+.menu-notifications[open] > summary {
+  background: var(--meteo-teal-fond);
+  color: var(--meteo-teal-fonce);
+}
+
+.menu-notifications > summary .icone {
+  width: 20px;
+  height: 20px;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--statut-trop_tard);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.panneau-notifications {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  z-index: 60;
+  width: min(380px, calc(100vw - 2rem));
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--meteo-bordure);
+  border-radius: 12px;
+  box-shadow: var(--ombre-haute);
+}
+
+.notifications-entete {
+  padding: 0.55rem 0.65rem 0.6rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--meteo-bordure);
+}
+
+.notifications-entete strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.notifications-entete span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.notifications-groupe {
+  padding: 0.15rem 0 0.25rem;
+}
+
+.notifications-groupe + .notifications-groupe {
+  border-top: 1px solid var(--meteo-bordure);
+}
+
+.notifications-groupe--trop_tard {
+  --notif-couleur: var(--statut-trop_tard);
+}
+
+.notifications-groupe--en_retard {
+  --notif-couleur: var(--statut-en_retard);
+}
+
+.notifications-groupe--termine {
+  --notif-couleur: var(--statut-termine);
+}
+
+.notifications-groupe-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem 0.25rem;
+}
+
+.notifications-groupe-entete h2 {
+  margin: 0;
+  color: var(--notif-couleur, var(--statut-en_cours));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.notifications-compteur {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--texte-doux);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.notifications-groupe-entete a {
+  color: var(--meteo-teal-fonce);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.notifications-groupe-entete a:hover {
+  text-decoration: underline;
+}
+
+.notifications-liste {
+  margin: 0;
+  padding: 0 0.25rem;
+  list-style: none;
+}
+
+.notification-item {
+  display: block;
+  padding: 0.5rem 0.55rem;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-item:hover {
+  background: var(--meteo-teal-fond);
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-item-titre {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--meteo-texte);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.notification-item-meta {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.notifications-vide {
+  margin: 0.6rem 0.65rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.notifications-pied-form {
+  margin: 0;
+}
+
+.notifications-pied {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-top: 1px solid var(--meteo-bordure);
+  background: transparent;
+  color: var(--meteo-teal-fonce);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.notifications-pied:hover {
+  background: var(--meteo-teal-fond);
+  color: var(--meteo-teal-fonce);
+  text-decoration: none;
+}
+
+.notifications-pied:focus-visible {
+  outline: 3px solid var(--bleu-moyen);
+  outline-offset: -3px;
+}
+
+@media (max-width: 575.98px) {
+  .panneau-notifications {
+    position: fixed;
+    top: 72px;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-height: calc(100vh - 90px);
+  }
 }
 
 /* --- Contenu ------------------------------------------------------------- */
@@ -370,6 +611,7 @@ a:hover {
 
 .grille-kpi {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: 1rem;
   margin-bottom: 1rem;
   border: 0;
@@ -416,6 +658,47 @@ a:hover {
   font-weight: 600;
   letter-spacing: 0;
 }
+
+/* Chiffres des cartes KPI : chaque statut garde sa couleur sémantique,
+   malgré la couleur teal par défaut de .kpi-valeur définie ci-dessus. */
+.kpi .kpi-valeur--en_cours { color: var(--statut-en_cours); }
+.kpi .kpi-valeur--en_retard { color: var(--statut-en_retard); }
+.kpi .kpi-valeur--trop_tard { color: var(--statut-trop_tard); }
+.kpi .kpi-valeur--termine { color: var(--statut-termine); }
+.kpi .kpi-valeur--annule { color: var(--statut-annule); }
+
+/* Carte Statuts de Mon plan : uniquement des chiffres colorés, alignés
+   sur la typographie des autres valeurs KPI et séparés en pastilles. */
+.rangee-statuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.statut-nombre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  padding: 0 0.55rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, #ffffff);
+  border-radius: var(--rayon-sm);
+  background: color-mix(in srgb, currentColor 10%, #ffffff);
+  color: var(--meteo-texte);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.kpi .statut-nombre--en_cours { color: var(--statut-en_cours); }
+.kpi .statut-nombre--en_retard { color: var(--statut-en_retard); }
+.kpi .statut-nombre--trop_tard { color: var(--statut-trop_tard); }
+.kpi .statut-nombre--termine { color: var(--statut-termine); }
+.kpi .statut-nombre--annule { color: var(--statut-annule); }
 
 .kpi-note {
   color: var(--meteo-muted);
@@ -611,6 +894,33 @@ a:hover {
 
 .pastille {
   border-radius: 50%;
+}
+
+/* Statuts en écriture simple : une pastille de couleur, sans fond ni bordure. */
+.etat-simple {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.etat-simple::before {
+  content: "";
+  flex: 0 0 0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.etat-simple--actif::before {
+  background: var(--vert);
+}
+
+.etat-simple--inactif::before {
+  background: var(--rouge);
 }
 
 .jauge,

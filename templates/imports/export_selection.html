@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Exporter le PTA — PTA Météo Madagascar{% endblock %}
+{% block fil %}Données{% endblock %}
+{% block titre_page %}Export{% endblock %}
+{% block content %}
+<div class="entete-page">
+  <div>
+    <h2>Exporter le PTA</h2>
+    <p class="sous-titre">Choisissez l'exercice à exporter au format Excel.</p>
+  </div>
+</div>
+
+<section class="carte-bloc" aria-labelledby="titre-choix-exercice">
+  <div class="carte-entete">
+    <h2 id="titre-choix-exercice">Exercice</h2>
+  </div>
+  <div class="choix-exercices">
+    {% for ex in exercices %}
+    <a class="modale-exercice" href="{% url 'export_canevas' %}?exercice={{ ex.pk }}{% if service_id %}&service={{ service_id }}{% endif %}">
+      <span>
+        <strong>Exercice {{ ex.annee }}</strong>
+        {% if ex.courant %}<span class="badge badge-soft">Courant</span>{% endif %}
+        {% if ex.est_cloture %}<span class="badge badge-soft">Clôturé</span>{% endif %}
+      </span>
+      <svg class="icone" aria-hidden="true"><use href="#i-telecharger"/></svg>
+    </a>
+    {% empty %}
+    <p class="texte-doux petit mb-0">Aucun exercice n'est disponible. Créez-en un dans l'administration.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

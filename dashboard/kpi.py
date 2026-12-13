@@ -3,9 +3,18 @@
 Règles :
 - taux indicateur = min(100 %, cumul réalisé / cible annuelle) ;
 - taux activité = moyenne des taux des indicateurs ;
-- avancement global = cumul réalisé / cible annuelle, toutes activités mesurables ;
-- cible cumulée = somme des cibles trimestrielles (T1..Tq) ;
-- écart = cible cumulée − réalisé cumulé ;
+- avancement global = cumul réalisé / cible annuelle, pour les activités du
+  trimestre sélectionné ;
+- si aucun trimestre n'est sélectionné (« Tous »), toutes les activités de
+  l'exercice sont affichées et les réalisations de tous les trimestres sont
+  cumulées ;
+- statut effectif : « En retard » (jaune) si le cumul réalisé n'atteint pas
+  la cible cumulée de la fin du trimestre précédent, avec plus de 7 jours
+  avant la fin du trimestre prévisionnel ; « Trop tard » (rouge) dans les
+  7 derniers jours, ou si le trimestre prévisionnel est dépassé ;
+- les activités annulées restent visibles et comptées dans les statuts, mais
+  elles sont exclues de l'avancement global, de l'avancement par service et
+  de tous les totaux budgétaires ;
 - budget : totaux par devise, jamais additionnés entre devises.
 """
 
@@ -14,7 +23,14 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django.db.models import Sum
 
-from pta.models import Activite, ObjectifGlobal
+from pta.models import Activite
+from pta.statuts import (
+    EN_RETARD,
+    LIBELLES_STATUTS,
+    STATUTS_EFFECTIFS,
+    TROP_TARD,
+    statuts_effectifs,
+)
 from suivi.models import Realisation
 
 CENT = Decimal("100")
@@ -31,11 +47,11 @@ def _cumuls(indicateurs, trimestre):
     ids = [indicateur.pk for indicateur in indicateurs]
     if not ids:
         return {}
+    filtres = {"indicateur_id__in": ids}
+    if trimestre is not None:
+        filtres["trimestre__lte"] = trimestre
     lignes = (
-        Realisation.objects.filter(
-            indicateur_id__in=ids,
-            trimestre__lte=trimestre,
-        )
+        Realisation.objects.filter(**filtres)
         .values("indicateur_id")
         .annotate(total=Sum("valeur"))
     )
@@ -45,8 +61,8 @@ def _cumuls(indicateurs, trimestre):
     }
 
 
-def mesure_activite(activite, trimestre, cumuls):
-    """Retourne les taux et l'écart d'une activité pour un trimestre."""
+def mesure_activite(activite, cumuls):
+    """Retourne le taux de réalisation annuel d'une activité."""
     indicateurs = [
         indicateur
         for indicateur in activite.indicateurs.all()
@@ -55,15 +71,12 @@ def mesure_activite(activite, trimestre, cumuls):
     if not indicateurs:
         return {
             "taux_realise": None,
-            "taux_cible": None,
-            "ecart": None,
             "cible_annuelle": None,
             "realise": None,
             "mesurable": False,
         }
 
     taux_realises = []
-    taux_cibles = []
     cible_annuelle = Decimal("0")
     realise = Decimal("0")
     for indicateur in indicateurs:
@@ -73,18 +86,10 @@ def mesure_activite(activite, trimestre, cumuls):
         taux_realises.append(
             min(Decimal("1"), cumul / indicateur.cible_annuelle)
         )
-        cible_cumulee = indicateur.cible_cumulee(trimestre)
-        taux_cibles.append(
-            min(Decimal("1"), cible_cumulee / indicateur.cible_annuelle)
-        )
 
     taux_realise = sum(taux_realises, Decimal("0")) / len(taux_realises)
-    taux_cible = sum(taux_cibles, Decimal("0")) / len(taux_cibles)
-    ecart = (taux_cible - taux_realise) * CENT
     return {
         "taux_realise": arrondi(taux_realise * CENT),
-        "taux_cible": arrondi(taux_cible * CENT),
-        "ecart": arrondi(ecart),
         "cible_annuelle": arrondi(cible_annuelle),
         "realise": arrondi(realise),
         "mesurable": True,
@@ -97,6 +102,8 @@ def totaux_budget(activites):
     ptf = Decimal("0")
     autres = Decimal("0")
     for activite in activites:
+        if activite.statut == Activite.Statut.ANNULE:
+            continue
         budget = getattr(activite, "budget", None)
         if budget is None:
             continue
@@ -116,34 +123,33 @@ def totaux_budget(activites):
     }
 
 
-def services_sans_plan(exercice, services):
-    ids_avec_plan = set(
-        ObjectifGlobal.objects.filter(exercice=exercice)
-        .values_list("service_id", flat=True)
-        .distinct()
-    )
-    return [service for service in services if service.pk not in ids_avec_plan]
-
-
 def avancement_par_service(exercice, trimestre, services):
     """Avancement synthétique de chaque service, pour la vue consolidée."""
     resultats = []
     for service in services:
+        filtres = {
+            "objectif_specifique__objectif_global__exercice": exercice,
+            "objectif_specifique__objectif_global__service": service,
+        }
+        if trimestre is not None:
+            filtres["trimestre"] = trimestre
         activites = list(
-            Activite.objects.filter(
-                objectif_specifique__objectif_global__exercice=exercice,
-                objectif_specifique__objectif_global__service=service,
-            ).prefetch_related("indicateurs")
+            Activite.objects.filter(**filtres).prefetch_related("indicateurs")
         )
+        actives = [
+            activite
+            for activite in activites
+            if activite.statut != Activite.Statut.ANNULE
+        ]
         indicateurs = [
             indicateur
-            for activite in activites
+            for activite in actives
             for indicateur in activite.indicateurs.all()
         ]
         cumuls = _cumuls(indicateurs, trimestre)
         mesures = [
-            mesure_activite(activite, trimestre, cumuls)
-            for activite in activites
+            mesure_activite(activite, cumuls)
+            for activite in actives
         ]
         mesurables = [mesure for mesure in mesures if mesure["mesurable"]]
         avancement = (
@@ -168,10 +174,13 @@ def avancement_par_service(exercice, trimestre, services):
 
 def donnees_dashboard(user, exercice, trimestre, filtres=None):
     filtres = filtres or {}
+    filtres_activites = {
+        "objectif_specifique__objectif_global__exercice": exercice,
+    }
+    if trimestre is not None:
+        filtres_activites["trimestre"] = trimestre
     activites_qs = (
-        Activite.objects.filter(
-            objectif_specifique__objectif_global__exercice=exercice
-        )
+        Activite.objects.filter(**filtres_activites)
         .select_related(
             "objectif_specifique",
             "objectif_specifique__objectif_global",
@@ -206,15 +215,24 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
             objectif_specifique__objectif_global__service_id=service_id
         )
 
-    statut = filtres.get("statut")
-    if statut:
-        activites_qs = activites_qs.filter(statut=statut)
-
+    statut_filtre = filtres.get("statut")
     recherche = (filtres.get("q") or "").strip()
     if recherche:
         activites_qs = activites_qs.filter(libelle__icontains=recherche)
 
     activites = list(activites_qs)
+    statuts = statuts_effectifs(activites, exercice)
+    if statut_filtre:
+        activites = [
+            activite
+            for activite in activites
+            if statuts.get(activite.pk, activite.statut) == statut_filtre
+        ]
+        statuts = {
+            activite.pk: statuts.get(activite.pk, activite.statut)
+            for activite in activites
+        }
+
     total = len(activites)
     indicateurs = [
         indicateur for activite in activites for indicateur in activite.indicateurs.all()
@@ -223,11 +241,12 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
 
     lignes = []
     mesures = []
-    compteurs = {code: 0 for code, _ in Activite.Statut.choices}
+    compteurs = {code: 0 for code, _ in STATUTS_EFFECTIFS}
     for activite in activites:
-        mesure = mesure_activite(activite, trimestre, cumuls)
+        mesure = mesure_activite(activite, cumuls)
         mesures.append(mesure)
-        compteurs[activite.statut] += 1
+        statut_effectif = statuts.get(activite.pk, activite.statut)
+        compteurs[statut_effectif] += 1
         budget = getattr(activite, "budget", None)
         lignes.append(
             {
@@ -236,10 +255,18 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
                 "direction": activite.service.direction,
                 "mesure": mesure,
                 "budget": budget,
+                "statut_effectif": statut_effectif,
+                "statut_libelle": LIBELLES_STATUTS.get(
+                    statut_effectif, statut_effectif
+                ),
             }
         )
 
-    mesurables = [mesure for mesure in mesures if mesure["mesurable"]]
+    mesurables = [
+        mesure
+        for activite, mesure in zip(activites, mesures)
+        if mesure["mesurable"] and activite.statut != Activite.Statut.ANNULE
+    ]
     total_cible = sum(
         (mesure["cible_annuelle"] for mesure in mesurables), Decimal("0")
     )
@@ -251,15 +278,12 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         if total_cible
         else None
     )
-    cible_moyenne = (
-        arrondi(sum((m["taux_cible"] for m in mesurables), Decimal("0")) / len(mesurables))
-        if mesurables
-        else None
-    )
     couleurs = {
         Activite.Statut.EN_COURS: "primary",
         Activite.Statut.TERMINE: "success",
         Activite.Statut.ANNULE: "dark",
+        EN_RETARD: "warning",
+        TROP_TARD: "danger",
     }
     repartition = [
         {
@@ -269,7 +293,7 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
             "pourcentage": round(compteurs[code] * 100 / total, 1) if total else 0,
             "couleur": couleurs.get(code, "secondary"),
         }
-        for code, libelle in Activite.Statut.choices
+        for code, libelle in STATUTS_EFFECTIFS
     ]
 
     segments = []
@@ -297,7 +321,6 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         if service_id:
             services_qs = services_qs.filter(pk=service_id)
         services = list(services_qs)
-    sans_plan = services_sans_plan(exercice, services)
     avancement_services = (
         avancement_par_service(exercice, trimestre, services)
         if user.acces_global
@@ -314,55 +337,7 @@ def donnees_dashboard(user, exercice, trimestre, filtres=None):
         "repartition": repartition,
         "donut": donut,
         "avancement": avancement,
-        "cible_moyenne": cible_moyenne,
         "budget": totaux_budget(activites),
-        "services_sans_plan": sans_plan,
         "avancement_services": avancement_services,
         "filtres": filtres,
-    }
-
-
-def detail_activite(activite, trimestre):
-    indicateurs = list(activite.indicateurs.all())
-    cumuls = _cumuls(indicateurs, trimestre)
-    lignes_indicateurs = []
-    for indicateur in indicateurs:
-        cumul = cumuls.get(indicateur.pk, Decimal("0"))
-        taux = None
-        if indicateur.cible_annuelle and indicateur.cible_annuelle > 0:
-            taux = arrondi(
-                min(Decimal("1"), cumul / indicateur.cible_annuelle) * CENT
-            )
-        realisations = {
-            realisation.trimestre: realisation
-            for realisation in indicateur.realisations.all()
-        }
-        trimestres = []
-        for numero in range(1, 5):
-            realisation = realisations.get(numero)
-            trimestres.append(
-                {
-                    "trimestre": numero,
-                    "valeur": realisation.valeur if realisation else None,
-                    "cible": indicateur.cible_pour_trimestre(numero),
-                    "commentaire": realisation.commentaire if realisation else "",
-                }
-            )
-        lignes_indicateurs.append(
-            {
-                "indicateur": indicateur,
-                "cible_cumulee": indicateur.cible_cumulee(trimestre),
-                "cumul": cumul,
-                "taux": taux,
-                "trimestres": trimestres,
-                "courant": trimestres[trimestre - 1],
-            }
-        )
-    mesure = mesure_activite(activite, trimestre, cumuls)
-    return {
-        "activite": activite,
-        "trimestre": trimestre,
-        "mesure": mesure,
-        "indicateurs": lignes_indicateurs,
-        "budget": getattr(activite, "budget", None),
     }

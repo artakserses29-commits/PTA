@@ -1,5 +1,4 @@
 <nav class="sous-nav-admin" aria-label="Sections de l'administration">
-  <a href="{% url 'administration:index' %}" class="{% if section_admin == 'vue' %}actif{% endif %}" {% if section_admin == 'vue' %}aria-current="page"{% endif %}>Vue d'ensemble</a>
   <a href="{% url 'administration:comptes' %}" class="{% if section_admin == 'comptes' %}actif{% endif %}" {% if section_admin == 'comptes' %}aria-current="page"{% endif %}>Comptes &amp; accès</a>
   <a href="{% url 'administration:exercices' %}" class="{% if section_admin == 'exercices' %}actif{% endif %}" {% if section_admin == 'exercices' %}aria-current="page"{% endif %}>Exercices</a>
   <a href="{% url 'administration:structure' %}" class="{% if section_admin == 'structure' %}actif{% endif %}" {% if section_admin == 'structure' %}aria-current="page"{% endif %}>Structure</a>

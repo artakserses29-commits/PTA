@@ -72,7 +72,7 @@
           <th>Utilisateur</th>
           <th>Action</th>
           <th>Entité</th>
-          <th>Identifiant</th>
+          <th>Objet</th>
           <th class="texte-end">Détail</th>
         </tr>
       </thead>
@@ -84,34 +84,23 @@
             <span class="meta num">{{ ligne.log.horodatage|date:"H:i:s" }}</span>
           </td>
           <td data-label="Utilisateur">{{ ligne.utilisateur_nom }}</td>
-          <td data-label="Action"><span class="badge-soft">{{ ligne.action_libelle }}</span></td>
+          <td data-label="Action">{{ ligne.action_libelle }}</td>
           <td data-label="Entité">{{ ligne.entite_libelle }}</td>
-          <td data-label="Identifiant"><span class="num">{{ ligne.log.entite_id|default:"—" }}</span></td>
+          <td data-label="Objet" class="cellule-objet">
+            <strong>{{ ligne.objet|default:"—" }}</strong>
+            {% if ligne.contexte %}<span class="meta">{{ ligne.contexte }}</span>{% endif %}
+          </td>
           <td data-label="Détail" class="texte-end">
-            {% if ligne.details %}
-            <details class="journal-detail">
-              <summary>Voir le détail</summary>
-              <table class="table journal-detail-table">
-                <thead>
-                  <tr>
-                    <th>Champ</th>
-                    <th>Avant</th>
-                    <th>Après</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for detail in ligne.details %}
-                  <tr>
-                    <td>{{ detail.champ }}</td>
-                    <td class="valeur-avant">{{ detail.avant }}</td>
-                    <td class="valeur-apres">{{ detail.apres }}</td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </details>
+            {% if ligne.a_detail %}
+            <button type="button" class="lien-detail" data-journal-ouvrir data-journal-modele="journal-detail-{{ forloop.counter0 }}" aria-haspopup="dialog" aria-controls="journal-tiroir">
+              {% if ligne.details and ligne.mode_detail != "import" and ligne.mode_detail != "action" %}
+              Voir le détail ({{ ligne.details|length }})
+              {% else %}
+              Voir le détail
+              {% endif %}
+            </button>
             {% else %}
-              <span class="texte-doux">—</span>
+              <span class="texte-doux">Aucun changement enregistré</span>
             {% endif %}
           </td>
         </tr>
@@ -121,6 +110,102 @@
   </div>
   {% include "administration/_pagination.html" %}
 </div>
+
+{% for ligne in lignes %}
+{% if ligne.a_detail %}
+<template id="journal-detail-{{ forloop.counter0 }}">
+  <header class="journal-tiroir-entete">
+    <p class="journal-tiroir-surtitre">{{ ligne.action_libelle }} · {{ ligne.entite_libelle }}</p>
+    <h2 class="journal-tiroir-titre" id="journal-tiroir-titre">{{ ligne.objet|default:"Événement" }}</h2>
+    {% if ligne.contexte %}<p class="journal-tiroir-contexte">{{ ligne.contexte }}</p>{% endif %}
+    <p class="journal-tiroir-meta">{{ ligne.utilisateur_nom }} · {{ ligne.log.horodatage|date:"d/m/Y à H:i" }}</p>
+  </header>
+  <div class="journal-tiroir-contenu">
+    {% if ligne.mode_detail == "modification" %}
+      <table class="journal-facture" aria-label="Champs modifiés">
+        <thead>
+          <tr>
+            <th class="journal-colonne-champ">Champ</th>
+            <th class="journal-colonne-avant">Avant</th>
+            <th class="journal-colonne-apres">Après</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for detail in ligne.details %}
+          <tr>
+            <td>{{ detail.champ }}</td>
+            <td class="journal-avant">{{ detail.avant }}</td>
+            <td>{{ detail.apres }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% elif ligne.mode_detail == "creation" %}
+      <table class="journal-facture" aria-label="Valeurs enregistrées">
+        <thead>
+          <tr>
+            <th class="journal-colonne-champ">Champ</th>
+            <th>Valeur</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for detail in ligne.details %}
+          <tr>
+            <td>{{ detail.champ }}</td>
+            <td>{{ detail.apres }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% elif ligne.mode_detail == "suppression" %}
+      <p class="journal-action">{{ ligne.phrase_action }}</p>
+      {% if ligne.details %}
+      <dl class="journal-lignes">
+        {% for detail in ligne.details %}
+        <div class="journal-ligne">
+          <dt>{{ detail.champ }}</dt>
+          <dd>{{ detail.avant }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+    {% elif ligne.mode_detail == "import" %}
+      <p class="journal-action">{{ ligne.resume_import }}</p>
+    {% elif ligne.mode_detail == "saisie" %}
+      <div class="journal-phrases">
+        {% for detail in ligne.details %}
+        {% if detail.groupe %}
+          {% for element in detail.groupe %}
+          <p class="journal-phrase">{{ element.libelle }} : {{ element.valeur }}.</p>
+          {% endfor %}
+        {% elif detail.apres == "—" %}
+          <p class="journal-phrase">{{ detail.champ }} : valeur effacée{% if detail.avant != "—" %} ({{ detail.avant }}){% endif %}.</p>
+        {% elif detail.avant == "—" %}
+          <p class="journal-phrase">{{ detail.champ }} : {{ detail.apres }}.</p>
+        {% else %}
+          <p class="journal-phrase">{{ detail.champ }} : {{ detail.avant }} → {{ detail.apres }}.</p>
+        {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="journal-action">{{ ligne.phrase_action }}</p>
+    {% endif %}
+  </div>
+</template>
+{% endif %}
+{% endfor %}
+
+<dialog class="journal-tiroir" id="journal-tiroir" aria-labelledby="journal-tiroir-titre">
+  <div class="journal-tiroir-panneau">
+    <div class="journal-tiroir-barre">
+      <span class="journal-tiroir-barre-titre">Détail de l'événement</span>
+      <button type="button" class="journal-tiroir-fermer" data-journal-fermer aria-label="Fermer le détail">
+        <svg class="icone" aria-hidden="true"><use href="#i-croix"/></svg>
+      </button>
+    </div>
+    <div class="journal-tiroir-corps" id="journal-tiroir-corps"></div>
+  </div>
+</dialog>
 {% else %}
 <div class="etat-vide">
   <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-horloge"/></svg></div>
@@ -131,4 +216,52 @@
   </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var tiroir = document.getElementById("journal-tiroir");
+  if (!tiroir) return;
+  var corps = document.getElementById("journal-tiroir-corps");
+  var boutonFermer = tiroir.querySelector("[data-journal-fermer]");
+  var declencheur = null;
+
+  function ouvrir(bouton) {
+    var modele = document.getElementById(bouton.getAttribute("data-journal-modele"));
+    if (!modele) return;
+    corps.innerHTML = "";
+    corps.appendChild(modele.content.cloneNode(true));
+    declencheur = bouton;
+    document.body.classList.add("journal-tiroir-ouvert");
+    tiroir.showModal();
+    boutonFermer.focus();
+  }
+
+  function fermer() {
+    if (tiroir.open) tiroir.close();
+  }
+
+  document.addEventListener("click", function (event) {
+    var bouton = event.target.closest("[data-journal-ouvrir]");
+    if (!bouton) return;
+    event.preventDefault();
+    ouvrir(bouton);
+  });
+
+  tiroir.addEventListener("click", function (event) {
+    if (event.target === tiroir) fermer();
+  });
+
+  tiroir.addEventListener("close", function () {
+    document.body.classList.remove("journal-tiroir-ouvert");
+    if (declencheur) {
+      declencheur.focus();
+      declencheur = null;
+    }
+  });
+
+  boutonFermer.addEventListener("click", fermer);
+})();
+</script>
 {% endblock %}

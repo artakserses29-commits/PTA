@@ -76,9 +76,9 @@
           <th>Indicateur</th>
           <th class="texte-end">Baseline</th>
           <th class="texte-end">Cible annuelle</th>
-          <th class="texte-end">Réalisé</th>
+          <th class="texte-end">Réalisé cumulé</th>
           <th class="texte-end">Reste</th>
-          <th class="texte-end">Taux</th>
+          <th class="texte-end">Taux annuel</th>
         </tr>
       </thead>
       <tbody>
@@ -91,7 +91,7 @@
             {% if item.baseline_actuelle is not None %}{{ item.baseline_actuelle }}{% else %}{{ item.indicateur.baseline|default:"—" }}{% endif %}
           </td>
           <td class="texte-end num" data-label="Cible annuelle">{{ item.cible_entier }}</td>
-          <td class="texte-end num" data-label="Réalisé">{{ item.cumul_entier }}</td>
+          <td class="texte-end num" data-label="Réalisé cumulé">{{ item.cumul_entier }}</td>
           <td class="texte-end num" data-label="Reste">{{ item.reste }}</td>
           <td class="texte-end num" data-label="Taux">
             {% if item.taux is not None %}<strong>{{ item.taux|floatformat:0 }} %</strong>{% else %}<span class="texte-doux petit">non mesurable</span>{% endif %}
@@ -123,7 +123,7 @@
         <div class="modale-indicateur">
           <div class="modale-champs">
             <div class="modale-champ">
-              <label class="modale-etiquette" for="valeur-{{ item.indicateur.pk }}">Réalisé</label>
+              <label class="modale-etiquette" for="valeur-{{ item.indicateur.pk }}">Réalisé cumulé</label>
               <input type="number" step="1" min="0" max="{{ item.cible_entier }}" inputmode="numeric"
                      class="form-control form-control-sm"
                      id="valeur-{{ item.indicateur.pk }}"
@@ -156,10 +156,10 @@
 {% empty %}
 <div class="etat-vide">
   <div class="etat-vide-icone"><svg class="icone" aria-hidden="true"><use href="#i-suivi"/></svg></div>
-  <h2>Aucune activité pour ce service</h2>
-  <p>Créez d'abord le plan du service, ou choisissez un autre exercice ou un autre service.</p>
+  <h2>Aucune activité prévue pour le T{{ trimestre }}</h2>
+  <p>Choisissez un autre trimestre. Si le plan du service n'existe pas encore, créez-le d'abord.</p>
   {% if peut_saisir %}
-    <a href="{% url 'plan' %}" class="btn btn-primary">Créer le plan</a>
+    <a href="{% url 'plan' %}" class="btn btn-primary">Voir le plan</a>
   {% endif %}
 </div>
 {% endfor %}

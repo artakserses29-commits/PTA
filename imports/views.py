@@ -133,6 +133,7 @@ def import_canevas(request):
             "resultat": resultat,
             "resume": resultat.resume() if resultat else None,
             "historique": historique,
+            "exercices": Exercice.objects.order_by("-annee"),
         },
     )
 
@@ -245,10 +246,18 @@ def export_canevas(request):
         Exercice.objects.filter(pk=exercice_id).first()
         if exercice_id
         else None
-    ) or Exercice.objects.filter(courant=True).first() or Exercice.objects.order_by("-annee").first()
+    )
     if exercice is None:
-        messages.warning(request, "Aucun exercice n'est disponible.")
-        return redirect("dashboard")
+        if exercice_id:
+            messages.warning(request, "L'exercice demandé n'existe pas.")
+        return render(
+            request,
+            "imports/export_selection.html",
+            {
+                "exercices": Exercice.objects.order_by("-annee"),
+                "service_id": request.GET.get("service", ""),
+            },
+        )
 
     service_id = _entier(request.GET.get("service"))
     if request.user.est_chef_service:

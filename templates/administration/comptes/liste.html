@@ -84,11 +84,11 @@
             <span class="meta">{{ utilisateur.email|default:"Sans adresse email" }}</span>
           </td>
           <td data-label="Identifiant">{{ utilisateur.username }}</td>
-          <td data-label="Rôle"><span class="badge-soft">{{ utilisateur.get_role_display }}</span></td>
+          <td data-label="Rôle">{{ utilisateur.get_role_display }}</td>
           <td data-label="Service">{% if utilisateur.service %}{{ utilisateur.service.code }}{% else %}<span class="texte-doux">—</span>{% endif %}</td>
           <td data-label="Statut">
-            {% if utilisateur.is_active %}<span class="etat-actif">Actif</span>
-            {% else %}<span class="etat-inactif">Inactif</span>{% endif %}
+            {% if utilisateur.is_active %}<span class="etat-simple etat-simple--actif">Actif</span>
+            {% else %}<span class="etat-simple etat-simple--inactif">Inactif</span>{% endif %}
           </td>
           <td data-label="Dernière connexion">{{ utilisateur.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</td>
           <td data-label="Actions" class="texte-end">

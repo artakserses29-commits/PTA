@@ -184,18 +184,10 @@ class IndicateurForm(BootstrapFormMixin, forms.ModelForm):
             "baseline",
             "unite_mesure",
             "cible_annuelle",
-            "cible_t1",
-            "cible_t2",
-            "cible_t3",
-            "cible_t4",
             "ordre",
         ]
         help_texts = {
             "cible_annuelle": "Cible prévisionnelle de l'année.",
-            "cible_t1": "Laisser vide si la cible est répartie automatiquement.",
-            "cible_t2": "Laisser vide si la cible est répartie automatiquement.",
-            "cible_t3": "Laisser vide si la cible est répartie automatiquement.",
-            "cible_t4": "Laisser vide si la cible est répartie automatiquement.",
         }
 
     def __init__(self, *args, activite=None, **kwargs):
@@ -221,7 +213,7 @@ class IndicateurForm(BootstrapFormMixin, forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        champs = ["cible_annuelle", "cible_t1", "cible_t2", "cible_t3", "cible_t4"]
+        champs = ["cible_annuelle"]
         for nom in champs:
             valeur = cleaned.get(nom)
             if valeur is not None and valeur < 0:
